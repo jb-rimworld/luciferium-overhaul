@@ -7,37 +7,34 @@ namespace LuciferiumOverhaul
     // A limb "growing back": the part is physically restored, then this injury is applied at near-max severity
     // so the part is present but nearly non-functional, and its severity is driven down over time until the limb
     // is whole. Bleeding is suppressed and normal tending/natural healing cannot advance it — only the regrow
-    // process (or nothing, if it lapses). Marked as regrowing so Luciferium Overhaul's own heal comp and
-    // Hospital Beds Gen 2 never strip it.
+    // process. It pauses while the pawn is too hungry or (setting) while no regrowing source is active, and each
+    // step costs nutrition (setting). Marked as regrowing so the heal engine and Hospital Beds Gen 2 never strip it.
     public class Hediff_LORegrowing : Hediff_Injury
     {
-        private const int BaseHealInterval = 10000; // 6 procs/day
+        private const int BaseHealInterval = 10000; // 6 steps/day
         private int intervalCounter;
 
+        public enum PauseReason { None, NoSource, Hungry }
+        [Unsaved] public PauseReason paused;
+
         private float MaxHP => Part == null ? 1f : Part.def.GetMaxHealth(pawn);
+        public float GrownFraction => MaxHP <= 0f ? 1f : Mathf.Clamp01(1f - Severity / MaxHP);
 
         public override void PostAdd(DamageInfo? dinfo)
         {
             base.PostAdd(dinfo);
-            // Part present but weak (~15% HP). Kept strictly below max so it is never counted as destroyed
-            // (safe even for parts whose max HP is 1). Starting at 15% rather than ~0% also keeps the added
-            // injury load modest so restoring a big part on a healthy pawn can't trip the lethal-damage check.
+            // Part present but weak (~15% HP). Kept strictly below max so it is never counted as destroyed.
             Severity = Mathf.Clamp(MaxHP * 0.85f, 0.05f, MaxHP - 0.05f);
-
-            // Mark permanent so the vanilla health tick does NOT treat it as a naturally-healing injury
-            // (otherwise CanHealNaturally() is true, the toast "fully healed" spams during the multi-day regrow,
-            // and natural-heal procs are wasted on our no-op Heal). Only our own tick advances it.
+            // Marked permanent so the vanilla health tick does not treat it as a naturally-healing injury.
             var perm = this.TryGetComp<HediffComp_GetsPermanent>();
             if (perm != null) perm.IsPermanent = true;
         }
 
-        // Permanent injuries don't auto-remove at severity 0, so force removal once fully regrown.
         public override bool ShouldRemove => Severity <= 0.001f;
 
-        // Regrowing tissue doesn't bleed.
         public override float BleedRate => 0f;
 
-        // A dull ache that fades as the limb fills back in, never the agony a max-severity injury would cause.
+        // A dull ache that fades as the limb fills back in.
         public override float PainOffset
         {
             get
@@ -45,14 +42,13 @@ namespace LuciferiumOverhaul
                 if (pawn.Dead || causesNoPain) return 0f;
                 float maxHP = MaxHP;
                 float frac = maxHP <= 0f ? 0f : Mathf.Clamp01(Severity / maxHP);
-                return 0.1f * frac * frac; // small, shrinks quadratically as it heals
+                return 0.1f * frac * frac;
             }
         }
 
-        // Only the regrow process advances this; block normal tend/natural healing.
         public override void Heal(float amount)
         {
-            // no-op
+            // no-op: only the regrow process advances this
         }
 
         public override void TickInterval(int delta)
@@ -60,24 +56,64 @@ namespace LuciferiumOverhaul
             base.TickInterval(delta);
             if (pawn == null || pawn.Dead) return;
 
+            var s = LOMod.Settings;
             intervalCounter += delta;
-            int interval = (LOMod.Settings != null && LOMod.Settings.debugFastHealing) ? 625 : BaseHealInterval;
+            int interval = (s != null && s.debugFastHealing) ? 625 : BaseHealInterval;
             if (intervalCounter < interval) return;
             intervalCounter = 0;
+            if (s == null) return;
 
-            float perDay = LOMod.Settings?.regrowPercentPerDay ?? 0.03f;
-            float meanPerProc = Mathf.Max(0.0005f, perDay / 6f);
+            // B11: regrowth needs a live source and food, every step, not only at the start.
+            if (s.regrowNeedsSource && !LOHealEngine.AnyRegrowSourceActive(pawn)) { paused = PauseReason.NoSource; return; }
+            if (!LOHealEngine.FoodOk(pawn, s)) { paused = PauseReason.Hungry; return; }
+            paused = PauseReason.None;
+
+            float perDay = s.regrowPercentPerDay;
+            float meanPerProc = Mathf.Max(0.0005f, perDay * interval / 60000f);
             float amt = MaxHP * Mathf.Max(0.0005f, Rand.Gaussian(meanPerProc, meanPerProc / 2f));
-            Severity -= amt; // as severity (HP lost) falls, the part's health rises back to full
+            amt = Mathf.Min(amt, Severity);
+            Severity -= amt;
+
+            // S3: regrown tissue costs nutrition.
+            var food = pawn.needs?.food;
+            if (food != null && s.regrowNutritionPerPercent > 0f && MaxHP > 0f)
+                food.CurLevel = Mathf.Max(0f, food.CurLevel - amt / MaxHP * 100f * s.regrowNutritionPerPercent);
         }
 
-        // Remove (and announce) once the limb is whole again. The part is already restored; severity 0 = full HP.
+        public string ProgressLine()
+        {
+            var s = LOMod.Settings;
+            string part = Part?.LabelCap ?? def.LabelCap.ToString();
+            string line = "LO_TipRegrowing".Translate(part.Named("PART"), GrownFraction.ToStringPercent().Named("PCT"));
+            float perDay = s?.regrowPercentPerDay ?? 0.03f;
+            if (perDay > 0f)
+            {
+                float daysLeft = (Severity / Mathf.Max(0.0001f, MaxHP)) / perDay;
+                line += " " + "LO_TipRegrowDaysLeft".Translate(daysLeft.ToString("0.#").Named("DAYS"));
+            }
+            if (paused == PauseReason.NoSource) line += " " + "LO_TipRegrowPausedSource".Translate();
+            else if (paused == PauseReason.Hungry) line += " " + "LO_TipRegrowPausedHungry".Translate();
+            return line;
+        }
+
+        public override string TipStringExtra
+        {
+            get
+            {
+                string b = base.TipStringExtra;
+                string p = ProgressLine();
+                return b.NullOrEmpty() ? p : b + "\n" + p;
+            }
+        }
+
+        // Announce only a completed regrowth (not a removal by surgery, ghoul conversion etc.).
         public override void PostRemoved()
         {
             base.PostRemoved();
+            if (Severity > 0.001f) return;
             if (pawn != null && !pawn.Dead && PawnUtility.ShouldSendNotificationAbout(pawn) && Part != null)
             {
-                Messages.Message(pawn.LabelShortCap + "'s " + Part.Label + " has regrown.",
+                Messages.Message("LO_MsgRegrown".Translate(pawn.Named("PAWN"), Part.Label.Named("PART")),
                     pawn, MessageTypeDefOf.PositiveEvent);
             }
         }

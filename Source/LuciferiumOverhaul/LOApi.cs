@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -24,17 +25,70 @@ namespace LuciferiumOverhaul
             return LhmRegrowType != null && LhmRegrowType.IsInstanceOfType(h);
         }
 
-        public static BodyPartRecord FindBiggestMissingPart(Pawn pawn)
+        // True when the pawn carries Luciferium mechanites: the drug's high or the mechanite host gene.
+        public static bool HasMechanites(Pawn p)
+        {
+            var hs = p?.health?.hediffSet;
+            if (hs == null) return false;
+            if (LOHealEngine.LuciHigh != null && hs.HasHediff(LOHealEngine.LuciHigh)) return true;
+            return LOGenes.HostHediff != null && hs.HasHediff(LOGenes.HostHediff);
+        }
+
+        // ---------------------------------------------------------------- Ideology guards (M3)
+        private static IssueDef scarIssue;
+        private static bool scarIssueLooked;
+
+        private static bool IdeoHas(Pawn p, Func<Precept, bool> pred)
+        {
+            if (!ModsConfig.IdeologyActive) return false;
+            var ideo = p?.Ideo;
+            if (ideo == null) return false;
+            var list = ideo.PreceptsListForReading;
+            for (int i = 0; i < list.Count; i++) if (pred(list[i])) return true;
+            return false;
+        }
+
+        public static bool IdeoApprovesBlindness(Pawn p) => IdeoHas(p, x => x.def.approvesOfBlindness);
+
+        public static bool IdeoValuesScarification(Pawn p)
+        {
+            if (!scarIssueLooked) { scarIssue = DefDatabase<IssueDef>.GetNamedSilentFail("Scarification"); scarIssueLooked = true; }
+            return scarIssue != null && IdeoHas(p, x => x.def.issue == scarIssue);
+        }
+
+        // A ritual scar the pawn's ideoligion asked for: never healed while "respect Ideology" is on.
+        public static bool IsRitualMark(Pawn p, Hediff h)
+        {
+            if (h?.def == null || h.def.defName != "Scarification") return false;
+            return IdeoValuesScarification(p);
+        }
+
+        // Why a missing part must stay missing (null = may regrow).
+        public static string RegrowBlockReason(Pawn pawn, Hediff_MissingPart mp, LOSettings s)
+        {
+            if (mp?.Part == null) return "no part";
+            if (pawn.health.hediffSet.PartOrAnyAncestorHasDirectlyAddedParts(mp.Part)) return "prosthetic";
+            if (s.regrowSkipSurgical && mp.lastInjury == HediffDefOf.SurgicalCut) return "surgical";
+            if (s.respectIdeology && mp.Part.def.tags != null && mp.Part.def.tags.Contains(BodyPartTagDefOf.SightSource) && IdeoApprovesBlindness(pawn))
+                return "ideology";
+            return null;
+        }
+
+        // The biggest missing part that may regrow under the current rules.
+        public static BodyPartRecord FindRegrowablePart(Pawn pawn, LOSettings s)
         {
             BodyPartRecord best = null;
             foreach (Hediff_MissingPart mp in pawn.health.hediffSet.GetMissingPartsCommonAncestors())
             {
-                if (mp.Part == null) continue;
-                if (pawn.health.hediffSet.PartOrAnyAncestorHasDirectlyAddedParts(mp.Part)) continue;
+                if (s != null ? RegrowBlockReason(pawn, mp, s) != null : (mp.Part == null || pawn.health.hediffSet.PartOrAnyAncestorHasDirectlyAddedParts(mp.Part)))
+                    continue;
                 if (best == null || mp.Part.coverageAbsWithChildren > best.coverageAbsWithChildren)
                     best = mp.Part;
             }
             return best;
         }
+
+        // Kept for external callers of the 1.x API (ignores the M3 rules).
+        public static BodyPartRecord FindBiggestMissingPart(Pawn pawn) => FindRegrowablePart(pawn, null);
     }
 }

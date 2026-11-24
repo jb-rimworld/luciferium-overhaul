@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Defs>
 
-  <!-- Situational mood thought while on Luciferium. baseMoodEffect is overwritten live from the settings. -->
+  <!-- Situational mood thought while on Luciferium. baseMoodEffect is overwritten live from the settings; the worker
+       hides the thought entirely while the bonus is off or 0. -->
   <ThoughtDef>
     <defName>LO_Nanomachines</defName>
-    <workerClass>ThoughtWorker_Hediff</workerClass>
+    <workerClass>LuciferiumOverhaul.ThoughtWorker_LONanomachines</workerClass>
     <hediff>LuciferiumHigh</hediff>
     <validWhileDespawned>true</validWhileDespawned>
     <stages>
@@ -16,13 +17,13 @@
     </stages>
   </ThoughtDef>
 
-  <!-- A body part in the process of growing back. Applied by the heal comp after RestorePart; its severity is
+  <!-- A body part in the process of growing back. Applied by the heal engine after RestorePart; its severity is
        driven down over time until the limb is whole. Behaviour lives in Hediff_LORegrowing. -->
   <HediffDef>
     <defName>LO_RegrowingBodypart</defName>
     <hediffClass>LuciferiumOverhaul.Hediff_LORegrowing</hediffClass>
     <label>regrowing body part</label>
-    <description>This body part is regrowing under the influence of luciferium mechanites. It is fragile until fully formed.</description>
+    <description>This body part is regrowing under the influence of luciferium mechanites. It is fragile until fully formed, and the growth pauses while the body is starving or the mechanites are gone.</description>
     <defaultLabelColor>(0.5, 0.85, 0.5)</defaultLabelColor>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -40,5 +41,63 @@
       <li Class="HediffCompProperties_GetsPermanent" />
     </comps>
   </HediffDef>
+
+  <!-- Mechanites carried by the mechanite host / mechanite regeneration genes (Biotech). Kept in sync by the genes;
+       removes itself when no such gene is active. Severity 1 = host, 2 = regeneration. Buffs are written from the
+       settings (the drug's numbers times the host power). -->
+  <HediffDef>
+    <defName>LO_HostMechanites</defName>
+    <hediffClass>LuciferiumOverhaul.Hediff_LOMechanites</hediffClass>
+    <label>native mechanites</label>
+    <description>Luciferium-type mechanites that the body grows itself. They do the same work as the drug at a lower intensity, need no pills and never decohere. They leave when the gene that grows them is gone.</description>
+    <defaultLabelColor>(1, 0.55, 0.45)</defaultLabelColor>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <maxSeverity>2</maxSeverity>
+    <stages>
+      <li>
+        <label>host</label>
+        <minSeverity>0</minSeverity>
+      </li>
+      <li>
+        <label>regenerating</label>
+        <minSeverity>1.5</minSeverity>
+      </li>
+    </stages>
+    <comps>
+      <li Class="LuciferiumOverhaul.HediffCompProperties_LOHeal">
+        <source>HostGene</source>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Hidden helper for pawns with the vanilla scarless gene while "scarless parity" is on: runs the heal engine at
+       the scarless interval. Added and removed by the game component; invisible. -->
+  <HediffDef>
+    <defName>LO_ScarlessMechanites</defName>
+    <hediffClass>LuciferiumOverhaul.Hediff_LOScarless</hediffClass>
+    <label>scarless regeneration</label>
+    <description>Regenerator cells of the scarless gene, working on the same schedule as luciferium mechanites.</description>
+    <isBad>false</isBad>
+    <everCurableByItem>false</everCurableByItem>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <becomeVisible>false</becomeVisible>
+      </li>
+    </stages>
+    <comps>
+      <li Class="LuciferiumOverhaul.HediffCompProperties_LOHeal">
+        <source>ScarlessGene</source>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <!-- Recorded by CompLOLuciferium whenever a pawn swallows a Luciferium pill. Used by the Ideology precepts. -->
+  <HistoryEventDef>
+    <defName>LO_IngestedLuciferium</defName>
+    <label>took luciferium</label>
+  </HistoryEventDef>
 
 </Defs>

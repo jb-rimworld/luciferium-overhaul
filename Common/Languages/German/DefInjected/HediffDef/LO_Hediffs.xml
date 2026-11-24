@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LO_RegrowingBodypart.label>nachwachsender Körperteil</LO_RegrowingBodypart.label>
+  <LO_RegrowingBodypart.description>Dieser Körperteil wächst unter dem Einfluss von Luciferium-Mechaniten nach. Bis er vollständig ist, bleibt er empfindlich, und das Wachstum pausiert, solange der Körper hungert oder die Mechaniten fehlen.</LO_RegrowingBodypart.description>
+  <LO_RegrowingBodypart.injuryProps.destroyedLabel>Fehlt</LO_RegrowingBodypart.injuryProps.destroyedLabel>
+  <LO_HostMechanites.label>körpereigene Mechaniten</LO_HostMechanites.label>
+  <LO_HostMechanites.description>Mechaniten nach Luciferium-Art, die der Körper selbst bildet. Sie leisten dieselbe Arbeit wie die Droge, nur schwächer, brauchen keine Pillen und zerfallen nie. Sie verschwinden, wenn das Gen fehlt, das sie bildet.</LO_HostMechanites.description>
+  <LO_HostMechanites.stages.0.label>Wirt</LO_HostMechanites.stages.0.label>
+  <LO_HostMechanites.stages.1.label>regenerierend</LO_HostMechanites.stages.1.label>
+  <LO_ScarlessMechanites.label>narbenlose Regeneration</LO_ScarlessMechanites.label>
+  <LO_ScarlessMechanites.description>Regeneratorzellen des Narbenlos-Gens, die im Takt der Luciferium-Mechaniten arbeiten.</LO_ScarlessMechanites.description>
+</LanguageData>
