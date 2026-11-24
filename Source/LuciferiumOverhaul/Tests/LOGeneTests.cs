@@ -128,6 +128,20 @@ namespace LuciferiumOverhaul.Tests
         }
 
         protected static string Biostats(GeneDef g) => "cpx " + g.biostatCpx + " met " + g.biostatMet + " arc " + g.biostatArc;
+
+        // The save of lo.saveprep is played on (saveload phase 2, removal day): a start colony without food starves there and its
+        // weakest colonist can die to animals, which once looked like a colonist vanishing because of the mod. Fed and stocked.
+        protected static void FeedColony(TestContext t)
+        {
+            foreach (var p in t.Map.mapPawns.FreeColonistsSpawned)
+                if (p.needs?.food != null) p.needs.food.CurLevel = p.needs.food.MaxLevel;
+            for (int i = 0; i < 3; i++)
+            {
+                var meals = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
+                meals.stackCount = Mathf.Min(meals.def.stackLimit, 10);
+                GenPlace.TryPlaceThing(meals, t.FreeCellNearCenter(), t.Map, ThingPlaceMode.Near);
+            }
+        }
     }
 
     // lo.genes.defs: the gene family as the xenotype editor reads it: category, costs, exclusions, prerequisite, texts with the live
@@ -188,16 +202,18 @@ namespace LuciferiumOverhaul.Tests
                 host = LOGenes.Host.DescriptionFull.StripTags(); imp = LOGenes.Impervious.DescriptionFull.StripTags();
                 t.Check(host.Contains((0.5f).ToStringPercent()) && imp.Contains(((string)"LO_GeneFxWearOff".Translate("6".Named("DAYS"))).StripTags()),
                     "change host strength to 50 % and wear-off to 6 days: the texts follow at once");
+                string healLine = LOGenes.HealLine("LO_GeneFxHeals", LOHealEngine.MeanIntervalFor(LOHealSource.HostGene, S) / 60000f, S).StripTags();
+                t.Check(LOGenes.Host.DescriptionFull.StripTags().Contains(healLine), "host heals on: the healing line is there (" + healLine + ")");
                 Set("hostGeneHeals", false);
                 foreach (var w in Frames(3)) yield return w;
-                t.Check(!LOGenes.Host.DescriptionFull.StripTags().Contains(((string)"LO_GeneFxHeals".Translate("x".Named("TIME"))).StripTags().Split('x')[0]), "host heals off: the healing line is gone");
+                t.Check(!LOGenes.Host.DescriptionFull.StripTags().Contains(healLine), "host heals off: the healing line is gone");
                 foreach (var g in genes) t.Note(g.defName + " text: " + g.DescriptionFull.StripTags().Replace("\n", " / "));
             }
             finally { Restore(); }
         }
     }
 
-    // lo.genes.npc: by default the genes never reach NPCs, genepacks or random xenotypes; the setting opens them.
+    // lo.genes.npc: by default genepacks may carry the genes (rarely) and NPCs never do; each has its own switch.
     internal sealed class GeneNpcSuite : LOGeneSuite
     {
         public override string Name => "lo.genes.npc";
@@ -213,16 +229,17 @@ namespace LuciferiumOverhaul.Tests
                 foreach (var w in Frames(3)) yield return w;
                 LOGenes.Resolve();
                 var ours = OurGenes.Select(n => DefDatabase<GeneDef>.GetNamed(n)).ToHashSet();
-                t.Check(ours.All(g => g.selectionWeight == 0f && !g.canGenerateInGeneSet) && LOGenes.Luciferian.factionlessGenerationWeight == 0f,
-                    "default: selection weight 0, not in gene sets, xenotype weight 0");
+                // Genepacks are the way into a running colony (gene assembler): open by default, rare. NPC xenotype: closed.
+                t.Check(ours.All(g => g.selectionWeight > 0f && g.canGenerateInGeneSet) && LOGenes.Luciferian.factionlessGenerationWeight == 0f,
+                    "default: genepacks may carry the genes (weight " + LOGenes.Host.selectionWeight + "), the Luciferian xenotype never generates");
                 int sets = 0, setHits = 0;
-                for (int i = 0; i < 400; i++)
+                for (int i = 0; i < 4000 && setHits == 0; i++)
                 {
                     var gs = GeneUtility.GenerateGeneSet();
                     sets++;
                     if (gs.GenesListForReading.Any(ours.Contains)) setHits++;
                 }
-                t.Check(setHits == 0, "400 generated genepacks: none carries one of our genes");
+                t.Check(setHits > 0, "default: a genepack with one of our genes turns up (after " + sets + " genepacks)");
                 var kinds = DefDatabase<PawnKindDef>.AllDefs.Where(k => k.RaceProps?.Humanlike == true && k.defaultFactionDef != null && Find.FactionManager.FirstFactionOfDef(k.defaultFactionDef) != null).ToList();
                 int pawns = 0, pawnHits = 0, xenos = 0, nonBaseliner = 0;
                 for (int i = 0; i < 160 && kinds.Count > 0; i++)
@@ -244,19 +261,25 @@ namespace LuciferiumOverhaul.Tests
                     try { p.Destroy(); } catch { }
                 }
                 t.Check(pawns >= 100 && pawnHits == 0 && xenos == 0, pawns + " NPCs of " + kinds.Count + " pawn kinds (" + nonBaseliner + " with another xenotype): none carries our genes or is a Luciferian");
+                Set("genesInGenepacks", false);
+                foreach (var w in Frames(3)) yield return w;
+                t.Check(ours.All(g => g.selectionWeight == 0f && !g.canGenerateInGeneSet), "genepacks switched off: closed");
+                setHits = 0;
+                for (int i = 0; i < 400; i++) if (GeneUtility.GenerateGeneSet().GenesListForReading.Any(ours.Contains)) setHits++;
+                t.Check(setHits == 0, "genepacks switched off: 400 genepacks without our genes");
+                Set("genesInGenepacks", true);
                 Set("genesOnNPCs", true);
                 foreach (var w in Frames(3)) yield return w;
-                t.Check(ours.All(g => g.selectionWeight > 0f && g.canGenerateInGeneSet) && LOGenes.Luciferian.factionlessGenerationWeight > 0f,
-                    "setting on: they may generate (weight " + LOGenes.Host.selectionWeight + ", xenotype " + LOGenes.Luciferian.factionlessGenerationWeight + ")");
-                for (int i = 0; i < 2000 && setHits == 0; i++) if (GeneUtility.GenerateGeneSet().GenesListForReading.Any(ours.Contains)) setHits++;
-                t.Check(setHits > 0, "setting on: genepacks with our genes do appear");
+                t.Check(LOGenes.Luciferian.factionlessGenerationWeight > 0f && ours.All(g => g.canGenerateInGeneSet),
+                    "NPC setting on: the xenotype may generate (" + LOGenes.Luciferian.factionlessGenerationWeight + ")");
                 Set("genesOnNPCs", false);
                 foreach (var w in Frames(3)) yield return w;
-                t.Check(ours.All(g => g.selectionWeight == 0f && !g.canGenerateInGeneSet), "setting off again: closed");
+                t.Check(LOGenes.Luciferian.factionlessGenerationWeight == 0f, "NPC setting off again: closed");
                 K.Current.SetSection(LOMod.SecGenes, false);
                 Set("genesOnNPCs", true);
                 foreach (var w in Frames(3)) yield return w;
-                t.Check(ours.All(g => g.selectionWeight == 0f), "genes area off: closed even with the setting on");
+                t.Check(ours.All(g => g.selectionWeight == 0f && !g.canGenerateInGeneSet) && LOGenes.Luciferian.factionlessGenerationWeight == 0f,
+                    "genes area off: genepacks and NPCs closed even with the settings on");
             }
             finally { Restore(); }
         }
@@ -849,6 +872,7 @@ namespace LuciferiumOverhaul.Tests
                 cols.Add(np);
             }
             Pawn a = cols[0], b = cols[1], c = cols[2];
+            FeedColony(t);
             if (ModsConfig.BiotechActive)
             {
                 LOGenes.Resolve();
@@ -914,7 +938,8 @@ namespace LuciferiumOverhaul.Tests
             var rg = c?.health.hediffSet.GetFirstHediffOfDef(LOApi.RegrowingDef) as Hediff_LORegrowing;
             float sev1 = rg?.Severity ?? -1f;
             t.Note("regrowing after load: paused " + rg?.paused + ", food " + c?.needs?.food?.CurLevelPercentage.ToStringPercent());
-            t.Check((sev1 >= 0f && sev1 < sev0) || (c != null && !c.health.hediffSet.HasHediff(LOApi.RegrowingDef)), "after load the arm keeps growing (missing HP " + sev0.ToString("0.000") + " → " + sev1.ToString("0.000") + ")");
+            // strict: the hediff must still be there and have shrunk (15000 ticks are 1-2 steps; a whole arm takes about 28 days)
+                t.Check(sev0 > 0f && sev1 >= 0f && sev1 < sev0, "after load the arm keeps growing (missing HP " + sev0.ToString("0.000") + " → " + sev1.ToString("0.000") + ")");
         }
     }
 }

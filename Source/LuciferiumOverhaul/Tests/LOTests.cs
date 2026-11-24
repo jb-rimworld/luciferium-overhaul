@@ -602,13 +602,15 @@ namespace LuciferiumOverhaul.Tests
                 var humanBodied = new ThingDef { defName = "LO_TestHumanBodied", label = "test humanoid", race = new RaceProperties { intelligence = Intelligence.Humanlike, body = BodyDefOf.Human } };
                 t.Check(LORaceModes.DefaultModeFor(ThingDefOf.Human) == LORaceMode.Full, "humans: full");
                 t.Check(LORaceModes.DefaultModeFor(humanBodied) == LORaceMode.Full, "a humanlike race with the human body: full");
-                t.Check(LORaceModes.DefaultModeFor(alien) == LORaceMode.Vanilla, "a humanlike race with its own body (" + otherBody.defName + "): vanilla healing by default");
+                t.Check(LORaceModes.DefaultModeFor(alien) == LORaceMode.Full, "a humanlike race with its own body (" + otherBody.defName + "): full healing by default, as in 1.x");
                 Set("alienHumanlikeMode", (float)(int)LORaceMode.Off);
                 t.Check(LORaceModes.DefaultModeFor(alien) == LORaceMode.Off, "default for own-body races set to off: off");
                 Set("alienHumanlikeMode", (float)(int)LORaceMode.Vanilla);
+                t.Check(LORaceModes.DefaultModeFor(alien) == LORaceMode.Vanilla, "default for own-body races set to vanilla: vanilla");
                 Set("alienRacesVanillaHealing", true);
                 t.Check(LORaceModes.DefaultModeFor(humanBodied) == LORaceMode.Vanilla && LORaceModes.DefaultModeFor(ThingDefOf.Human) == LORaceMode.Full, "old switch: every non-human race vanilla, humans full");
                 Set("alienRacesVanillaHealing", false);
+                Set("alienHumanlikeMode", (float)(int)LORaceMode.Full);
 
                 // engine path per mode (human race switched by override)
                 var p = NewPawn();
