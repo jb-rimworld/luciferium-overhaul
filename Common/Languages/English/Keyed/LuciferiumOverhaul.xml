@@ -5,7 +5,7 @@
   <LO_MsgAddictionCured>{CAUSE} has cleaned {HEDIFF} out of {PAWN_labelShort}.</LO_MsgAddictionCured>
   <LO_MsgRegrown>{PAWN_labelShort}'s {PART} has regrown.</LO_MsgRegrown>
   <LO_MsgAgeChanged>Luciferium has moved {PAWN_labelShort}'s biological age to {AGE}.</LO_MsgAgeChanged>
-  <LO_MsgWoreOff>The luciferium mechanites in {PAWN_labelShort} have dispersed. Without an addiction to anchor them, they do not stay.</LO_MsgWoreOff>
+  <LO_MsgWoreOff>The luciferium mechanites in {PAWN_labelShort} have dispersed. Nothing held them together but the next dose, and it did not come.</LO_MsgWoreOff>
   <LO_TipSourceOff>Healing by this source is switched off in the mod settings.</LO_TipSourceOff>
   <LO_TipRaceOff>No luciferium healing for the race {RACE} (mod settings).</LO_TipRaceOff>
   <LO_TipRaceVanilla>The race {RACE} uses vanilla luciferium healing (mod settings).</LO_TipRaceVanilla>
@@ -19,12 +19,12 @@
   <LO_TipRegrowDaysLeft>About {DAYS} days left.</LO_TipRegrowDaysLeft>
   <LO_TipRegrowPausedSource>Paused: no luciferium or regeneration gene.</LO_TipRegrowPausedSource>
   <LO_TipRegrowPausedHungry>Paused: too hungry.</LO_TipRegrowPausedHungry>
-  <LO_TipWearOff>Not addicted: the mechanites disperse in {DAYS} days without a new dose.</LO_TipWearOff>
+  <LO_TipWearOff>No addiction anchors the mechanites: they disperse in {DAYS} days without a new dose.</LO_TipWearOff>
   <LO_GeneFxHostBuffs>Body capacities improve by {PCT} of the luciferium buffs.</LO_GeneFxHostBuffs>
   <LO_GeneFxHeals>Heals one old wound or chronic condition every {TIME}.</LO_GeneFxHeals>
   <LO_GeneFxRegenHeals>Heals one old wound or chronic condition every {TIME}, at full luciferium strength.</LO_GeneFxRegenHeals>
-  <LO_GeneFxRegrow>Regrows lost limbs and organs: about {DAYS} days for a whole limb.</LO_GeneFxRegrow>
-  <LO_GeneFxStable>The luciferium need never falls below {PCT}: no withdrawal, no berserk, no death.</LO_GeneFxStable>
+  <LO_GeneFxRegrow>Regrows lost limbs and organs, about {DAYS} days for a whole limb.</LO_GeneFxRegrow>
+  <LO_GeneFxStable>The luciferium need never falls below {PCT}. No withdrawal, no berserk, no death.</LO_GeneFxStable>
   <LO_GeneFxWearOff>The mechanites disperse {DAYS} days after the last dose.</LO_GeneFxWearOff>
   <LO_GeneFxNoWearOff>The mechanites stay after a single dose (wear-off is switched off).</LO_GeneFxNoWearOff>
   <LO_CompatWarningTitle>Luciferium Overhaul: replaced mods are active</LO_CompatWarningTitle>

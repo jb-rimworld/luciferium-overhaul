@@ -20,7 +20,7 @@
     <defName>LO_LuciferiumDependency</defName>
     <label>luciferium dependency</label>
     <labelShortAdj>luciferium-dependent</labelShortAdj>
-    <description>Carriers are born with a hunger for luciferium. They never develop the usual addiction, so there is no berserk withdrawal. Instead, after 5 days without a dose they suffer luciferium deficiency, after 30 days they fall into a coma, and after 60 days they die. The mechanites themselves behave as usual. Carriers take a pill on their own when the deficiency approaches, if they are allowed to.</description>
+    <description>Carriers are born with a hunger for luciferium. They never develop the usual addiction, so there is no berserk withdrawal. Instead, after 5 days without a dose they suffer luciferium deficiency, after 30 days they fall into a coma, and after 60 days they die. With no addiction to hold them, the mechanites fade some days after the last dose. Carriers take a pill on their own shortly before the deficiency, if their drug policy allows luciferium for addiction.</description>
     <iconPath>UI/LO/Genes/LuciferiumDependency</iconPath>
     <geneClass>LuciferiumOverhaul.Gene_LODependency</geneClass>
     <chemical>Luciferium</chemical>
@@ -47,8 +47,9 @@
       <li>Addiction_Luciferium</li>
     </exclusionTags>
     <displayOrderInCategory>20</displayOrderInCategory>
+    <!-- Vanilla prices "impervious" at cpx 2 / met -5 (-3 only for alcohol and smokeleaf); luciferium is not a cheap drug. -->
     <biostatCpx>2</biostatCpx>
-    <biostatMet>-3</biostatMet>
+    <biostatMet>-5</biostatMet>
   </GeneDef>
 
   <GeneDef ParentName="LO_GeneBase">
@@ -72,7 +73,8 @@
     <geneClass>LuciferiumOverhaul.Gene_LOHost</geneClass>
     <prerequisite>LO_MechaniteHost</prerequisite>
     <displayOrderInCategory>40</displayOrderInCategory>
-    <biostatCpx>3</biostatCpx>
+    <!-- Stronger than the vanilla scarless gene (cpx 4, arc 1), and it needs the host gene on top. -->
+    <biostatCpx>4</biostatCpx>
     <biostatMet>-2</biostatMet>
     <biostatArc>1</biostatArc>
   </GeneDef>
@@ -81,12 +83,12 @@
     <defName>LO_StableMechanites</defName>
     <label>stable mechanites</label>
     <labelShortAdj>stable</labelShortAdj>
-    <description>The carrier's body keeps luciferium mechanites from decohering. The craving for the next dose never goes away, but it never turns into withdrawal either: no berserk rage, no death. A genetic luciferium dependency stops short of the coma.</description>
+    <description>The carrier's body keeps luciferium mechanites from decohering. The craving for the next dose never goes away, but it never turns into withdrawal either: no berserk rage, no death. The improvements are another matter: without fresh doses they fade, as on anyone the drug cannot hold. A genetic luciferium dependency stops short of the coma.</description>
     <iconPath>UI/LO/Genes/StableMechanites</iconPath>
     <geneClass>LuciferiumOverhaul.Gene_LOStable</geneClass>
     <displayOrderInCategory>50</displayOrderInCategory>
     <biostatCpx>2</biostatCpx>
-    <biostatMet>-1</biostatMet>
+    <biostatMet>-2</biostatMet>
   </GeneDef>
 
   <XenotypeDef>

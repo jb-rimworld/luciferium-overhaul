@@ -51,8 +51,8 @@
   <LO.Setting.lo.withdrawalPainOffset>Schmerz im Entzug</LO.Setting.lo.withdrawalPainOffset>
   <LO.Setting.lo.withdrawalPainOffset.Desc>Zusätzlicher Schmerz im Entzug (Vanilla 40 %, gilt auch bei nicht tödlichem Entzug).</LO.Setting.lo.withdrawalPainOffset.Desc>
   <LO.SettingCat.Wearoff>Abklingen</LO.SettingCat.Wearoff>
-  <LO.Setting.lo.wearOffEnabled>Luciferium klingt bei Nicht-Süchtigen ab</LO.Setting.lo.wearOffEnabled>
-  <LO.Setting.lo.wearOffEnabled.Desc>Pawns, die nicht süchtig werden können (Gen unempfindlich, Immunität anderer Mods), verlieren den Rausch einige Tage nach der letzten Dosis, statt ihn für immer zu behalten.</LO.Setting.lo.wearOffEnabled.Desc>
+  <LO.Setting.lo.wearOffEnabled>Luciferium klingt ab, wenn keine Sucht es hält</LO.Setting.lo.wearOffEnabled>
+  <LO.Setting.lo.wearOffEnabled.Desc>Pawns ohne Sucht (Gen unempfindlich oder Abhängigkeit, Immunität anderer Mods) und Träger stabiler Mechaniten verlieren den Rausch einige Tage nach der letzten Dosis, statt ihn nach einer Pille für immer zu behalten.</LO.Setting.lo.wearOffEnabled.Desc>
   <LO.Setting.lo.wearOffDays>Abklingen nach (Tagen)</LO.Setting.lo.wearOffDays>
   <LO.Setting.lo.wearOffDays.Desc>Tage nach der letzten Dosis, bis der Rausch bei solchen Pawns abklingt; 0 heißt automatisch, so lange wie eine Dosis hält.</LO.Setting.lo.wearOffDays.Desc>
   <LO.SettingCat.Whatishealed>Was geheilt wird</LO.SettingCat.Whatishealed>

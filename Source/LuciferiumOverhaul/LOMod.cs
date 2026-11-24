@@ -121,8 +121,8 @@ namespace LuciferiumOverhaul
                 "Average days between berserk breaks during withdrawal; 0 means never (vanilla 0.4, applies whether or not withdrawal is lethal).").InGroup(gDose);
             Pct(r, KitMod.Core, "withdrawalPainOffset", 0.4f, 0f, 1f, "Withdrawal pain",
                 "Extra pain during withdrawal (vanilla 40 %, applies whether or not withdrawal is lethal).").InGroup(gDose);
-            Bool(r, KitMod.Core, "wearOffEnabled", true, "Luciferium wears off on pawns who are not addicted",
-                "Pawns who cannot get addicted (impervious gene, other mods' immunity) lose the high some days after the last dose instead of keeping it forever.").InGroup(gWear);
+            Bool(r, KitMod.Core, "wearOffEnabled", true, "Luciferium wears off when no addiction holds it",
+                "Pawns who are not addicted (impervious or dependency gene, other mods' immunity) and carriers of stable mechanites lose the high some days after the last dose instead of keeping it forever after one pill.").InGroup(gWear);
             Flt(r, KitMod.Core, "wearOffDays", 0f, 0f, 60f, "Wear-off after (days)",
                 "Days after the last dose until the high fades on such pawns; 0 means automatic, as long as one dose lasts.").InGroup(gWear)
                 .Legacy("wearOffDays", v => v <= 0f ? 0f : Mathf.Clamp(v, 0.5f, 60f));

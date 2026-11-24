@@ -51,8 +51,8 @@
   <LO.Setting.lo.withdrawalPainOffset>Withdrawal pain</LO.Setting.lo.withdrawalPainOffset>
   <LO.Setting.lo.withdrawalPainOffset.Desc>Extra pain during withdrawal (vanilla 40 %, applies whether or not withdrawal is lethal).</LO.Setting.lo.withdrawalPainOffset.Desc>
   <LO.SettingCat.Wearoff>Wear-off</LO.SettingCat.Wearoff>
-  <LO.Setting.lo.wearOffEnabled>Luciferium wears off on pawns who are not addicted</LO.Setting.lo.wearOffEnabled>
-  <LO.Setting.lo.wearOffEnabled.Desc>Pawns who cannot get addicted (impervious gene, other mods' immunity) lose the high some days after the last dose instead of keeping it forever.</LO.Setting.lo.wearOffEnabled.Desc>
+  <LO.Setting.lo.wearOffEnabled>Luciferium wears off when no addiction holds it</LO.Setting.lo.wearOffEnabled>
+  <LO.Setting.lo.wearOffEnabled.Desc>Pawns who are not addicted (impervious or dependency gene, other mods' immunity) and carriers of stable mechanites lose the high some days after the last dose instead of keeping it forever after one pill.</LO.Setting.lo.wearOffEnabled.Desc>
   <LO.Setting.lo.wearOffDays>Wear-off after (days)</LO.Setting.lo.wearOffDays>
   <LO.Setting.lo.wearOffDays.Desc>Days after the last dose until the high fades on such pawns; 0 means automatic, as long as one dose lasts.</LO.Setting.lo.wearOffDays.Desc>
   <LO.SettingCat.Whatishealed>What is healed</LO.SettingCat.Whatishealed>

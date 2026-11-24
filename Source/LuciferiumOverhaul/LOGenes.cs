@@ -40,6 +40,9 @@ namespace LuciferiumOverhaul
 
         private static bool HasActive(Pawn p, GeneDef g) => g != null && p?.genes != null && p.genes.HasActiveGene(g);
 
+        // Stable mechanites keep the pawn alive without doses; they do not keep the high (see HediffComp_LOWearOff).
+        public static bool StableActive(Pawn p) { Resolve(); return HasActive(p, Stable); }
+
         // Cheap checks used by the engine: the mechanite hediff carries the state (severity 1 = host, 2 = regeneration).
         public static bool HostActive(Pawn p)
         {
@@ -153,19 +156,26 @@ namespace LuciferiumOverhaul
             SetEffects(Regen,
                 "LO_GeneFxRegenHeals".Translate(PeriodString(fullDays).Named("TIME")),
                 s.regenGeneRegrowsLimbs ? (string)"LO_GeneFxRegrow".Translate((float.IsInfinity(limbDays) ? "-" : limbDays.ToString("0")).Named("DAYS")) : null);
+            // Every gene that lets a pawn hold the high without an addiction says when the high fades (exploit guard, see wear-off).
+            string wearLine = WearOffLine(s);
             SetEffects(Stable,
-                "LO_GeneFxStable".Translate((s.stableNeedFloorPercent / 100f).ToStringPercent().Named("PCT")));
-            float wo = s.EffectiveWearOffDays;
-            SetEffects(Impervious,
-                s.wearOffEnabled && !float.IsInfinity(wo)
-                    ? (string)"LO_GeneFxWearOff".Translate(wo.ToString("0.#").Named("DAYS"))
-                    : (string)"LO_GeneFxNoWearOff".Translate());
+                "LO_GeneFxStable".Translate((s.stableNeedFloorPercent / 100f).ToStringPercent().Named("PCT")), wearLine);
+            SetEffects(Impervious, wearLine);
+            SetEffects(Dependency, wearLine);
 
             // Another mod already generates Luciferium genes (e.g. by switching vanilla gene generation on): say so once.
             var other = OtherLuciferiumGene();
             if (other != null)
                 LOMod.K.Log.Once("otherLuciGene", JBFramework.KitLogLevel.Info, "Genes", "Another Luciferium gene is loaded (" + other.defName + ", " + (other.modContentPack?.Name ?? "?") +
                                  "). It shares the exclusion tag Addiction_Luciferium with ours, so a xenotype can carry only one of them.");
+        }
+
+        public static string WearOffLine(LOCfg s)
+        {
+            float wo = s.EffectiveWearOffDays;
+            return s.wearOffEnabled && !float.IsInfinity(wo)
+                ? (string)"LO_GeneFxWearOff".Translate(wo.ToString("0.#").Named("DAYS"))
+                : (string)"LO_GeneFxNoWearOff".Translate();
         }
 
         public static GeneDef OtherLuciferiumGene()
@@ -301,7 +311,10 @@ namespace LuciferiumOverhaul
     }
 
     // A pawn that is not addicted (impervious gene, dependency gene, another mod's immunity) would keep the high
-    // forever after one pill. With this comp the high fades N days after the last dose instead.
+    // forever after one pill; so would an addicted carrier of stable mechanites (the need never reaches withdrawal).
+    // With this comp the high fades N days after the last dose instead. Only a plain addiction anchors it (vanilla rules:
+    // the high stays, and withdrawal is the price). Native host mechanites do not anchor it: one pill on an impervious host
+    // would otherwise be a permanent full-strength buff.
     public class HediffComp_LOWearOff : HediffComp
     {
         public int ticksSinceDose;
@@ -325,8 +338,8 @@ namespace LuciferiumOverhaul
             if (float.IsInfinity(s.EffectiveWearOffDays)) return false;
             if (addiction == null) addiction = DefDatabase<HediffDef>.GetNamedSilentFail("LuciferiumAddiction");
             var hs = Pawn.health.hediffSet;
-            if (addiction != null && hs.HasHediff(addiction)) return false; // vanilla rules: the high stays
-            if (LOGenes.HostHediff != null && hs.HasHediff(LOGenes.HostHediff)) return false; // host mechanites keep it stable
+            bool addicted = addiction != null && hs.HasHediff(addiction);
+            if (addicted && !LOGenes.StableActive(Pawn)) return false; // vanilla rules: the addiction anchors the high
             return true;
         }
 

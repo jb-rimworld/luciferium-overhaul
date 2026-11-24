@@ -12,6 +12,9 @@
 - Regrowing limbs cost food, pause while the pawn is hungry or off luciferium, and the tooltip shows progress, days left and why it pauses.
 - Surgically removed parts, eyes taken in a blinding ritual and ritual scars stay as they are.
 - Biotech: five mechanite genes and the Luciferian xenotype (never on NPCs unless you allow it).
+- One pill is never a permanent buff: without an addiction holding it (impervious or dependency gene, or stable mechanites),
+  the high fades as long after the last dose as one dose lasts. Stable mechanites keep a pawn alive, not high.
+- Gene costs follow vanilla: impervious cpx 2 / met -5 like vanilla's impervious genes, regeneration cpx 4 / arc 1 like scarless, stable met -2.
 - Ideology: the issue Luciferium with the precepts abhorrent, tolerated and communion.
 - Alien races: a searchable list to set each race to full healing, vanilla healing or off.
 - Performance page: heal event timings, slow events and a report you can copy.

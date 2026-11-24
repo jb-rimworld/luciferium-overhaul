@@ -5,7 +5,7 @@
   <LO_MsgAddictionCured>{CAUSE} hat {HEDIFF} aus {PAWN_labelShort} entfernt.</LO_MsgAddictionCured>
   <LO_MsgRegrown>{PART} von {PAWN_labelShort} ist nachgewachsen.</LO_MsgRegrown>
   <LO_MsgAgeChanged>Luciferium hat das biologische Alter von {PAWN_labelShort} auf {AGE} verschoben.</LO_MsgAgeChanged>
-  <LO_MsgWoreOff>Die Luciferium-Mechaniten in {PAWN_labelShort} haben sich aufgelöst. Ohne Sucht als Anker bleiben sie nicht.</LO_MsgWoreOff>
+  <LO_MsgWoreOff>Die Luciferium-Mechaniten in {PAWN_labelShort} haben sich aufgelöst. Zusammengehalten hat sie nur die nächste Dosis, und die kam nicht.</LO_MsgWoreOff>
   <LO_TipSourceOff>Heilung durch diese Quelle ist in den Mod-Einstellungen ausgeschaltet.</LO_TipSourceOff>
   <LO_TipRaceOff>Keine Luciferium-Heilung für die Rasse {RACE} (Mod-Einstellungen).</LO_TipRaceOff>
   <LO_TipRaceVanilla>Die Rasse {RACE} nutzt die Vanilla-Heilung von Luciferium (Mod-Einstellungen).</LO_TipRaceVanilla>
@@ -19,12 +19,12 @@
   <LO_TipRegrowDaysLeft>Noch etwa {DAYS} Tage.</LO_TipRegrowDaysLeft>
   <LO_TipRegrowPausedSource>Pausiert: kein Luciferium und kein Regenerations-Gen.</LO_TipRegrowPausedSource>
   <LO_TipRegrowPausedHungry>Pausiert: zu hungrig.</LO_TipRegrowPausedHungry>
-  <LO_TipWearOff>Nicht süchtig: Die Mechaniten lösen sich ohne neue Dosis in {DAYS} Tagen auf.</LO_TipWearOff>
+  <LO_TipWearOff>Keine Sucht hält die Mechaniten fest: Ohne neue Dosis lösen sie sich in {DAYS} Tagen auf.</LO_TipWearOff>
   <LO_GeneFxHostBuffs>Körperfähigkeiten steigen um {PCT} der Luciferium-Boni.</LO_GeneFxHostBuffs>
   <LO_GeneFxHeals>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden.</LO_GeneFxHeals>
   <LO_GeneFxRegenHeals>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden, in voller Luciferium-Stärke.</LO_GeneFxRegenHeals>
-  <LO_GeneFxRegrow>Lässt verlorene Gliedmaßen und Organe nachwachsen: etwa {DAYS} Tage für eine ganze Gliedmaße.</LO_GeneFxRegrow>
-  <LO_GeneFxStable>Der Luciferium-Bedarf fällt nie unter {PCT}: kein Entzug, keine Raserei, kein Tod.</LO_GeneFxStable>
+  <LO_GeneFxRegrow>Lässt verlorene Gliedmaßen und Organe nachwachsen, etwa {DAYS} Tage für eine ganze Gliedmaße.</LO_GeneFxRegrow>
+  <LO_GeneFxStable>Der Luciferium-Bedarf fällt nie unter {PCT}. Kein Entzug, keine Raserei, kein Tod.</LO_GeneFxStable>
   <LO_GeneFxWearOff>Die Mechaniten lösen sich {DAYS} Tage nach der letzten Dosis auf.</LO_GeneFxWearOff>
   <LO_GeneFxNoWearOff>Die Mechaniten bleiben nach einer einzigen Dosis (Abklingen ist ausgeschaltet).</LO_GeneFxNoWearOff>
   <LO_CompatWarningTitle>Luciferium Overhaul: ersetzte Mods sind aktiv</LO_CompatWarningTitle>
