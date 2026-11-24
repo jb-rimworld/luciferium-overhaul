@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Loaded only with Biotech (LoadFolders.xml). Never generated on NPCs or in genepacks unless the setting
+     "genes on NPCs" is on (selectionWeight / canGenerateInGeneSet are rewritten from the settings at startup).
+     The effect lines under each description are generated from the live settings (LOGenes.ApplyDefs). -->
+<Defs>
+
+  <GeneCategoryDef>
+    <defName>LO_Mechanites</defName>
+    <label>mechanites</label>
+    <displayPriorityInXenotype>495</displayPriorityInXenotype>
+  </GeneCategoryDef>
+
+  <GeneDef Name="LO_GeneBase" Abstract="True">
+    <displayCategory>LO_Mechanites</displayCategory>
+    <selectionWeight>0</selectionWeight>
+    <canGenerateInGeneSet>false</canGenerateInGeneSet>
+  </GeneDef>
+
+  <GeneDef ParentName="LO_GeneBase">
+    <defName>LO_LuciferiumDependency</defName>
+    <label>luciferium dependency</label>
+    <labelShortAdj>luciferium-dependent</labelShortAdj>
+    <description>Carriers are born with a hunger for luciferium. They never develop the usual addiction, so there is no berserk withdrawal. Instead, after 5 days without a dose they suffer luciferium deficiency, after 30 days they fall into a coma, and after 60 days they die. The mechanites themselves behave as usual. Carriers take a pill on their own when the deficiency approaches, if they are allowed to.</description>
+    <iconPath>UI/LO/Genes/LuciferiumDependency</iconPath>
+    <geneClass>LuciferiumOverhaul.Gene_LODependency</geneClass>
+    <chemical>Luciferium</chemical>
+    <addictionChanceFactor>0</addictionChanceFactor>
+    <exclusionTags>
+      <li>Addiction_Luciferium</li>
+    </exclusionTags>
+    <minAgeActive>13</minAgeActive>
+    <displayOrderInCategory>10</displayOrderInCategory>
+    <biostatCpx>1</biostatCpx>
+    <biostatMet>4</biostatMet>
+  </GeneDef>
+
+  <GeneDef ParentName="LO_GeneBase">
+    <defName>LO_LuciferiumImpervious</defName>
+    <label>luciferium impervious</label>
+    <labelShortAdj>luciferium-impervious</labelShortAdj>
+    <description>Carriers never become addicted to luciferium. The mechanites work as usual, but with no addiction to anchor them they disperse some time after the last dose. Luciferium becomes something one rents instead of something one owns for life.</description>
+    <iconPath>UI/LO/Genes/LuciferiumImpervious</iconPath>
+    <geneClass>LuciferiumOverhaul.Gene_LOGated</geneClass>
+    <chemical>Luciferium</chemical>
+    <addictionChanceFactor>0</addictionChanceFactor>
+    <exclusionTags>
+      <li>Addiction_Luciferium</li>
+    </exclusionTags>
+    <displayOrderInCategory>20</displayOrderInCategory>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-3</biostatMet>
+  </GeneDef>
+
+  <GeneDef ParentName="LO_GeneBase">
+    <defName>LO_MechaniteHost</defName>
+    <label>mechanite host</label>
+    <labelShortAdj>mechanite-hosting</labelShortAdj>
+    <description>The carrier's body grows a thin colony of luciferium-type mechanites on its own. They improve the body a little and slowly mend old damage, without pills, without addiction and without the part where everybody dies when the supply runs out.</description>
+    <iconPath>UI/LO/Genes/MechaniteHost</iconPath>
+    <geneClass>LuciferiumOverhaul.Gene_LOHost</geneClass>
+    <displayOrderInCategory>30</displayOrderInCategory>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+  </GeneDef>
+
+  <GeneDef ParentName="LO_GeneBase">
+    <defName>LO_MechaniteRegeneration</defName>
+    <label>mechanite regeneration</label>
+    <labelShortAdj>regenerating</labelShortAdj>
+    <description>Archite-tuned instructions push the native mechanites to full luciferium strength. They heal old wounds and chronic illness on the drug's schedule and can grow back lost limbs and organs. Requires the mechanite host gene.</description>
+    <iconPath>UI/LO/Genes/MechaniteRegeneration</iconPath>
+    <geneClass>LuciferiumOverhaul.Gene_LOHost</geneClass>
+    <prerequisite>LO_MechaniteHost</prerequisite>
+    <displayOrderInCategory>40</displayOrderInCategory>
+    <biostatCpx>3</biostatCpx>
+    <biostatMet>-2</biostatMet>
+    <biostatArc>1</biostatArc>
+  </GeneDef>
+
+  <GeneDef ParentName="LO_GeneBase">
+    <defName>LO_StableMechanites</defName>
+    <label>stable mechanites</label>
+    <labelShortAdj>stable</labelShortAdj>
+    <description>The carrier's body keeps luciferium mechanites from decohering. The craving for the next dose never goes away, but it never turns into withdrawal either: no berserk rage, no death. A genetic luciferium dependency stops short of the coma.</description>
+    <iconPath>UI/LO/Genes/StableMechanites</iconPath>
+    <geneClass>LuciferiumOverhaul.Gene_LOStable</geneClass>
+    <displayOrderInCategory>50</displayOrderInCategory>
+    <biostatCpx>2</biostatCpx>
+    <biostatMet>-1</biostatMet>
+  </GeneDef>
+
+  <XenotypeDef>
+    <defName>LO_Luciferian</defName>
+    <label>luciferian</label>
+    <description>Luciferians were engineered for the urbworlds' pharmaceutical aristocracy: people who wanted the devil's bargain without the fine print. Their bodies grow their own mechanites, regrow what they lose and never go berserk. They still crave luciferium, and without it they slowly fade into deficiency. Nobody has found a way to make them stop asking.</description>
+    <descriptionShort>Self-mending people with native mechanites and a lifelong appetite for luciferium.</descriptionShort>
+    <iconPath>UI/LO/Xenotypes/Luciferian</iconPath>
+    <inheritable>false</inheritable>
+    <factionlessGenerationWeight>0</factionlessGenerationWeight>
+    <displayPriority>-100</displayPriority>
+    <genes>
+      <li>LO_LuciferiumDependency</li>
+      <li>LO_MechaniteHost</li>
+      <li>LO_MechaniteRegeneration</li>
+      <li>LO_StableMechanites</li>
+    </genes>
+  </XenotypeDef>
+
+</Defs>

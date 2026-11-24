@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LO_LuciferiumDependency.label>Luciferium-Abhängigkeit</LO_LuciferiumDependency.label>
+  <LO_LuciferiumDependency.labelShortAdj>luciferiumabhängig</LO_LuciferiumDependency.labelShortAdj>
+  <LO_LuciferiumDependency.description>Träger werden mit einem Hunger nach Luciferium geboren. Die übliche Sucht entwickeln sie nie, es gibt also keinen rasenden Entzug. Stattdessen leiden sie nach 5 Tagen ohne Dosis an Luciferium-Mangel, nach 30 Tagen fallen sie ins Koma, nach 60 Tagen sterben sie. Die Mechaniten selbst wirken wie gewohnt. Träger nehmen selbst eine Pille, wenn der Mangel naht, sofern sie dürfen.</LO_LuciferiumDependency.description>
+  <LO_LuciferiumImpervious.label>Luciferium-unempfindlich</LO_LuciferiumImpervious.label>
+  <LO_LuciferiumImpervious.labelShortAdj>luciferium-unempfindlich</LO_LuciferiumImpervious.labelShortAdj>
+  <LO_LuciferiumImpervious.description>Träger werden nie süchtig nach Luciferium. Die Mechaniten wirken wie gewohnt, doch ohne Sucht als Anker lösen sie sich einige Zeit nach der letzten Dosis auf. Luciferium wird zur Miete statt zum lebenslangen Eigentum.</LO_LuciferiumImpervious.description>
+  <LO_MechaniteHost.label>Mechaniten-Wirt</LO_MechaniteHost.label>
+  <LO_MechaniteHost.labelShortAdj>mechanitentragend</LO_MechaniteHost.labelShortAdj>
+  <LO_MechaniteHost.description>Der Körper des Trägers bildet von selbst eine dünne Kolonie Mechaniten nach Luciferium-Art. Sie verbessern den Körper ein wenig und flicken langsam alte Schäden, ohne Pillen, ohne Sucht und ohne den Teil, in dem alle sterben, wenn der Nachschub ausbleibt.</LO_MechaniteHost.description>
+  <LO_MechaniteRegeneration.label>Mechaniten-Regeneration</LO_MechaniteRegeneration.label>
+  <LO_MechaniteRegeneration.labelShortAdj>regenerierend</LO_MechaniteRegeneration.labelShortAdj>
+  <LO_MechaniteRegeneration.description>Archotech-abgestimmte Anweisungen treiben die körpereigenen Mechaniten auf volle Luciferium-Stärke. Sie heilen alte Wunden und chronische Leiden im Takt der Droge und können verlorene Gliedmaßen und Organe nachwachsen lassen. Benötigt das Gen Mechaniten-Wirt.</LO_MechaniteRegeneration.description>
+  <LO_StableMechanites.label>stabile Mechaniten</LO_StableMechanites.label>
+  <LO_StableMechanites.labelShortAdj>stabil</LO_StableMechanites.labelShortAdj>
+  <LO_StableMechanites.description>Der Körper des Trägers hält Luciferium-Mechaniten davon ab zu zerfallen. Das Verlangen nach der nächsten Dosis verschwindet nie, wird aber auch nie zum Entzug: keine Raserei, kein Tod. Eine genetische Luciferium-Abhängigkeit endet vor dem Koma.</LO_StableMechanites.description>
+</LanguageData>

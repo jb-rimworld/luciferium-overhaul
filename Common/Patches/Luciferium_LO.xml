@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+  <!-- Records the LO_IngestedLuciferium history event and resets the wear-off clock on every pill. No Harmony. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="Luciferium"]/comps</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="Luciferium"]/comps</xpath>
+      <value>
+        <li Class="LuciferiumOverhaul.CompProperties_LOLuciferium" />
+      </value>
+    </match>
+  </Operation>
+
+  <!-- Anomaly: ghouls lose our mechanites and regrowing limbs like they lose the vanilla luciferium hediffs,
+       and our mechanite genes stop working in a ghoul. -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Anomaly</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/MutantDef[defName="Ghoul"]/removesHediffs</xpath>
+          <value>
+            <li>LO_HostMechanites</li>
+            <li>LO_RegrowingBodypart</li>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/MutantDef[defName="Ghoul"]/disablesGenes</xpath>
+          <value>
+            <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
+            <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
+            <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+
+</Patch>

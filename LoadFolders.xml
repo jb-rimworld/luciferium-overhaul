@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <loadFolders>
   <v1.6><li>1.6/Root</li><li>1.6</li></v1.6>
-  <v1.7><li>Common</li><li>1.7</li></v1.7>
+  <v1.7>
+    <li>Common</li>
+    <li IfModActive="Ludeon.RimWorld.Biotech">Common/Biotech</li>
+    <li IfModActive="Ludeon.RimWorld.Ideology">Common/Ideology</li>
+    <li>1.7</li>
+  </v1.7>
 </loadFolders>
