@@ -55,7 +55,7 @@ namespace LuciferiumOverhaul
         // Every race the player may want to configure: humanlike races, sorted, humans first.
         public static IEnumerable<ThingDef> ConfigurableRaces() =>
             DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(d => d.race != null && d.race.Humanlike)
+                .Where(d => d.category == ThingCategory.Pawn && d.race != null && d.race.Humanlike)
                 .OrderBy(d => d == ThingDefOf.Human ? 0 : 1).ThenBy(d => d.label);
 
         public static void SetOverride(ThingDef race, LORaceMode? mode)

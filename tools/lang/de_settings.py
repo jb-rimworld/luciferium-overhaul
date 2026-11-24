@@ -6,15 +6,15 @@ from xml.sax.saxutils import escape
 MOD = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 S = "LO.Setting.lo."
 DE = {
-"LO.Section.mood": "Stimmung und Körper im Rausch",
+"LO.Section.mood": "Stimmung und Körper",
 "LO.Section.mood.Desc": "Stimmungsbonus, Schmerz und Körperboni von Luciferium. Aus: Die Droge wirkt wieder genau wie in Vanilla.",
 "LO.Section.healing": "Heilung",
 "LO.Section.healing.Desc": "Narben, alte Wunden, chronische und toxische Leiden, die die Mechaniten heilen, dazu die wahlweise Verjüngung. Aus: Luciferium heilt nichts.",
-"LO.Section.regrowth": "Nachwachsen von Gliedmaßen",
+"LO.Section.regrowth": "Nachwachsen",
 "LO.Section.regrowth.Desc": "Verlorene Gliedmaßen und Organe wachsen nach, eins nach dem anderen, bezahlt mit Nahrung. Aus: Nichts Neues beginnt nachzuwachsen; was schon nachwächst, wächst fertig.",
-"LO.Section.genes": "Mechaniten-Gene (Biotech)",
+"LO.Section.genes": "Mechaniten-Gene",
 "LO.Section.genes.Desc": "Fünf Mechaniten-Gene und der Xenotyp Luciferianer. Aus: Keins davon erscheint bei NPCs oder in Genpaketen; wer sie schon trägt, behält ihre Wirkung.",
-"LO.Section.ideology": "Luciferium-Gebote (Ideology)",
+"LO.Section.ideology": "Gebote",
 "LO.Section.ideology.Desc": "Das Thema Luciferium mit den Geboten verabscheut, geduldet und Kommunion. Aus: Die Einnahme erzeugt keine Gebots-Erinnerungen mehr.",
 "LO.Section.races": "Fremde Rassen",
 "LO.Section.races.Desc": "Heilmodus je Rasse (voll, Vanilla-Heilung, aus) für Rassen-Mods. Aus: Jede Rasse heilt wie ein Mensch.",
@@ -99,6 +99,7 @@ S+"scarlessHealIntervalDays": "Narbenlos: Tage zwischen Heilereignissen", S+"sca
 S+"ideoMoodPercent": "Stimmungsstärke der Gebote", S+"ideoMoodPercent.Desc": "Skaliert jede Stimmungswirkung der Luciferium-Gebote.",
 S+"ideoOpinionPercent": "Meinungsstärke der Gebote", S+"ideoOpinionPercent.Desc": "Skaliert jede Meinungswirkung der Luciferium-Gebote.",
 S+"ideoCommunionNonUserPenalty": "Kommunion: Gläubige ohne Mechaniten sind unglücklich", S+"ideoCommunionNonUserPenalty.Desc": "Aus: Das Gebot Kommunion belohnt nur und bestraft nie.",
+S+"preceptsOnNPCs": "Gebote in erzeugten Ideoligionen", S+"preceptsOnNPCs.Desc": "Aus: Die Luciferium-Gebote erscheinen nur, wenn du sie im Ideoligion-Editor wählst, damit Spielstände sauber bleiben, falls du die Mod später entfernst; an: neue NPC- und Zufalls-Ideoligionen können sie tragen.",
 "LO.SettingCat.Races": "Rassen",
 S+"alienHumanlikeMode": "Vorgabe für Rassen mit eigenem Körper", S+"alienHumanlikeMode.Desc": "Heilung menschenähnlicher Rassen, deren Körper nicht der menschliche ist: voll, Vanilla-Heilung (alle 15 bis 30 Tage eine Heilung) oder aus.",
 "LO.Enum.LORaceMode.Full": "Voll", "LO.Enum.LORaceMode.Vanilla": "Vanilla-Heilung", "LO.Enum.LORaceMode.Off": "Aus",

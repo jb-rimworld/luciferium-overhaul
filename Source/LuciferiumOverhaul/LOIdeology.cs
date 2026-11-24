@@ -77,12 +77,31 @@ namespace LuciferiumOverhaul
     public static class LOIdeology
     {
         public const string ThoughtPrefix = "LO_Ideo_";
+        public static readonly string[] PreceptNames = { "LO_Luciferium_Abhorrent", "LO_Luciferium_Tolerated", "LO_Luciferium_Communion" };
         private static readonly Dictionary<ThoughtStage, (float mood, float opinion)> BaseValues = new Dictionary<ThoughtStage, (float, float)>();
 
         // Scales our precept thoughts by the strength settings.
         public static void ApplyDefs(LOCfg s)
         {
             if (!ModsConfig.IdeologyActive) return;
+
+            // Every generated ideoligion takes one precept of every issue (IdeoFoundation.RandomizePrecepts). Our precepts in NPC and
+            // random ideoligions would make removing the mod a red "could not load reference" per ideoligion; so they appear only
+            // when the player picks them in the editor, unless "precepts in generated ideoligions" is on.
+            var ed = JBFramework.KitDefEdits.For(LOMod.K);
+            bool npc = LOAreas.IsOn(LOArea.Ideology) && s.preceptsOnNPCs;
+            foreach (var name in PreceptNames)
+            {
+                var pd = DefDatabase<PreceptDef>.GetNamedSilentFail(name);
+                if (pd == null) continue;
+                if (npc) ed.RestoreDef(pd);
+                else
+                {
+                    ed.Set(pd, "defaultSelectionWeight", 0f, LOMod.SecIdeology);   // one precept per issue (RandomizePrecepts)
+                    ed.Set(pd, "selectionWeight", 0f, LOMod.SecIdeology);          // meme-driven precepts (AddPreceptsOfImpact)
+                }
+            }
+
             float mf = s.ideoMoodPercent / 100f, of = s.ideoOpinionPercent / 100f;
             foreach (var t in DefDatabase<ThoughtDef>.AllDefsListForReading)
             {

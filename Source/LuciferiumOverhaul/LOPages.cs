@@ -18,7 +18,7 @@ namespace LuciferiumOverhaul
         public static void DrawRaces(Rect area)
         {
             float y = area.y;
-            y = KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesIntro".Translate(), KitStyle.Grey) + 6f;
+            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesIntro".Translate(), KitStyle.Grey) + 8f;
 
             // search field
             var searchR = new Rect(area.x, y, Mathf.Min(320f, area.width), 30f);
@@ -43,6 +43,7 @@ namespace LuciferiumOverhaul
             var view = new Rect(0f, 0f, outR.width - 18f, Mathf.Max(races.Count * RowH + 4f, 30f));
             Widgets.BeginScrollView(outR, ref raceScroll, view);
             if (races.Count == 0) Widgets.Label(new Rect(0f, 0f, view.width, 26f), "LO_Page_NoRaces".Translate());
+            var dupLabels = new HashSet<string>(races.GroupBy(x => x.label ?? "").Where(g => g.Count() > 1).Select(g => g.Key));
             for (int i = 0; i < races.Count; i++)
             {
                 var r = races[i];
@@ -50,7 +51,8 @@ namespace LuciferiumOverhaul
                 if (i % 2 == 1) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.03f));
                 string src = r.modContentPack?.Name ?? "?";
                 Text.Anchor = TextAnchor.MiddleLeft;
-                Widgets.Label(new Rect(row.x + 4f, row.y, nameW - 8f, RowH), (r.LabelCap.ToString() + "  ").Truncate(nameW * 0.55f) );
+                string name = r.LabelCap.ToString() + (dupLabels.Contains(r.label ?? "") ? " (" + r.defName + ")" : "");
+                Widgets.Label(new Rect(row.x + 4f, row.y, nameW * 0.55f - 4f, RowH), name.Truncate(nameW * 0.55f - 8f));
                 Text.Anchor = TextAnchor.UpperLeft;
                 KitStyle.LabelColored(new Rect(row.x + 4f + nameW * 0.55f, row.y + 8f, nameW * 0.45f - 8f, RowH), src.Truncate(nameW * 0.45f - 8f), KitStyle.DimGrey, TextAnchor.UpperLeft, GameFont.Tiny);
 
@@ -88,16 +90,16 @@ namespace LuciferiumOverhaul
             var view = new Rect(0f, 0f, outR.width - 18f, viewH);
             Widgets.BeginScrollView(outR, ref perfScroll, view);
             float y = 0f, w = view.width;
-            y = KitStyle.Paragraph(0f, y, w, "LO_Page_PerfIntro".Translate(), KitStyle.Grey) + 6f;
-            y = KitStyle.Section(0f, y, w, "LO_Page_PerfNow".Translate());
-            y = KitStyle.Paragraph(0f, y, w, "LO_Page_PerfProcs".Translate(LODiagnostics.ProcCount.ToString(), LODiagnostics.MeanMs,
+            y += KitStyle.Paragraph(0f, y, w, "LO_Page_PerfIntro".Translate(), KitStyle.Grey) + 6f;
+            y += KitStyle.Section(0f, y, w, "LO_Page_PerfNow".Translate());
+            y += KitStyle.Paragraph(0f, y, w, "LO_Page_PerfProcs".Translate(LODiagnostics.ProcCount.ToString(), LODiagnostics.MeanMs,
                 LODiagnostics.ProcMsMax.ToString("0.000")), Color.white) + 4f;
-            y = KitStyle.Paragraph(0f, y, w, "LO_Page_PerfWatchdog".Translate(
+            y += KitStyle.Paragraph(0f, y, w, "LO_Page_PerfWatchdog".Translate(
                 (s.slowProcWatchdog ? "LO_On" : "LO_Off").Translate(), s.watchdogThresholdMs.ToString("0")), Color.white) + 4f;
-            y = KitStyle.Paragraph(0f, y, w, "LO_Page_PerfDerived".Translate(LOPresets.Summary(s)), KitStyle.Grey) + 8f;
+            y += KitStyle.Paragraph(0f, y, w, "LO_Page_PerfDerived".Translate(LOPresets.SummaryLocalized(s)), KitStyle.Grey) + 8f;
 
-            y = KitStyle.Section(0f, y, w, "LO_Page_PerfSlow".Translate(LODiagnostics.MaxEvents));
-            if (events.Count == 0) { y = KitStyle.Paragraph(0f, y, w, "LO_Page_PerfNoSlow".Translate(), KitStyle.Good) + 4f; }
+            y += KitStyle.Section(0f, y, w, "LO_Page_PerfSlow".Translate(LODiagnostics.MaxEvents));
+            if (events.Count == 0) { y += KitStyle.Paragraph(0f, y, w, "LO_Page_PerfNoSlow".Translate(), KitStyle.Good) + 4f; }
             for (int i = events.Count - 1; i >= 0; i--)
             {
                 var e = events[i];

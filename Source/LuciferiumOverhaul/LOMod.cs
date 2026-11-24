@@ -67,7 +67,7 @@ namespace LuciferiumOverhaul
 
             // Sections = the areas a player switches as a whole. Off: no new effects; what already exists keeps working
             // unless "Switched-off areas also stop working" is on (PLAN G13a).
-            r.Section(SecMood, "Mood and body while high",
+            r.Section(SecMood, "Mood and body",
                 "Luciferium's mood bonus, pain and body buffs. Off: the drug feels exactly like vanilla again.");
             r.Section(SecHealing, "Healing",
                 "Scars, old wounds, chronic and toxic conditions healed by the mechanites, plus the optional age reversal. Off: luciferium heals nothing.")
@@ -76,11 +76,11 @@ namespace LuciferiumOverhaul
             r.Section(SecRegrowth, "Limb regrowth",
                 "Lost limbs and organs grow back, one at a time, paid for with food. Off: nothing new starts regrowing; a limb already regrowing finishes.")
                 .LegacyEnabled("regrowLimbs");
-            r.Section(SecGenes, "Mechanite genes (Biotech)",
+            r.Section(SecGenes, "Mechanite genes",
                 "Five mechanite genes and the Luciferian xenotype. Off: none of them appear on NPCs or in genepacks; pawns who already carry them keep them working.")
                 .OnlyWith("ludeon.rimworld.biotech", "Biotech")
                 .LegacyEnabled("genesEnabled");
-            r.Section(SecIdeology, "Luciferium precepts (Ideology)",
+            r.Section(SecIdeology, "Precepts",
                 "The issue Luciferium with the precepts abhorrent, tolerated and communion. Off: taking luciferium no longer creates precept memories.")
                 .OnlyWith("ludeon.rimworld.ideology", "Ideology")
                 .LegacyEnabled("ideologyEnabled");
@@ -202,6 +202,8 @@ namespace LuciferiumOverhaul
                 "Scales every opinion effect of the luciferium precepts.").InGroup(gIdeo).Legacy("ideoOpinionPercent", v => v / 100f);
             Bool(r, SecIdeology, "ideoCommunionNonUserPenalty", true, "Communion: believers without mechanites are unhappy",
                 "Off: the communion precept only rewards, it never punishes.").InGroup(gIdeo);
+            Bool(r, SecIdeology, "preceptsOnNPCs", false, "Precepts in generated ideoligions",
+                "Off: the luciferium precepts appear only when you pick them in the ideoligion editor, so removing the mod later leaves saves clean; on: new NPC and random ideoligions may carry them.").InGroup(gIdeo);
 
             // ---- races
             En(r, SecRaces, "alienHumanlikeMode", LORaceMode.Vanilla, "Default for races with their own body",
@@ -336,7 +338,17 @@ namespace LuciferiumOverhaul
             p.SetSection(LOMod.SecRegrowth, v.regrowth);
         }
 
-        // For the derived-numbers line on the Performance page and the report.
+        // The derived-numbers line of the Performance page (translated).
+        public static string SummaryLocalized(LOCfg s)
+        {
+            float dose = s.DaysPerDose;
+            string a = float.IsInfinity(dose) ? "LO_SumDoseForever".Translate().ToString() : "LO_SumDose".Translate(dose.ToString("0.0")).ToString();
+            string b = "LO_SumHeal".Translate((s.MeanHealIntervalTicks / 2500f).ToString("0.#")).ToString();
+            if (s.regrowPercentPerDay <= 0f) return a + ", " + b;
+            return a + ", " + b + ", " + "LO_SumLimb".Translate((0.85f / s.regrowPercentPerDay).ToString("0.#")).ToString();
+        }
+
+        // For the report (English on purpose: bug reports).
         public static string Summary(LOCfg s)
         {
             var sb = new StringBuilder();

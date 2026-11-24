@@ -92,6 +92,7 @@ namespace LuciferiumOverhaul
         public float ideoMoodPercent => F("ideoMoodPercent") * 100f;
         public float ideoOpinionPercent => F("ideoOpinionPercent") * 100f;
         public bool ideoCommunionNonUserPenalty => B("ideoCommunionNonUserPenalty");
+        public bool preceptsOnNPCs => B("preceptsOnNPCs");
 
         // ---- races, general
         public LORaceMode alienHumanlikeMode => (LORaceMode)Mathf.Clamp(N("alienHumanlikeMode"), 0, 2);

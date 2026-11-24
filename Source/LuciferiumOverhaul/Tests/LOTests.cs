@@ -110,6 +110,7 @@ namespace LuciferiumOverhaul.Tests
         protected static bool Has(Pawn p, Hediff h) => p.health.hediffSet.hediffs.Contains(h);
 
         // The framework's own "which preset matches" (Custom = none), read through reflection: test code only.
+        // FW-REQUEST: public KitMod.MatchingPreset() (handoff/FW_requests/LuciferiumOverhaul.md #5).
         protected string MatchingPreset()
         {
             var reg = typeof(KitMod).GetField("Presets", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(K);
@@ -428,6 +429,19 @@ namespace LuciferiumOverhaul.Tests
             {
                 Better();
                 yield return 1;
+                // removal safety: generated ideoligions never carry our precepts unless the setting says so
+                t.Check(!S.preceptsOnNPCs && LOIdeology.PreceptNames.All(n => DefDatabase<PreceptDef>.GetNamed(n).defaultSelectionWeight == 0f && DefDatabase<PreceptDef>.GetNamed(n).selectionWeight == 0f),
+                    "precepts in generated ideoligions off by default: selection weight 0");
+                foreach (var i in Find.IdeoManager.IdeosListForReading)
+                    foreach (var x in i.PreceptsListForReading.Where(x => LOIdeology.PreceptNames.Contains(x.def.defName)))
+                        t.Note("ideoligion " + i.name + " (classic " + i.classicMode + ", fluid " + i.Fluid + ", memes " + string.Join("/", i.memes.Select(m => m.defName)) + ") carries " + x.def.defName);
+                t.Check(!Find.IdeoManager.IdeosListForReading.Any(i => i.PreceptsListForReading.Any(x => LOIdeology.PreceptNames.Contains(x.def.defName))),
+                    "no ideoligion of this world carries a luciferium precept (" + Find.IdeoManager.IdeosListForReading.Count + " ideoligions)");
+                Set("preceptsOnNPCs", true);
+                foreach (var w in Frames(3)) yield return w;
+                t.Check(DefDatabase<PreceptDef>.GetNamed("LO_Luciferium_Tolerated").defaultSelectionWeight == 1f, "setting on: the XML weights are back (tolerated 1)");
+                Set("preceptsOnNPCs", false);
+                foreach (var w in Frames(3)) yield return w;
                 var p = NewPawn();
                 ideo = p.Ideo;
                 t.Check(ideo != null, "the test pawn has an ideoligion (" + ideo?.name + ")");

@@ -52,4 +52,8 @@
   <LO_Page_CopyReport>Bericht in die Zwischenablage</LO_Page_CopyReport>
   <LO_Page_Copied>Bericht von Luciferium Overhaul in die Zwischenablage kopiert.</LO_Page_Copied>
   <LO_Page_ClearStats>Statistik leeren</LO_Page_ClearStats>
+  <LO_SumDose>eine Dosis hält {0} Tage</LO_SumDose>
+  <LO_SumDoseForever>eine Dosis hält für immer</LO_SumDoseForever>
+  <LO_SumHeal>alle {0} h ein Heilereignis</LO_SumHeal>
+  <LO_SumLimb>eine Gliedmaße in etwa {0} Tagen</LO_SumLimb>
 </LanguageData>

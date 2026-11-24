@@ -52,4 +52,8 @@
   <LO_Page_CopyReport>Copy report to clipboard</LO_Page_CopyReport>
   <LO_Page_Copied>Luciferium Overhaul report copied to the clipboard.</LO_Page_Copied>
   <LO_Page_ClearStats>Clear statistics</LO_Page_ClearStats>
+  <LO_SumDose>one dose lasts {0} days</LO_SumDose>
+  <LO_SumDoseForever>one dose lasts forever</LO_SumDoseForever>
+  <LO_SumHeal>a heal event every {0} h</LO_SumHeal>
+  <LO_SumLimb>a limb in about {0} days</LO_SumLimb>
 </LanguageData>
