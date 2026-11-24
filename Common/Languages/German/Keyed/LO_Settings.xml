@@ -117,7 +117,7 @@
   <LO.Setting.lo.hostGenePowerPercent.Desc>Boni und Heilhäufigkeit des Gens Mechaniten-Wirt im Vergleich zur Droge.</LO.Setting.lo.hostGenePowerPercent.Desc>
   <LO.Setting.lo.hostGeneHeals>Mechaniten-Wirt heilt</LO.Setting.lo.hostGeneHeals>
   <LO.Setting.lo.hostGeneHeals.Desc>Aus: Das Wirt-Gen gibt nur Boni und heilt nichts.</LO.Setting.lo.hostGeneHeals.Desc>
-  <LO.Setting.lo.regenGeneRegrowsLimbs>Mechaniten-Regeneration lässt Gliedmaßen nachwachsen</LO.Setting.lo.regenGeneRegrowsLimbs>
+  <LO.Setting.lo.regenGeneRegrowsLimbs>Regenerierende Mechaniten lassen Gliedmaßen nachwachsen</LO.Setting.lo.regenGeneRegrowsLimbs>
   <LO.Setting.lo.regenGeneRegrowsLimbs.Desc>Das Regenerations-Gen lässt verlorene Teile mit Tempo und Regeln der Seite Nachwachsen nachwachsen.</LO.Setting.lo.regenGeneRegrowsLimbs.Desc>
   <LO.Setting.lo.stableNeedFloorPercent>Stabile Mechaniten: Mindestbedürfnis</LO.Setting.lo.stableNeedFloorPercent>
   <LO.Setting.lo.stableNeedFloorPercent.Desc>Das Luciferium-Bedürfnis eines Trägers stabiler Mechaniten fällt nie darunter: kein Entzug, aber das Verlangen bleibt.</LO.Setting.lo.stableNeedFloorPercent.Desc>

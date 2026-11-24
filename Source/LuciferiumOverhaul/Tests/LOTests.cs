@@ -459,7 +459,7 @@ namespace LuciferiumOverhaul.Tests
                 var qEye = Missing(q, Part(q, "Eye"), HediffDefOf.Cut);
                 var qScar = Add(q, HediffDefOf.Scarification, Part(q, "Torso"), 1f);
                 qScar.TryGetComp<HediffComp_GetsPermanent>().IsPermanent = true;
-                var plain = Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => !i.PreceptsListForReading.Any(x => x.def.approvesOfBlindness || x.def.issue?.defName == "Scarification"));
+                var plain = Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => !i.PreceptsListForReading.Any(x => x.def.approvesOfBlindness || (x.def.issue?.defName == "Scarification" && x.def.requiredScars > 0)));
                 if (q.Ideo != null && plain != null && q.Ideo != plain) q.ideo.SetIdeo(plain);
                 t.Note("second pawn's ideoligion: " + (q.Ideo?.name ?? "none"));
                 t.Check(!LOApi.IdeoApprovesBlindness(q) && !LOApi.IdeoValuesScarification(q), "second pawn's ideoligion has neither precept");
@@ -467,7 +467,7 @@ namespace LuciferiumOverhaul.Tests
                 t.Check(LOHealEngine.IsCurable(q, qScar, S), "pawn without such an ideoligion: the scarification is an ordinary scar and heals");
                 q.Destroy();
                 var blindDef = DefDatabase<PreceptDef>.AllDefsListForReading.FirstOrDefault(d => d.approvesOfBlindness);
-                var scarDef = DefDatabase<PreceptDef>.AllDefsListForReading.FirstOrDefault(d => d.issue?.defName == "Scarification");
+                var scarDef = DefDatabase<PreceptDef>.AllDefsListForReading.FirstOrDefault(d => d.issue?.defName == "Scarification" && d.requiredScars > 0);
                 t.Check(blindDef != null && scarDef != null, "blindness and scarification precepts exist (" + blindDef?.defName + ", " + scarDef?.defName + ")");
                 if (!hadBlind) { var pr = PreceptMaker.MakePrecept(blindDef); ideo.AddPrecept(pr, true); added.Add(pr); }
                 if (!hadScar) { var pr = PreceptMaker.MakePrecept(scarDef); ideo.AddPrecept(pr, true); added.Add(pr); }
@@ -476,6 +476,13 @@ namespace LuciferiumOverhaul.Tests
                 var arm = Part(p, "Arm");
                 Missing(p, arm, HediffDefOf.Cut);
                 t.Check(LOApi.FindRegrowablePart(p, S) == arm, "other parts of that pawn still regrow");
+                var horrible = DefDatabase<PreceptDef>.GetNamedSilentFail("Scarification_Horrible");
+                if (horrible != null)
+                {
+                    foreach (var x in ideo.PreceptsListForReading.Where(x => x.def.issue == horrible.issue).ToList()) ideo.RemovePrecept(x, replacing: true);
+                    var hp = PreceptMaker.MakePrecept(horrible); ideo.AddPrecept(hp, true); added.Add(hp);
+                    t.Check(LOHealEngine.IsCurable(p, scarSkin, S), "\"scarification: horrible\": the scar is not sacred to this ideoligion and heals");
+                }
                 Set("respectIdeology", false);
                 t.Check(LOApi.RegrowBlockReason(p, mpEye, S) == null && LOHealEngine.IsCurable(p, scarSkin, S), "respect-ideoligion off: eye and scar are fair game");
             }

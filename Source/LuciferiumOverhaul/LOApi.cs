@@ -53,7 +53,8 @@ namespace LuciferiumOverhaul
         public static bool IdeoValuesScarification(Pawn p)
         {
             if (!scarIssueLooked) { scarIssue = DefDatabase<IssueDef>.GetNamedSilentFail("Scarification"); scarIssueLooked = true; }
-            return scarIssue != null && IdeoHas(p, x => x.def.issue == scarIssue);
+            // only an ideoligion that asks for scars (requiredScars > 0); "scarification: horrible" wants them gone
+            return scarIssue != null && IdeoHas(p, x => x.def.issue == scarIssue && x.def.requiredScars > 0);
         }
 
         // A ritual scar the pawn's ideoligion asked for: never healed while "respect Ideology" is on.

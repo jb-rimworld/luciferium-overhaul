@@ -90,7 +90,7 @@ S+"respectIdeology": "Ideoligion des Pawns respektieren", S+"respectIdeology.Des
 S+"genesOnNPCs": "Gene bei NPCs und in Genpaketen erlauben", S+"genesOnNPCs.Desc": "Aus: Nur du vergibst sie (Gen-Assembler, Xenotyp-Editor); an: Händler, Angreifer und Genpakete können sie tragen.",
 S+"hostGenePowerPercent": "Stärke Mechaniten-Wirt", S+"hostGenePowerPercent.Desc": "Boni und Heilhäufigkeit des Gens Mechaniten-Wirt im Vergleich zur Droge.",
 S+"hostGeneHeals": "Mechaniten-Wirt heilt", S+"hostGeneHeals.Desc": "Aus: Das Wirt-Gen gibt nur Boni und heilt nichts.",
-S+"regenGeneRegrowsLimbs": "Mechaniten-Regeneration lässt Gliedmaßen nachwachsen", S+"regenGeneRegrowsLimbs.Desc": "Das Regenerations-Gen lässt verlorene Teile mit Tempo und Regeln der Seite Nachwachsen nachwachsen.",
+S+"regenGeneRegrowsLimbs": "Regenerierende Mechaniten lassen Gliedmaßen nachwachsen", S+"regenGeneRegrowsLimbs.Desc": "Das Regenerations-Gen lässt verlorene Teile mit Tempo und Regeln der Seite Nachwachsen nachwachsen.",
 S+"stableNeedFloorPercent": "Stabile Mechaniten: Mindestbedürfnis", S+"stableNeedFloorPercent.Desc": "Das Luciferium-Bedürfnis eines Trägers stabiler Mechaniten fällt nie darunter: kein Entzug, aber das Verlangen bleibt.",
 "LO.SettingCat.Scarlessgene": "Gen narbenlos",
 S+"scarlessUseEngine": "Vanilla-Gen narbenlos nutzt diese Heilung", S+"scarlessUseEngine.Desc": "Wie bei Luci Heals More: Träger des Vanilla-Gens narbenlos heilen zusätzlich nach dem Takt unten mit den Regeln dieser Mod (standardmäßig aus).",
