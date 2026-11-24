@@ -27,7 +27,7 @@
 
 Meant to replace Better Luciferium, Luci Heals More and Luciferium Mood Boost. Disable those three when you use this one.
 
-No restart, no reload. Healing settings are read live. Mood, buffs, dose and withdrawal values are pushed into the game when you close the settings window or pick a preset.
+No restart, no reload. Every change applies while the settings window is still open.
 
 == WHAT YOU CAN TUNE ==
 - MOOD: a mood bonus while high, from -100 to +100. Vanilla gives none. (Yes, you can make Luciferium depressing. Nobody should, but you can.)
@@ -39,14 +39,14 @@ No restart, no reload. Healing settings are read live. Mood, buffs, dose and wit
 
 == PRESETS ==
 - VANILLA: stock numbers. No mood, one full cure every 15-30 days, no regrowth, lethal withdrawal. For people who enjoy suffering.
-- BETTER LUCIFERIUM (default): +15 mood, stronger buffs, a dose lasts about 9 days instead of 6, gradual healing every 4 hours (worst condition first), slow limb regrowth (about 33 days).
+- BETTER LUCIFERIUM (default): +15 mood, stronger buffs, a dose lasts about 9 days instead of 6, gradual healing every 4 hours (worst condition first), slow limb regrowth (about 28 days for a whole limb).
 - CRAZY LUCIFERIUM: +30 mood, big buffs, healing every hour, limbs back in about 10 days, cures other addictions, milder withdrawal, ages colonists down towards 25.
 - CHEAT LUCIFERIUM: never needs a dose, withdrawal does not kill, everything is cured in seconds, limbs regrow in hours, maxed buffs, age pulled towards 25 from both directions. Balance has left the building.
 
 == HOW THE HEALING WORKS ==
 Each heal event picks one qualifying condition (worst first, or random) and cures it or chips it down. If enabled, it also cures one foreign addiction or tolerance, starts regrowing the biggest missing part, and nudges the pawn's biological age.
 
-Regrowth is not magic. The part comes back at roughly 15% health, does not bleed, aches a little, and heals until whole. Pawns who are downed or below 50% overall health wait their turn, and parts that carry a prosthetic are left alone. The food floor is checked when a regrowth starts.
+Regrowth is not magic. The part comes back at roughly 15% health, does not bleed, aches a little, and heals until whole. Pawns who are downed or below 50% overall health wait their turn, and parts that carry a prosthetic are left alone. Regrowth pauses while the pawn is too hungry, and the new tissue costs a little food.
 
 Age reversal only touches humanlike pawns: older ones move towards your chosen age, and younger ones can be set to grow up faster. Off by default.
 
@@ -54,7 +54,7 @@ Age reversal only touches humanlike pawns: older ones move towards your chosen a
 - RimWorld 1.6 and 1.7. No dependencies, not even Harmony. Works with or without any DLC.
 - Hospital Beds Gen 2 (and anything else that checks for the vanilla permanent-wound healing) sees that the pawn is already being healed and does not cure the same scar twice.
 - Luci Heals More's regrowing-limb hediff is recognised and never stripped.
-- Race mods (HAR aliens such as Ratkin): if a race mod reacts badly to the extra healing, switch on 'Alien races use vanilla Luciferium healing'. A performance watchdog logs any slow heal event with pawn and race, and stops limb regrowth on a pawn where another mod keeps removing the regrown part.
+- Race mods (HAR aliens such as Ratkin): alien races with their own body use vanilla Luciferium healing by default. A performance watchdog logs any slow heal event with pawn and race, and stops limb regrowth on a pawn where another mod keeps removing the regrown part.
 - Safe to add to an existing save. Removing it mid-save should be fine too, but back up first, like an adult.
 - If you keep the old three Luciferium mods enabled, this one replaces their healing at load. Still, disable them: Mood Boost's own thought would stack with this mod's mood.
 
