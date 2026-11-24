@@ -79,6 +79,23 @@ namespace LuciferiumOverhaul
             }
         }
 
+        // The mean interval (texts): with the vanilla cadence the real interval is drawn at random each time.
+        public static float MeanIntervalFor(LOHealSource src, LOCfg s)
+        {
+            switch (src)
+            {
+                case LOHealSource.HostGene:
+                {
+                    float power = Mathf.Max(1f, s.hostGenePowerPercent) / 100f;
+                    return Mathf.Clamp(s.MeanHealIntervalTicks / power, 60f, 3600000f);
+                }
+                case LOHealSource.ScarlessGene:
+                    return s.debugFastHealing ? 625f : s.scarlessHealIntervalTicks;
+                default:
+                    return s.MeanHealIntervalTicks;
+            }
+        }
+
         // Highest-priority source that heals conditions on this pawn right now (null = none).
         public static LOHealSource? HealSourceFor(Pawn pawn)
         {
@@ -143,7 +160,7 @@ namespace LuciferiumOverhaul
                 else if (mode == LORaceMode.Vanilla && src != LOHealSource.ScarlessGene && HealSourceFor(pawn) == src)
                 {
                     // Stock Luciferium behaviour for races that react badly: one random cure, nothing else.
-                    HediffComp_HealPermanentWounds.TryHealRandomPermanentWound(pawn, cause);
+                    VanillaCure(pawn, s, cause, st.lastInterval);
                 }
             }
             catch (System.Exception e)
@@ -159,6 +176,29 @@ namespace LuciferiumOverhaul
             int interval = mode == LORaceMode.Full ? IntervalFor(src, s) : Rand.Range(15, 30) * 60000;
             st.lastInterval = interval;
             st.ticksToHeal = interval;
+        }
+
+        // Vanilla's TryHealRandomPermanentWound picks any permanent or chronic hediff: also our regrowing limb (marked permanent, so
+        // the limb would be whole at once) and ritual scars the ideoligion wants kept. Same pick, minus those two.
+        public static Hediff VanillaPick(Pawn pawn, LOCfg s)
+        {
+            List<Hediff> pool = null;
+            var list = pawn.health.hediffSet.hediffs;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var h = list[i];
+                if (h?.def == null || !(h.IsPermanent() || h.def.chronic)) continue;
+                if (LOApi.IsRegrowing(h)) continue;
+                if (s.respectIdeology && LOApi.IsRitualMark(pawn, h)) continue;
+                (pool ?? (pool = new List<Hediff>())).Add(h);
+            }
+            return pool != null && pool.TryRandomElement(out var r) ? r : null;
+        }
+
+        private static void VanillaCure(Pawn pawn, LOCfg s, string cause, int interval)
+        {
+            var pick = VanillaPick(pawn, s);
+            if (pick != null) CureWithMessage(pawn, pick, s, cause, interval);
         }
 
         // One heal event.

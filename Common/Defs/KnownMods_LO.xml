@@ -73,7 +73,7 @@
     <kind>Race</kind>
     <packageIds><li>erdelf.HumanoidAlienRaces</li></packageIds>
     <workshopIds><li>839005762</li></workshopIds>
-    <description>Alien races with their own body use vanilla Luciferium healing by default. Each race can be switched to Full, Vanilla or Off.</description>
+    <description>Alien races with their own body get the full luciferium healing by default, as humans do. Each race can be set to Full, Vanilla healing or Off in the race list.</description>
   </LuciferiumOverhaul.LOKnownModDef>
 
   <LuciferiumOverhaul.LOKnownModDef>

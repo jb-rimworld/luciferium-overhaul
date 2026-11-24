@@ -7,6 +7,6 @@
   <LO_Known_LuciferiumCraftable.description>Arbeitet zusammen: Sie fügt ein Rezept hinzu, diese Mod stimmt das Ergebnis ab.</LO_Known_LuciferiumCraftable.description>
   <LO_Known_LuciferiumProduction.description>Arbeitet zusammen: Sie fügt ein Rezept hinzu, diese Mod stimmt das Ergebnis ab.</LO_Known_LuciferiumProduction.description>
   <LO_Known_LuciferiumAmbrosiaGenes.description>Bringt eigene Luciferium-Gene mit. Unsere teilen das Ausschluss-Tag Addiction_Luciferium, ein Pawn trägt also ein Abhängigkeits- oder Immunitäts-Gen, nicht zwei. Das Abklingen gilt auch für ihr Immunitäts-Gen.</LO_Known_LuciferiumAmbrosiaGenes.description>
-  <LO_Known_HAR.description>Fremde Rassen mit eigenem Körper nutzen standardmäßig die Vanilla-Heilung von Luciferium. Jede Rasse lässt sich auf Voll, Vanilla oder Aus stellen.</LO_Known_HAR.description>
+  <LO_Known_HAR.description>Fremde Rassen mit eigenem Körper bekommen standardmäßig die volle Luciferium-Heilung, wie Menschen. Jede Rasse lässt sich in der Rassenliste auf Voll, Vanilla-Heilung oder Aus stellen.</LO_Known_HAR.description>
   <LO_Known_HBG2.description>Arbeitet zusammen: Die Betten erkennen, dass Luciferium oder die Mechaniten-Gene den Pawn schon heilen, und heilen dieselbe Narbe nicht doppelt.</LO_Known_HBG2.description>
 </LanguageData>

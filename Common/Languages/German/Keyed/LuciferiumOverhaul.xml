@@ -21,8 +21,8 @@
   <LO_TipRegrowPausedHungry>Pausiert: zu hungrig.</LO_TipRegrowPausedHungry>
   <LO_TipWearOff>Keine Sucht hält die Mechaniten fest: Ohne neue Dosis lösen sie sich in {DAYS} Tagen auf.</LO_TipWearOff>
   <LO_GeneFxHostBuffs>Körperfähigkeiten steigen um {PCT} der Luciferium-Boni.</LO_GeneFxHostBuffs>
-  <LO_GeneFxHeals>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden.</LO_GeneFxHeals>
-  <LO_GeneFxRegenHeals>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden, in voller Luciferium-Stärke.</LO_GeneFxRegenHeals>
+  <LO_GeneFxHeals>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden ganz.</LO_GeneFxHeals>
+  <LO_GeneFxRegenHeals>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden ganz, so oft wie die Droge.</LO_GeneFxRegenHeals>
   <LO_GeneFxRegrow>Lässt verlorene Gliedmaßen und Organe nachwachsen, etwa {DAYS} Tage für eine ganze Gliedmaße.</LO_GeneFxRegrow>
   <LO_GeneFxStable>Der Luciferium-Bedarf fällt nie unter {PCT}. Kein Entzug, keine Raserei, kein Tod.</LO_GeneFxStable>
   <LO_GeneFxWearOff>Die Mechaniten lösen sich {DAYS} Tage nach der letzten Dosis auf.</LO_GeneFxWearOff>
@@ -41,7 +41,7 @@
   <LO_Page_ModeCol>Heilung</LO_Page_ModeCol>
   <LO_Page_NoRaces>Keine Rasse passt zur Suche.</LO_Page_NoRaces>
   <LO_Page_DefaultMode>Vorgabe: {0}</LO_Page_DefaultMode>
-  <LO_Page_PerfIntro>Was die Heilung in dieser Sitzung kostet. Ein Heilereignis dauert normalerweise deutlich unter einer Millisekunde. Werden die Ereignisse bei einem Pawn immer wieder langsam, reagiert eine andere Mod teuer auf Gesundheitsänderungen: Stell diese Rasse auf der Seite Rassen auf Vanilla-Heilung.</LO_Page_PerfIntro>
+  <LO_Page_PerfIntro>Was die Heilung in dieser Sitzung kostet. Ein Heilereignis dauert normalerweise deutlich unter einer Millisekunde. Werden die Ereignisse bei einem Pawn immer wieder langsam, reagiert eine andere Mod teuer auf Gesundheitsänderungen: Stell diese Rasse in der Rassenliste (Fremde Rassen) auf Vanilla-Heilung.</LO_Page_PerfIntro>
   <LO_Page_PerfNow>Diese Sitzung</LO_Page_PerfNow>
   <LO_Page_PerfProcs>Heilereignisse: {0}, im Mittel {1} ms, langsamstes {2} ms.</LO_Page_PerfProcs>
   <LO_Page_PerfWatchdog>Leistungswächter: {0}, Schwelle {1} ms.</LO_Page_PerfWatchdog>
@@ -56,4 +56,25 @@
   <LO_SumDoseForever>eine Dosis hält für immer</LO_SumDoseForever>
   <LO_SumHeal>alle {0} h ein Heilereignis</LO_SumHeal>
   <LO_SumLimb>eine Gliedmaße in etwa {0} Tagen</LO_SumLimb>
+  <LO_GeneFxHealsGradual>Heilt alle {TIME} eine alte Wunde oder ein chronisches Leiden um etwa {PCT} der Gesundheit des Körperteils (mehrere Durchgänge je Narbe).</LO_GeneFxHealsGradual>
+  <LO_GeneFxRegenHealsGradual>Heilt alle {TIME}, so oft wie die Droge, eine alte Wunde oder ein chronisches Leiden um etwa {PCT} der Gesundheit des Körperteils.</LO_GeneFxRegenHealsGradual>
+  <LO_GeneFxRegenBuffs>Die Körperfähigkeiten bleiben bei den {PCT} der Luciferium-Boni des Wirts.</LO_GeneFxRegenBuffs>
+  <LO_FirstStartPitch>Luciferium Overhaul bestimmt, was die Droge in dieser Kolonie tut: Stimmung, Heilung, nachwachsende Gliedmaßen, Entzug. Vier Starts: Vanilla, Better Luciferium (die sanfte Vorgabe), Crazy und Cheat. Alles lässt sich später in den Mod-Einstellungen ändern.</LO_FirstStartPitch>
+  <LO_Page_RacesAllSaves>Diese Liste gilt für alle Spielstände (sie liegt in den Mod-Einstellungen, nicht im Spielstand).</LO_Page_RacesAllSaves>
+  <LO_Page_ModsIntro>Andere Luciferium-Mods, die diese Mod kennt. Ersetzte Mods solltest du deaktivieren; die anderen laufen nebenher. Aktive sind hervorgehoben.</LO_Page_ModsIntro>
+  <LO_Page_ModActive>aktiv</LO_Page_ModActive>
+  <LO_Page_ModAbsent>nicht installiert</LO_Page_ModAbsent>
+  <LO_KnownKind_Replaced>durch diese Mod ersetzt</LO_KnownKind_Replaced>
+  <LO_KnownKind_Production>stellt Luciferium her</LO_KnownKind_Production>
+  <LO_KnownKind_Genes>Luciferium-Gene</LO_KnownKind_Genes>
+  <LO_KnownKind_Race>Rassen-Framework</LO_KnownKind_Race>
+  <LO_KnownKind_Companion>arbeitet zusammen</LO_KnownKind_Companion>
+  <LO_RemovalRegrowing>{0} nachwachsende Gliedmaße(n) fertiggestellt.</LO_RemovalRegrowing>
+  <LO_RemovalGenes>{0} Mechaniten-Gen(e) bei {1} Pawn(s) entfernt.</LO_RemovalGenes>
+  <LO_RemovalXenotype>{0} Luciferianer behalten den Namen als eigener Xenotyp.</LO_RemovalXenotype>
+  <LO_RemovalMechanites>{0} Mechaniten-Zustände entfernt.</LO_RemovalMechanites>
+  <LO_RemovalGenepacks>Mechaniten-Gene aus {0} Genpaket(en) oder Xenokeim(en) genommen; {1} davon waren danach leer und wurden entfernt.</LO_RemovalGenepacks>
+  <LO_RemovalCustomXeno>Mechaniten-Gene aus {0} eigenen Xenotyp(en) genommen.</LO_RemovalCustomXeno>
+  <LO_RemovalPrecepts>{0} Luciferium-Gebot(e) aus {1} Ideoligion(en) entfernt.</LO_RemovalPrecepts>
+  <LO_RemovalMemories>{0} Erinnerungen an Luciferium-Gebote entfernt.</LO_RemovalMemories>
 </LanguageData>

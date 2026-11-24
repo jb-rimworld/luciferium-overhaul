@@ -68,7 +68,7 @@
     <defName>LO_MechaniteRegeneration</defName>
     <label>mechanite regeneration</label>
     <labelShortAdj>regenerating</labelShortAdj>
-    <description>Archite-tuned instructions push the native mechanites to full luciferium strength. They heal old wounds and chronic illness on the drug's schedule and can grow back lost limbs and organs. Requires the mechanite host gene.</description>
+    <description>Archite-tuned instructions push the native mechanites to the drug's healing pace. They heal old wounds and chronic illness as often as luciferium does and can grow back lost limbs and organs; the body improvements stay at the host's level. Requires the mechanite host gene and does nothing without it.</description>
     <iconPath>UI/LO/Genes/MechaniteRegeneration</iconPath>
     <geneClass>LuciferiumOverhaul.Gene_LOHost</geneClass>
     <prerequisite>LO_MechaniteHost</prerequisite>

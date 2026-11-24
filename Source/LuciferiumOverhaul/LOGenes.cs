@@ -62,8 +62,11 @@ namespace LuciferiumOverhaul
         {
             if (p?.health?.hediffSet == null || HostHediff == null || p.Dead) return;
             Resolve();
-            bool regen = HasActive(p, Regen);
-            bool want = LOAreas.Works(LOArea.Genes) && (regen || HasActive(p, Host));
+            // Regeneration only pushes native mechanites: without an active host gene it does nothing (the prerequisite is enforced
+            // here, not only in the editor: extracting the host gene must not keep regeneration for free).
+            bool host = HasActive(p, Host);
+            bool regen = host && HasActive(p, Regen);
+            bool want = LOAreas.Works(LOArea.Genes) && host;
             var h = p.health.hediffSet.GetFirstHediffOfDef(HostHediff);
             if (want)
             {
@@ -122,14 +125,17 @@ namespace LuciferiumOverhaul
             Resolve();
             if (Host == null) return; // no Biotech
             var ours = new[] { Dependency, Impervious, Host, Regen, Stable };
-            // Cheat-free by default (G13d): our genes reach NPCs, traders and genepacks only with the area on AND the setting on.
+            // Genepacks (traders, quests, ancient sites) are how a running colony gets genes into the gene assembler: on by default,
+            // rare. NPCs born Luciferian only with the area on AND the NPC setting on (G13d). Vanilla reads both gene fields only in
+            // GeneUtility.GenerateGeneSet, so they are the genepack switch; the xenotype weight is the NPC switch.
             var ed = JBFramework.KitDefEdits.For(LOMod.K);
+            bool packs = LOAreas.IsOn(LOArea.Genes) && s.genesInGenepacks;
             bool npc = LOAreas.IsOn(LOArea.Genes) && s.genesOnNPCs;
             foreach (var g in ours)
             {
                 if (g == null) continue;
-                ed.Set(g, "canGenerateInGeneSet", npc, LODefApplier.GroupGenes);
-                ed.Set(g, "selectionWeight", npc ? 0.15f : 0f, LODefApplier.GroupGenes);
+                ed.Set(g, "canGenerateInGeneSet", packs, LODefApplier.GroupGenes);
+                ed.Set(g, "selectionWeight", packs ? GenepackWeight : 0f, LODefApplier.GroupGenes);
             }
             if (Luciferian != null) ed.Set(Luciferian, "factionlessGenerationWeight", npc ? 0.2f : 0f, LODefApplier.GroupGenes);
 
@@ -146,15 +152,17 @@ namespace LuciferiumOverhaul
                 }
             }
 
-            // Gene texts from the live numbers (players found other mods' gene texts confusing).
-            float healDays = LOHealEngine.IntervalFor(LOHealSource.HostGene, s) / 60000f;
-            float fullDays = s.MeanHealIntervalTicks / 60000f;
+            // Gene texts from the live numbers (players found other mods' gene texts confusing). Mean intervals: with the vanilla
+            // cadence the real interval is random, and the text must not change every time defs are applied.
+            float healDays = LOHealEngine.MeanIntervalFor(LOHealSource.HostGene, s) / 60000f;
+            float fullDays = LOHealEngine.MeanIntervalFor(LOHealSource.RegenerationGene, s) / 60000f;
             float limbDays = s.regrowPercentPerDay > 0f ? 0.85f / s.regrowPercentPerDay : float.PositiveInfinity;
             SetEffects(Host,
                 "LO_GeneFxHostBuffs".Translate((s.hostGenePowerPercent / 100f).ToStringPercent().Named("PCT")),
-                s.hostGeneHeals ? (string)"LO_GeneFxHeals".Translate(PeriodString(healDays).Named("TIME")) : null);
+                s.hostGeneHeals ? HealLine("LO_GeneFxHeals", healDays, s) : null);
             SetEffects(Regen,
-                "LO_GeneFxRegenHeals".Translate(PeriodString(fullDays).Named("TIME")),
+                HealLine("LO_GeneFxRegenHeals", fullDays, s),
+                "LO_GeneFxRegenBuffs".Translate((s.hostGenePowerPercent / 100f).ToStringPercent().Named("PCT")),
                 s.regenGeneRegrowsLimbs ? (string)"LO_GeneFxRegrow".Translate((float.IsInfinity(limbDays) ? "-" : limbDays.ToString("0")).Named("DAYS")) : null);
             // Every gene that lets a pawn hold the high without an addiction says when the high fades (exploit guard, see wear-off).
             string wearLine = WearOffLine(s);
@@ -168,6 +176,16 @@ namespace LuciferiumOverhaul
             if (other != null)
                 LOMod.K.Log.Once("otherLuciGene", JBFramework.KitLogLevel.Info, "Genes", "Another Luciferium gene is loaded (" + other.defName + ", " + (other.modContentPack?.Name ?? "?") +
                                  "). It shares the exclusion tag Addiction_Luciferium with ours, so a xenotype can carry only one of them.");
+        }
+
+        public const float GenepackWeight = 0.15f;
+
+        // "Heals ... every X": with gradual healing one event heals only a share of a wound, so the line says how much.
+        public static string HealLine(string key, float days, LOCfg s)
+        {
+            string time = PeriodString(days);
+            if (s.instantCure) return key.Translate(time.Named("TIME"));
+            return (key + "Gradual").Translate(time.Named("TIME"), Mathf.Clamp(s.healMeanPercent, 0f, 1f).ToStringPercent("0.##").Named("PCT"));
         }
 
         public static string WearOffLine(LOCfg s)
@@ -215,9 +233,31 @@ namespace LuciferiumOverhaul
     }
 
     // Vanilla genetic dependency mechanics (need, deficiency, coma, death; pawns take pills on their own), gated.
+    // Vanilla removes the dependency hediff while the gene is inactive and adds it back only on the next pill, which the pawn never
+    // takes without the hediff: switching the genes area off and on (with "switched-off areas also stop working") would delete the
+    // drawback for good. So an active gene without its hediff puts it back, at the severity the time since the last dose gives.
     public class Gene_LODependency : Gene_ChemicalDependency
     {
         public override bool Active => base.Active && LOAreas.Works(LOArea.Genes);
+
+        public override void TickInterval(int delta)
+        {
+            base.TickInterval(delta);
+            if (!pawn.IsHashIntervalTick(250, delta)) return;
+            try
+            {
+                if (pawn.Dead || LinkedHediff != null || def.chemical == null) return;
+                var h = (Hediff_ChemicalDependency)HediffMaker.MakeHediff(HediffDefOf.GeneticDrugNeed, pawn);
+                h.chemical = def.chemical;
+                float perDay = h.def.CompProps<HediffCompProperties_SeverityPerDay>()?.severityPerDay ?? 0.2f;
+                float days = Mathf.Max(0f, (Find.TickManager.TicksGame - lastIngestedTick) / 60000f);
+                float coma = h.def.stages != null && h.def.stages.Count > 3 ? h.def.stages[3].minSeverity : 6f;
+                // the clock continues, but nobody falls straight into a coma because a setting was switched
+                h.Severity = Mathf.Min(h.def.initialSeverity + days * perDay, coma - 0.5f);
+                pawn.health.AddHediff(h);
+            }
+            catch (System.Exception e) { LOMod.K?.Fail(LOMod.SecGenes, "Gene_LODependency.TickInterval", e); }
+        }
     }
 
     // Mechanite host and mechanite regeneration: both keep the LO_HostMechanites hediff on the pawn.
@@ -238,7 +278,9 @@ namespace LuciferiumOverhaul
         public override void TickInterval(int delta)
         {
             base.TickInterval(delta);
-            if (pawn.IsHashIntervalTick(250, delta)) LOGenes.Sync(pawn);
+            if (!pawn.IsHashIntervalTick(250, delta)) return;
+            try { LOGenes.Sync(pawn); }
+            catch (System.Exception e) { LOMod.K?.Fail(LOMod.SecGenes, "Gene_LOHost.TickInterval", e); }
         }
     }
 
@@ -249,6 +291,12 @@ namespace LuciferiumOverhaul
         {
             base.TickInterval(delta);
             if (!pawn.IsHashIntervalTick(250, delta)) return;
+            try { KeepAlive(); }
+            catch (System.Exception e) { LOMod.K?.Fail(LOMod.SecGenes, "Gene_LOStable.TickInterval", e); }
+        }
+
+        private void KeepAlive()
+        {
             var s = LOMod.Cfg;
             if (s == null) return;
             float floor = Mathf.Clamp(s.stableNeedFloorPercent, 2f, 9f) / 100f;
@@ -280,12 +328,15 @@ namespace LuciferiumOverhaul
         {
             base.TickInterval(delta);
             if (!pawn.IsHashIntervalTick(250, delta)) return;
-            LOGenes.Resolve();
-            bool anyGene = pawn.genes != null && LOAreas.Works(LOArea.Genes) &&
-                           ((LOGenes.Host != null && pawn.genes.HasActiveGene(LOGenes.Host)) ||
-                            (LOGenes.Regen != null && pawn.genes.HasActiveGene(LOGenes.Regen)));
-            wantRemove = !anyGene;
-            if (anyGene) LOGenes.Sync(pawn); // keeps the host/regeneration stage right
+            try
+            {
+                LOGenes.Resolve();
+                // the host gene carries the mechanites; regeneration alone has nothing to push (see LOGenes.Sync)
+                bool anyGene = pawn.genes != null && LOAreas.Works(LOArea.Genes) && LOGenes.Host != null && pawn.genes.HasActiveGene(LOGenes.Host);
+                wantRemove = !anyGene;
+                if (anyGene) LOGenes.Sync(pawn); // keeps the host/regeneration stage right
+            }
+            catch (System.Exception e) { LOMod.K?.Fail(LOMod.SecGenes, "Hediff_LOMechanites.TickInterval", e); }
         }
     }
 
@@ -299,7 +350,9 @@ namespace LuciferiumOverhaul
         public override void TickInterval(int delta)
         {
             base.TickInterval(delta);
-            if (pawn.IsHashIntervalTick(500, delta)) wantRemove = !LOGenes.ScarlessWanted(pawn);
+            if (!pawn.IsHashIntervalTick(500, delta)) return;
+            try { wantRemove = !LOGenes.ScarlessWanted(pawn); }
+            catch (System.Exception e) { LOMod.K?.Fail(LOMod.SecGenes, "Hediff_LOScarless.TickInterval", e); }
         }
     }
 

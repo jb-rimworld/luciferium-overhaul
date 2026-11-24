@@ -18,7 +18,9 @@ namespace LuciferiumOverhaul
         public static void DrawRaces(Rect area)
         {
             float y = area.y;
-            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesIntro".Translate(), KitStyle.Grey) + 8f;
+            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesIntro".Translate(), KitStyle.Grey) + 4f;
+            // the list lives in the settings file, not in the save: say so where "This save" is selected above
+            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesAllSaves".Translate(), KitStyle.Accent) + 8f;
 
             // search field
             var searchR = new Rect(area.x, y, Mathf.Min(320f, area.width), 30f);
@@ -79,6 +81,51 @@ namespace LuciferiumOverhaul
         }
 
         public static string ModeLabel(LORaceMode m) => ("LO_RaceMode_" + m).Translate();
+
+        // ------------------------------------------------------------------------------------------------ Luciferium mods
+        // The known-mod data (Common/Defs/KnownMods_LO.xml): what each related mod does together with this one, and whether it is active.
+        public static void DrawKnownMods(Rect area)
+        {
+            var defs = DefDatabase<LOKnownModDef>.AllDefsListForReading;
+            float y = area.y, w = area.width;
+            y += KitStyle.Paragraph(area.x, y, w, "LO_Page_ModsIntro".Translate(), KitStyle.Grey) + 8f;
+            var outR = new Rect(area.x, y, w, area.yMax - y);
+            float rowsH = 0f;
+            float viewW = outR.width - 18f;
+            foreach (var d in defs) rowsH += RowHeight(d, viewW);
+            var view = new Rect(0f, 0f, viewW, Mathf.Max(rowsH, 30f));
+            Widgets.BeginScrollView(outR, ref modsScroll, view);
+            float ry = 0f;
+            foreach (var d in defs)
+            {
+                var active = d.FindActive();
+                float h = RowHeight(d, viewW);
+                var row = new Rect(0f, ry, viewW, h);
+                if (active != null) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.04f));
+                string head = d.LabelCap + "  ·  " + ("LO_KnownKind_" + d.kind).Translate();
+                Widgets.Label(new Rect(4f, ry + 2f, viewW * 0.7f, 24f), head.Truncate(viewW * 0.7f));
+                KitStyle.LabelColored(new Rect(viewW * 0.7f, ry + 2f, viewW * 0.3f - 4f, 24f),
+                    active != null ? "LO_Page_ModActive".Translate().ToString() : "LO_Page_ModAbsent".Translate().ToString(),
+                    active != null ? (d.kind == LOKnownModKind.Replaced ? KitStyle.Accent : KitStyle.Good) : KitStyle.DimGrey, TextAnchor.UpperRight);
+                Text.Font = GameFont.Tiny;
+                GUI.color = KitStyle.Grey;
+                Widgets.Label(new Rect(4f, ry + 26f, viewW - 8f, h - 28f), d.description ?? "");
+                GUI.color = Color.white;
+                Text.Font = GameFont.Small;
+                ry += h;
+            }
+            Widgets.EndScrollView();
+        }
+
+        private static Vector2 modsScroll;
+
+        private static float RowHeight(LOKnownModDef d, float w)
+        {
+            Text.Font = GameFont.Tiny;
+            float h = Text.CalcHeight(d.description ?? "", w - 8f);
+            Text.Font = GameFont.Small;
+            return 32f + h;
+        }
 
         // ------------------------------------------------------------------------------------------------ Performance
         public static void DrawPerf(Rect area)

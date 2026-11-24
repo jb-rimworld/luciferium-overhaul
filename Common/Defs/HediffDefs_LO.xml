@@ -28,6 +28,8 @@
     <defaultLabelColor>(0.5, 0.85, 0.5)</defaultLabelColor>
     <isBad>false</isBad>
     <tendable>false</tendable>
+    <!-- Not curable by items or the biosculpter: curing it would hand out the whole limb at once (a 28-day regrowth for one healing cycle). -->
+    <everCurableByItem>false</everCurableByItem>
     <maxSeverity>10000</maxSeverity>
     <injuryProps>
       <painPerSeverity>0.0</painPerSeverity>

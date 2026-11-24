@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using JBFramework;
 using UnityEngine;
@@ -15,6 +16,8 @@ namespace LuciferiumOverhaul
     public sealed class LOMod : KitModBase
     {
         public const string PackageId = "juliusberger00.luciferiumoverhaul";
+        internal const string PitchEn = "Luciferium Overhaul decides what the drug does in this colony: mood, healing, limb regrowth, withdrawal. " +
+                                        "Four starts: Vanilla, Better Luciferium (the gentle default), Crazy and Cheat. Everything can be changed later in Mod settings.";
 
         // Section ids (storage keys: never rename).
         public const string SecMood = "mood", SecHealing = "healing", SecRegrowth = "regrowth", SecGenes = "genes",
@@ -44,8 +47,9 @@ namespace LuciferiumOverhaul
             WorkshopId = "3819558420",
             Url = "https://github.com/jb-rimworld/luciferium-overhaul",
             LicenseLine = "MIT",
-            FirstStartPitch = "Luciferium Overhaul decides what the drug does in this colony: mood, healing, limb regrowth, withdrawal. " +
-                              "Pick a start below. Better Luciferium is the gentle default; everything can be changed later in Mod settings.",
+            // English here (languages are not loaded yet); OnDefsLoaded swaps in the translation (LO_FirstStartPitch). The same text shows on
+            // the About page, so it must not point at the welcome card's buttons.
+            FirstStartPitch = PitchEn,
             Theme = new KitTheme
             {
                 Accent = new Color(0.86f, 0.27f, 0.30f),
@@ -68,22 +72,25 @@ namespace LuciferiumOverhaul
             // Sections = the areas a player switches as a whole. Off: no new effects; what already exists keeps working
             // unless "Switched-off areas also stop working" is on (PLAN G13a).
             r.Section(SecMood, "Mood and body",
-                "Luciferium's mood bonus, pain and body buffs. Off: the drug feels exactly like vanilla again.");
+                "Luciferium's mood bonus, pain and body buffs. Off: no mood bonus, and pain and body buffs are vanilla again; dose, withdrawal and healing follow their own pages.");
             r.Section(SecHealing, "Healing",
                 "Scars, old wounds, chronic and toxic conditions healed by the mechanites, plus the optional age reversal. Off: luciferium heals nothing.")
                 .LegacyEnabled("healingEnabled")
                 .WithDiagnosis(LODiagnostics.SectionLines);
             r.Section(SecRegrowth, "Limb regrowth",
                 "Lost limbs and organs grow back, one at a time, paid for with food. Off: nothing new starts regrowing; a limb already regrowing finishes.")
-                .LegacyEnabled("regrowLimbs");
+                .LegacyEnabled("regrowLimbs")
+                .WithRemoval(LORemoval.Regrowth);
             r.Section(SecGenes, "Mechanite genes",
                 "Five mechanite genes and the Luciferian xenotype. Off: none of them appear on NPCs or in genepacks; pawns who already carry them keep them working.")
                 .OnlyWith("ludeon.rimworld.biotech", "Biotech")
-                .LegacyEnabled("genesEnabled");
+                .LegacyEnabled("genesEnabled")
+                .WithRemoval(LORemoval.Genes);
             r.Section(SecIdeology, "Precepts",
                 "The issue Luciferium with the precepts abhorrent, tolerated and communion. Off: taking luciferium no longer creates precept memories.")
                 .OnlyWith("ludeon.rimworld.ideology", "Ideology")
-                .LegacyEnabled("ideologyEnabled");
+                .LegacyEnabled("ideologyEnabled")
+                .WithRemoval(LORemoval.Ideology);
             r.Section(SecRaces, "Alien races",
                 "Healing mode per race (full, vanilla healing, off) for race mods. Off: every race heals like a human.");
 
@@ -140,8 +147,10 @@ namespace LuciferiumOverhaul
                 "On: injuries and diseases are compared by how close they are to their worst (brain and eyes first); off: a random one.").InGroup(gHow);
             Bool(r, SecHealing, "freezeChronicProgress", true, "Chronic conditions do not get worse",
                 "While a heal source is active, chronic conditions such as dementia cannot progress; they can still be healed.").InGroup(gHow);
-            Pct(r, SecHealing, "healMeanPercent", 0.006667f, 0.001f, 1f, "Healed per event",
-                "Average share of the body part's health one gradual heal event restores.").InGroup(gHow);
+            Pct(r, SecHealing, "healMeanPercent", HealMeanDefault, 0.001f, 1f, "Healed per event",
+                "Average share of the body part's health one gradual heal event restores.").InGroup(gHow)
+                .WithStep(0.0001f).Legacy("healMeanPercent", v => Mathf.Round(v * 10000f) / 10000f);
+            PctSteps[Key("healMeanPercent")] = 0.0001f;
             Bool(r, SecHealing, "useRandomVanillaInterval", false, "Vanilla cadence",
                 "On: one heal event every 15 to 30 days, like stock luciferium; off: the interval below.").InGroup(gWhen);
             LogF(r, SecHealing, "healIntervalHours", 4f, 0.1f, 72f, "Hours between heal events",
@@ -174,11 +183,14 @@ namespace LuciferiumOverhaul
             Bool(r, SecRegrowth, "regrowSkipSurgical", true, "Keep surgically removed parts removed",
                 "Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) never grow back.").InGroup(gRegrow);
             Bool(r, KitMod.Core, "respectIdeology", true, "Respect the pawn's ideoligion",
-                "No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.").InGroup(gIdeoSafe);
+                "No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.").InGroup(gIdeoSafe)
+                .RequiresOn("ludeon.rimworld.ideology", "Needs Ideology.");
 
             // ---- genes
-            Bool(r, SecGenes, "genesOnNPCs", false, "Genes may appear on NPCs and in genepacks",
-                "Off: only you hand them out (gene assembler, xenotype editor); on: traders, raiders and genepacks can carry them.").InGroup(gGenes);
+            Bool(r, SecGenes, "genesInGenepacks", true, "Genes can turn up in genepacks",
+                "On: genepacks from traders, quests and ancient sites can carry the mechanite genes (rarely), and you put them into colonists with the gene assembler. Off: they exist only in the xenotype editor when a colony starts.").InGroup(gGenes);
+            Bool(r, SecGenes, "genesOnNPCs", false, "Luciferian xenotype on NPCs",
+                "On: some wanderers, traders and raiders are born Luciferian. Off: no NPC carries the xenotype or the genes.").InGroup(gGenes);
             Pct(r, SecGenes, "hostGenePowerPercent", 0.35f, 0f, 1f, "Mechanite host strength",
                 "Buffs and healing frequency of the mechanite host gene compared to the drug.").InGroup(gGenes)
                 .Legacy("hostGenePowerPercent", v => v / 100f);
@@ -206,10 +218,10 @@ namespace LuciferiumOverhaul
                 "Off: the luciferium precepts appear only when you pick them in the ideoligion editor, so removing the mod later leaves saves clean; on: new NPC and random ideoligions may carry them.").InGroup(gIdeo);
 
             // ---- races
-            En(r, SecRaces, "alienHumanlikeMode", LORaceMode.Vanilla, "Default for races with their own body",
-                "Healing of humanlike races whose body is not the human one: full, vanilla healing (one cure every 15 to 30 days) or off.").InGroup(gRace);
+            En(r, SecRaces, "alienHumanlikeMode", LORaceMode.Full, "Default for races with their own body",
+                "Healing of humanlike races whose body is not the human one: full (as in 1.x), vanilla healing (one cure every 15 to 30 days) or off. Single races can be set in the race list.").InGroup(gRace);
             Bool(r, SecRaces, "alienRacesVanillaHealing", false, "Every non-human race uses vanilla healing",
-                "The old switch: on sends every race except the vanilla human to vanilla healing, whatever the list says.").InGroup(gRace).AsNerd();
+                "The old switch: on sends every race except the vanilla human to vanilla healing; only races set by hand in the race list keep their own mode.").InGroup(gRace).AsNerd();
 
             // ---- general
             Bool(r, KitMod.Core, "offStopsAll", false, "Switched-off areas also stop working",
@@ -228,7 +240,7 @@ namespace LuciferiumOverhaul
                 p => LOPresets.Apply(p, LOPresets.Vanilla));
             r.Preset("better", "Better Luciferium", "Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth.",
                 p => LOPresets.Apply(p, LOPresets.Better));
-            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 10 days, cures other addictions, milder withdrawal.",
+            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal.",
                 p => LOPresets.Apply(p, LOPresets.Crazy));
             r.Preset("cheat", "Cheat Luciferium", "God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs.",
                 p => LOPresets.Apply(p, LOPresets.Cheat));
@@ -238,15 +250,16 @@ namespace LuciferiumOverhaul
             r.Compat("Ideology", "ludeon.rimworld.ideology", "Adds the Luciferium precepts; regrowth respects blinding rituals and scarification.");
             r.Compat("Anomaly", "ludeon.rimworld.anomaly", "Ghouls lose the mechanite hediffs and regrowing limbs, like vanilla luciferium.");
             r.Compat("Hospital Beds Gen 2", "juliusberger.hospitalbedsgen2", "The beds see that luciferium or the mechanite genes already heal the pawn and do not cure the same scar twice.");
-            r.Compat("Humanoid Alien Races", "erdelf.HumanoidAlienRaces", "Races with their own body get the default of the Alien races page; each race can be set on the Races page.")
-                .HealthyWhen(() => LORaceModes.ConfigurableRaces() != null);
+            r.Compat("Humanoid Alien Races", "erdelf.HumanoidAlienRaces", "Races with their own body get the default of the Alien races page; each race can be set in the race list.")
+                .HealthyWhen(() => LORaceModes.ConfigurableRaces().Any(d => d.race?.body != null && d.race.body != RimWorld.BodyDefOf.Human));
             r.Incompatible("Better Luciferium", "KingsMan.BetterLuciferium", "Replaced: the Better preset uses the same numbers. Disable it.");
             r.Incompatible("Luci Heals More", "svcbot.LHM", "Replaced: its heal comp is removed at startup and its regrowing limbs are respected. Disable it.");
             r.Incompatible("Luciferium Mood Boost", "P90ForRetail.NanoMachines", "Replaced: its mood thought stacks with ours. Disable it, or set the mood offset here to 0.");
             KitKnown.Declare(r.Kit, KitTags.AlienRaces, KitTags.ChangesMedical, KitTags.Genes);
 
             // ---- custom pages
-            r.Page("races", "Races", LOPages.DrawRaces).WithOrder(60).InSection(SecRaces);
+            r.Page("races", "Race list", LOPages.DrawRaces).WithOrder(60).InSection(SecRaces);
+            r.Page("mods", "Luciferium mods", LOPages.DrawKnownMods).WithOrder(65);
             r.Page("perf", "Performance", LOPages.DrawPerf).WithOrder(70);
         }
 
@@ -260,7 +273,16 @@ namespace LuciferiumOverhaul
         private static KitSetting Bool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc).Legacy(f));
         private static KitSetting Int(KitRegistry r, string sec, string f, int d, int min, int max, string label, string desc) => Note(f, d, r.Int(sec, Key(f), d, min, max, label, desc).Legacy(f));
         private static KitSetting Flt(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Float(sec, Key(f), d, min, max, label, desc).Legacy(f));
-        private static KitSetting Pct(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Percent(sec, Key(f), d, min, max, label, desc).Legacy(f));
+        // FW-REQUEST #10: the framework's percent slider rounds to whole percents on every drawn frame (vanilla HorizontalSlider applies
+        // roundTo even when nobody drags), so merely opening a page rewrote 0.67 % to 1 %. A finer step keeps every value of ours stable;
+        // PctSteps feeds the test that checks every default and preset value sits on its step.
+        internal static readonly Dictionary<string, float> PctSteps = new Dictionary<string, float>();
+        private static KitSetting Pct(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc)
+        {
+            PctSteps[Key(f)] = 0.001f;
+            return Note(f, d, r.Percent(sec, Key(f), d, min, max, label, desc).Legacy(f).WithStep(0.001f));
+        }
+        internal const float HealMeanDefault = 0.0067f;
         private static KitSetting LogF(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.LogFloat(sec, Key(f), d, min, max, label, desc));
         private static KitSetting En<T>(KitRegistry r, string sec, string f, T d, string label, string desc) where T : struct, System.IConvertible =>
             Note(f, System.Convert.ToInt32(d), r.Enum(sec, Key(f), d, label, desc));
@@ -269,6 +291,21 @@ namespace LuciferiumOverhaul
         protected override void OnDefsLoaded()
         {
             LOStartup.Run();
+            TranslatePitch();
+        }
+
+        // FW-REQUEST #8: KitInfo.FirstStartPitch is read as is by the welcome card and the About page, and the constructor runs before
+        // the languages load. The framework keeps its KitInfo in an internal field; the text object is public and mutable, so the
+        // translation is written into it once the languages are there.
+        private static void TranslatePitch()
+        {
+            try
+            {
+                if (!"LO_FirstStartPitch".CanTranslate()) return;
+                var f = typeof(KitMod).GetField("Cfg", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (f?.GetValue(K) is KitInfo info) info.FirstStartPitch = "LO_FirstStartPitch".Translate();
+            }
+            catch (System.Exception e) { K?.Log.Once("pitchTr", KitLogLevel.Info, "Core", "Welcome text stays English: " + e.Message); }
         }
 
         protected override void OnSettingsChanged(string key)
@@ -281,6 +318,7 @@ namespace LuciferiumOverhaul
         protected override void OnTick(int ticksGame)
         {
             if (ticksGame % 2000 == 0) Kit.Run(SecGenes, "ScarlessSweep", LOGenes.ScarlessSweep);
+            if (Hediff_LORegrowing.PendingMissing.Count > 0) Kit.Run(SecRegrowth, "PendingMissing", Hediff_LORegrowing.FlushPendingMissing);
         }
 
         protected override IEnumerable<string> Diagnosis() => LODiagnostics.ReportLines();
@@ -296,7 +334,7 @@ namespace LuciferiumOverhaul
             "capBloodFiltration", 0.70f, "capBloodPumping", 0.15f, "capMetabolism", 0.20f, "capBreathing", 0.10f, "needFallPerDay", 0.15f, "doseNeedOffset", 0.9f,
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 0, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 1, "preferSevereFirst", 0,
-            "useRandomVanillaInterval", 1, "healIntervalHours", 528f, "healMeanPercent", 0.006667f, "freezeChronicProgress", 0,
+            "useRandomVanillaInterval", 1, "healIntervalHours", 528f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 0,
             "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
 
         public static readonly Values Better = Make(true,
@@ -304,7 +342,7 @@ namespace LuciferiumOverhaul
             "capBloodFiltration", 0.80f, "capBloodPumping", 0.25f, "capMetabolism", 0.30f, "capBreathing", 0.20f, "needFallPerDay", 0.10f, "doseNeedOffset", 0.9f,
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 0, "preferSevereFirst", 1,
-            "useRandomVanillaInterval", 0, "healIntervalHours", 4f, "healMeanPercent", 0.006667f, "freezeChronicProgress", 1,
+            "useRandomVanillaInterval", 0, "healIntervalHours", 4f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 1,
             "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
 
         public static readonly Values Crazy = Make(true,

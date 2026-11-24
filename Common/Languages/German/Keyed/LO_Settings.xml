@@ -2,7 +2,7 @@
 <!-- Written by tools/lang/de_settings.py -->
 <LanguageData>
   <LO.Section.mood>Stimmung und Körper</LO.Section.mood>
-  <LO.Section.mood.Desc>Stimmungsbonus, Schmerz und Körperboni von Luciferium. Aus: Die Droge wirkt wieder genau wie in Vanilla.</LO.Section.mood.Desc>
+  <LO.Section.mood.Desc>Stimmungsbonus, Schmerz und Körperboni von Luciferium. Aus: kein Stimmungsbonus, Schmerz und Körperboni wie in Vanilla; Dosis, Entzug und Heilung folgen ihren eigenen Seiten.</LO.Section.mood.Desc>
   <LO.Section.healing>Heilung</LO.Section.healing>
   <LO.Section.healing.Desc>Narben, alte Wunden, chronische und toxische Leiden, die die Mechaniten heilen, dazu die wahlweise Verjüngung. Aus: Luciferium heilt nichts.</LO.Section.healing.Desc>
   <LO.Section.regrowth>Nachwachsen</LO.Section.regrowth>
@@ -111,8 +111,10 @@
   <LO.Setting.lo.respectIdeology>Ideoligion des Pawns respektieren</LO.Setting.lo.respectIdeology>
   <LO.Setting.lo.respectIdeology.Desc>Keine nachwachsenden Augen bei Pawns, deren Ideoligion Blindheit gutheißt, und rituelle Narben werden nie geheilt.</LO.Setting.lo.respectIdeology.Desc>
   <LO.SettingCat.Genes>Gene</LO.SettingCat.Genes>
-  <LO.Setting.lo.genesOnNPCs>Gene bei NPCs und in Genpaketen erlauben</LO.Setting.lo.genesOnNPCs>
-  <LO.Setting.lo.genesOnNPCs.Desc>Aus: Nur du vergibst sie (Gen-Assembler, Xenotyp-Editor); an: Händler, Angreifer und Genpakete können sie tragen.</LO.Setting.lo.genesOnNPCs.Desc>
+  <LO.Setting.lo.genesInGenepacks>Gene können in Genpaketen auftauchen</LO.Setting.lo.genesInGenepacks>
+  <LO.Setting.lo.genesInGenepacks.Desc>An: Genpakete von Händlern, Quests und antiken Stätten können die Mechaniten-Gene tragen (selten), und du setzt sie mit dem Gen-Assembler in Kolonisten ein. Aus: Es gibt sie nur im Xenotyp-Editor beim Kolonie-Start.</LO.Setting.lo.genesInGenepacks.Desc>
+  <LO.Setting.lo.genesOnNPCs>Xenotyp Luciferianer bei NPCs</LO.Setting.lo.genesOnNPCs>
+  <LO.Setting.lo.genesOnNPCs.Desc>An: Manche Wanderer, Händler und Angreifer werden als Luciferianer geboren. Aus: Kein NPC trägt den Xenotyp oder die Gene.</LO.Setting.lo.genesOnNPCs.Desc>
   <LO.Setting.lo.hostGenePowerPercent>Stärke Mechaniten-Wirt</LO.Setting.lo.hostGenePowerPercent>
   <LO.Setting.lo.hostGenePowerPercent.Desc>Boni und Heilhäufigkeit des Gens Mechaniten-Wirt im Vergleich zur Droge.</LO.Setting.lo.hostGenePowerPercent.Desc>
   <LO.Setting.lo.hostGeneHeals>Mechaniten-Wirt heilt</LO.Setting.lo.hostGeneHeals>
@@ -137,12 +139,12 @@
   <LO.Setting.lo.preceptsOnNPCs.Desc>Aus: Die Luciferium-Gebote erscheinen nur, wenn du sie im Ideoligion-Editor wählst, damit Spielstände sauber bleiben, falls du die Mod später entfernst; an: neue NPC- und Zufalls-Ideoligionen können sie tragen.</LO.Setting.lo.preceptsOnNPCs.Desc>
   <LO.SettingCat.Races>Rassen</LO.SettingCat.Races>
   <LO.Setting.lo.alienHumanlikeMode>Vorgabe für Rassen mit eigenem Körper</LO.Setting.lo.alienHumanlikeMode>
-  <LO.Setting.lo.alienHumanlikeMode.Desc>Heilung menschenähnlicher Rassen, deren Körper nicht der menschliche ist: voll, Vanilla-Heilung (alle 15 bis 30 Tage eine Heilung) oder aus.</LO.Setting.lo.alienHumanlikeMode.Desc>
+  <LO.Setting.lo.alienHumanlikeMode.Desc>Heilung menschenähnlicher Rassen, deren Körper nicht der menschliche ist: voll (wie in 1.x), Vanilla-Heilung (eine Heilung alle 15 bis 30 Tage) oder aus. Einzelne Rassen lassen sich in der Rassenliste einstellen.</LO.Setting.lo.alienHumanlikeMode.Desc>
   <LO.Enum.LORaceMode.Full>Voll</LO.Enum.LORaceMode.Full>
   <LO.Enum.LORaceMode.Vanilla>Vanilla-Heilung</LO.Enum.LORaceMode.Vanilla>
   <LO.Enum.LORaceMode.Off>Aus</LO.Enum.LORaceMode.Off>
   <LO.Setting.lo.alienRacesVanillaHealing>Alle nichtmenschlichen Rassen heilen wie Vanilla</LO.Setting.lo.alienRacesVanillaHealing>
-  <LO.Setting.lo.alienRacesVanillaHealing.Desc>Der alte Schalter: an schickt jede Rasse außer dem Vanilla-Menschen in die Vanilla-Heilung, egal was die Liste sagt.</LO.Setting.lo.alienRacesVanillaHealing.Desc>
+  <LO.Setting.lo.alienRacesVanillaHealing.Desc>Der alte Schalter: an schickt jede Rasse außer dem Vanilla-Menschen in die Vanilla-Heilung; nur Rassen, die du in der Rassenliste von Hand eingestellt hast, behalten ihren Modus.</LO.Setting.lo.alienRacesVanillaHealing.Desc>
   <LO.SettingCat.General>Allgemein</LO.SettingCat.General>
   <LO.Setting.lo.offStopsAll>Ausgeschaltete Bereiche hören ganz auf</LO.Setting.lo.offStopsAll>
   <LO.Setting.lo.offStopsAll.Desc>Aus: Ein ausgeschalteter Bereich startet nichts Neues, lässt aber Bestehendes fertig laufen (eine nachwachsende Gliedmaße, getragene Gene); an: Alles dieses Bereichs hört sofort auf.</LO.Setting.lo.offStopsAll.Desc>
@@ -161,16 +163,17 @@
   <LO.Preset.better>Better Luciferium</LO.Preset.better>
   <LO.Preset.better.Desc>Leichter Stimmungsbonus, stärkere Boni, Dosen halten länger, schrittweise Heilung alle 4 Stunden (Schlimmstes zuerst), chronische Leiden werden nicht schlimmer, langsames Nachwachsen.</LO.Preset.better.Desc>
   <LO.Preset.crazy>Crazy Luciferium</LO.Preset.crazy>
-  <LO.Preset.crazy.Desc>Stark, aber nicht spielbrechend: große Boni, Heilung jede Stunde, Gliedmaßen in etwa 10 Tagen zurück, heilt andere Süchte, milderer Entzug.</LO.Preset.crazy.Desc>
+  <LO.Preset.crazy.Desc>Stark, aber nicht spielbrechend: große Boni, Heilung jede Stunde, Gliedmaßen in etwa 8 Tagen zurück, heilt andere Süchte, milderer Entzug.</LO.Preset.crazy.Desc>
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
   <LO.Preset.cheat.Desc>Gottmodus: nie wieder eine Dosis nötig, Entzug tötet nicht, Wunden in Sekunden geheilt, Gliedmaßen in Stunden zurück, maximale Boni.</LO.Preset.cheat.Desc>
-  <LO.Page.races>Rassen</LO.Page.races>
+  <LO.Page.races>Rassenliste</LO.Page.races>
+  <LO.Page.mods>Luciferium-Mods</LO.Page.mods>
   <LO.Page.perf>Leistung</LO.Page.perf>
   <LO.Compat.Biotech.What>Bringt die fünf Mechaniten-Gene und den Xenotyp Luciferianer.</LO.Compat.Biotech.What>
   <LO.Compat.Ideology.What>Bringt die Luciferium-Gebote; Nachwachsen respektiert Blendungsrituale und Skarifizierung.</LO.Compat.Ideology.What>
   <LO.Compat.Anomaly.What>Ghule verlieren die Mechaniten und nachwachsende Gliedmaßen, wie bei Vanilla-Luciferium.</LO.Compat.Anomaly.What>
   <LO.Compat.HospitalBedsGen2.What>Die Betten sehen, dass Luciferium oder die Mechaniten-Gene den Pawn schon heilen, und heilen dieselbe Narbe nicht doppelt.</LO.Compat.HospitalBedsGen2.What>
-  <LO.Compat.HumanoidAlienRaces.What>Rassen mit eigenem Körper bekommen die Vorgabe der Seite Fremde Rassen; jede Rasse lässt sich auf der Seite Rassen einstellen.</LO.Compat.HumanoidAlienRaces.What>
+  <LO.Compat.HumanoidAlienRaces.What>Rassen mit eigenem Körper bekommen die Vorgabe der Seite Fremde Rassen; jede Rasse lässt sich in der Rassenliste einstellen.</LO.Compat.HumanoidAlienRaces.What>
   <LO.Compat.BetterLuciferium.Why>Ersetzt: Das Preset Better nutzt dieselben Zahlen. Deaktiviere sie.</LO.Compat.BetterLuciferium.Why>
   <LO.Compat.LuciHealsMore.Why>Ersetzt: Ihre Heilung wird beim Start entfernt, ihre nachwachsenden Gliedmaßen bleiben. Deaktiviere sie.</LO.Compat.LuciHealsMore.Why>
   <LO.Compat.LuciferiumMoodBoost.Why>Ersetzt: Ihr Stimmungsgedanke stapelt sich mit unserem. Deaktiviere sie oder setze den Stimmungswert hier auf 0.</LO.Compat.LuciferiumMoodBoost.Why>

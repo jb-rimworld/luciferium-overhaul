@@ -81,6 +81,7 @@ namespace LuciferiumOverhaul
 
         // ---- genes
         public bool genesOnNPCs => B("genesOnNPCs");
+        public bool genesInGenepacks => B("genesInGenepacks");
         public float hostGenePowerPercent => F("hostGenePowerPercent") * 100f;     // old unit: percent
         public bool hostGeneHeals => B("hostGeneHeals");
         public bool regenGeneRegrowsLimbs => B("regenGeneRegrowsLimbs");

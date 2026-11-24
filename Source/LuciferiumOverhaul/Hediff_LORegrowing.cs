@@ -61,7 +61,13 @@ namespace LuciferiumOverhaul
             int interval = (s != null && s.debugFastHealing) ? 625 : BaseHealInterval;
             if (intervalCounter < interval) return;
             intervalCounter = 0;
-            
+            if (s == null) return;
+            try { Step(s, interval); }
+            catch (System.Exception e) { LOMod.K?.Fail(LOMod.SecRegrowth, "Hediff_LORegrowing.Step", e); }
+        }
+
+        private void Step(LOCfg s, int interval)
+        {
             // Area switched off: a limb that already started finishes (G13a), unless "switched-off areas also stop working".
             if (!LOAreas.Works(LOArea.Regrowth)) { paused = PauseReason.AreaOff; return; }
             // B11: regrowth needs a live source and food, every step, not only at the start.
@@ -112,11 +118,47 @@ namespace LuciferiumOverhaul
         public override void PostRemoved()
         {
             base.PostRemoved();
-            if (Severity > 0.001f) return;
+            if (Severity > 0.001f)
+            {
+                PutPartBack();
+                return;
+            }
             if (pawn != null && !pawn.Dead && PawnUtility.ShouldSendNotificationAbout(pawn) && Part != null)
             {
                 Messages.Message("LO_MsgRegrown".Translate(pawn.Named("PAWN"), Part.Label.Named("PART")),
                     pawn, MessageTypeDefOf.PositiveEvent);
+            }
+        }
+
+        // Removed unfinished by a ghoul conversion (vanilla removes all injuries): the part was only physically restored for the
+        // regrowth, so it goes missing again instead of being handed out whole. Legs stay when the mutant restores legs anyway.
+        // Other removals (death, the part destroyed again, a mod's cure) are left alone. Deferred to the next tick: vanilla is still
+        // walking its own copy of the hediff list, and a missing part added now would remove hediffs that list removes again.
+        private void PutPartBack()
+        {
+            if (pawn == null || pawn.Dead || Part == null || !pawn.IsMutant) return;
+            PendingMissing.Add((pawn, Part));
+        }
+
+        internal static readonly System.Collections.Generic.List<(Pawn pawn, BodyPartRecord part)> PendingMissing =
+            new System.Collections.Generic.List<(Pawn, BodyPartRecord)>();
+
+        // From LOMod.OnTick (fenced by the framework).
+        internal static void FlushPendingMissing()
+        {
+            if (PendingMissing.Count == 0) return;
+            var list = PendingMissing.ToArray();
+            PendingMissing.Clear();
+            foreach (var (p, part) in list)
+            {
+                if (p == null || p.Dead || p.Destroyed || !p.IsMutant || p.health?.hediffSet == null) continue;
+                if (p.health.hediffSet.PartIsMissing(part)) continue;
+                var tags = part.def.tags;
+                bool leg = tags != null && (tags.Contains(BodyPartTagDefOf.MovingLimbCore) || tags.Contains(BodyPartTagDefOf.MovingLimbSegment));
+                if (leg && p.mutant?.Def != null && p.mutant.Def.restoreLegs) continue;
+                var mp = (Hediff_MissingPart)HediffMaker.MakeHediff(HediffDefOf.MissingBodyPart, p, part);
+                mp.IsFresh = false;
+                p.health.AddHediff(mp, part);
             }
         }
 

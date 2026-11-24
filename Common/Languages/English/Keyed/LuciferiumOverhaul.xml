@@ -21,8 +21,8 @@
   <LO_TipRegrowPausedHungry>Paused: too hungry.</LO_TipRegrowPausedHungry>
   <LO_TipWearOff>No addiction anchors the mechanites: they disperse in {DAYS} days without a new dose.</LO_TipWearOff>
   <LO_GeneFxHostBuffs>Body capacities improve by {PCT} of the luciferium buffs.</LO_GeneFxHostBuffs>
-  <LO_GeneFxHeals>Heals one old wound or chronic condition every {TIME}.</LO_GeneFxHeals>
-  <LO_GeneFxRegenHeals>Heals one old wound or chronic condition every {TIME}, at full luciferium strength.</LO_GeneFxRegenHeals>
+  <LO_GeneFxHeals>Cures one old wound or chronic condition every {TIME}.</LO_GeneFxHeals>
+  <LO_GeneFxRegenHeals>Cures one old wound or chronic condition every {TIME}, as often as the drug.</LO_GeneFxRegenHeals>
   <LO_GeneFxRegrow>Regrows lost limbs and organs, about {DAYS} days for a whole limb.</LO_GeneFxRegrow>
   <LO_GeneFxStable>The luciferium need never falls below {PCT}. No withdrawal, no berserk, no death.</LO_GeneFxStable>
   <LO_GeneFxWearOff>The mechanites disperse {DAYS} days after the last dose.</LO_GeneFxWearOff>
@@ -41,7 +41,7 @@
   <LO_Page_ModeCol>Healing</LO_Page_ModeCol>
   <LO_Page_NoRaces>No race matches the search.</LO_Page_NoRaces>
   <LO_Page_DefaultMode>Default: {0}</LO_Page_DefaultMode>
-  <LO_Page_PerfIntro>How much the heal engine costs in this session. A heal event normally takes well under a millisecond. If events on one pawn keep getting slow, another mod reacts expensively to health changes: set that race to vanilla healing on the Races page.</LO_Page_PerfIntro>
+  <LO_Page_PerfIntro>How much the heal engine costs in this session. A heal event normally takes well under a millisecond. If events on one pawn keep getting slow, another mod reacts expensively to health changes: set that race to vanilla healing in the race list (Alien races).</LO_Page_PerfIntro>
   <LO_Page_PerfNow>This session</LO_Page_PerfNow>
   <LO_Page_PerfProcs>Heal events: {0}, mean {1} ms, slowest {2} ms.</LO_Page_PerfProcs>
   <LO_Page_PerfWatchdog>Watchdog: {0}, threshold {1} ms.</LO_Page_PerfWatchdog>
@@ -56,4 +56,25 @@
   <LO_SumDoseForever>one dose lasts forever</LO_SumDoseForever>
   <LO_SumHeal>a heal event every {0} h</LO_SumHeal>
   <LO_SumLimb>a limb in about {0} days</LO_SumLimb>
+  <LO_GeneFxHealsGradual>Every {TIME}, heals one old wound or chronic condition by about {PCT} of the body part's health (several events per scar).</LO_GeneFxHealsGradual>
+  <LO_GeneFxRegenHealsGradual>Every {TIME}, as often as the drug, heals one old wound or chronic condition by about {PCT} of the body part's health.</LO_GeneFxRegenHealsGradual>
+  <LO_GeneFxRegenBuffs>Body capacities stay at the host's {PCT} of the luciferium buffs.</LO_GeneFxRegenBuffs>
+  <LO_FirstStartPitch>Luciferium Overhaul decides what the drug does in this colony: mood, healing, limb regrowth, withdrawal. Four starts: Vanilla, Better Luciferium (the gentle default), Crazy and Cheat. Everything can be changed later in Mod settings.</LO_FirstStartPitch>
+  <LO_Page_RacesAllSaves>This list is shared by all saves (it is kept in the mod settings, not in the save).</LO_Page_RacesAllSaves>
+  <LO_Page_ModsIntro>Other Luciferium mods this mod knows. Replaced mods should be disabled; the others work alongside. Active ones are highlighted.</LO_Page_ModsIntro>
+  <LO_Page_ModActive>active</LO_Page_ModActive>
+  <LO_Page_ModAbsent>not installed</LO_Page_ModAbsent>
+  <LO_KnownKind_Replaced>replaced by this mod</LO_KnownKind_Replaced>
+  <LO_KnownKind_Production>makes luciferium</LO_KnownKind_Production>
+  <LO_KnownKind_Genes>luciferium genes</LO_KnownKind_Genes>
+  <LO_KnownKind_Race>race framework</LO_KnownKind_Race>
+  <LO_KnownKind_Companion>works together</LO_KnownKind_Companion>
+  <LO_RemovalRegrowing>{0} regrowing limb(s) finished.</LO_RemovalRegrowing>
+  <LO_RemovalGenes>{0} mechanite gene(s) removed from {1} pawn(s).</LO_RemovalGenes>
+  <LO_RemovalXenotype>{0} Luciferian pawn(s) keep the name as a custom xenotype.</LO_RemovalXenotype>
+  <LO_RemovalMechanites>{0} mechanite hediff(s) removed.</LO_RemovalMechanites>
+  <LO_RemovalGenepacks>Mechanite genes taken out of {0} genepack(s) or xenogerm(s); {1} of them were left empty and removed.</LO_RemovalGenepacks>
+  <LO_RemovalCustomXeno>Mechanite genes taken out of {0} custom xenotype(s).</LO_RemovalCustomXeno>
+  <LO_RemovalPrecepts>{0} luciferium precept(s) removed from {1} ideoligion(s).</LO_RemovalPrecepts>
+  <LO_RemovalMemories>{0} luciferium precept memories removed.</LO_RemovalMemories>
 </LanguageData>
