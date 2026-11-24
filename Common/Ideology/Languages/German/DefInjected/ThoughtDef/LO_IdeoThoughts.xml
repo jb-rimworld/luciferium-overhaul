@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <LO_Ideo_TookLuciferium_Abhorrent.label>hat Luciferium genommen</LO_Ideo_TookLuciferium_Abhorrent.label>
   <LO_Ideo_TookLuciferium_Abhorrent.stages.0.label>hat Luciferium genommen</LO_Ideo_TookLuciferium_Abhorrent.stages.0.label>
   <LO_Ideo_TookLuciferium_Abhorrent.stages.0.description>Ich habe die Teufelspille geschluckt. Jeder Tag gehört ab jetzt dem, der sie verkauft.</LO_Ideo_TookLuciferium_Abhorrent.stages.0.description>
+  <LO_Ideo_TookLuciferium_Know_Abhorrent.label>hat Luciferium genommen</LO_Ideo_TookLuciferium_Know_Abhorrent.label>
   <LO_Ideo_TookLuciferium_Know_Abhorrent.stages.0.label>hat Luciferium genommen</LO_Ideo_TookLuciferium_Know_Abhorrent.stages.0.label>
+  <LO_Ideo_OnLuciferium_Abhorrent.label>Mechaniten im Blut</LO_Ideo_OnLuciferium_Abhorrent.label>
   <LO_Ideo_OnLuciferium_Abhorrent.stages.0.label>Mechaniten im Blut</LO_Ideo_OnLuciferium_Abhorrent.stages.0.label>
   <LO_Ideo_OnLuciferium_Abhorrent.stages.0.description>Etwas, das nicht ich bin, lebt in meinen Adern und hält mich am Laufen. Ich spüre, wie es die Tage bis zur nächsten Dosis zählt.</LO_Ideo_OnLuciferium_Abhorrent.stages.0.description>
+  <LO_Ideo_OnLuciferium_Abhorrent_Social.label>Luciferium-Nutzer</LO_Ideo_OnLuciferium_Abhorrent_Social.label>
   <LO_Ideo_OnLuciferium_Abhorrent_Social.stages.0.label>Luciferium-Nutzer</LO_Ideo_OnLuciferium_Abhorrent_Social.stages.0.label>
+  <LO_Ideo_TookLuciferium_Communion.label>Kommunion erneuert</LO_Ideo_TookLuciferium_Communion.label>
   <LO_Ideo_TookLuciferium_Communion.stages.0.label>Kommunion erneuert</LO_Ideo_TookLuciferium_Communion.stages.0.label>
   <LO_Ideo_TookLuciferium_Communion.stages.0.description>Wieder eine Dosis, wieder ein Gelübde gehalten. Die Mechaniten und ich verstehen uns.</LO_Ideo_TookLuciferium_Communion.stages.0.description>
+  <LO_Ideo_OnLuciferium_Communion.label>in Kommunion</LO_Ideo_OnLuciferium_Communion.label>
   <LO_Ideo_OnLuciferium_Communion.stages.0.label>in Kommunion</LO_Ideo_OnLuciferium_Communion.stages.0.label>
   <LO_Ideo_OnLuciferium_Communion.stages.0.description>Die Gemeinde in meinem Blut arbeitet. Ich bin geflickt, verbessert und vergeben.</LO_Ideo_OnLuciferium_Communion.stages.0.description>
+  <LO_Ideo_NotOnLuciferium_Communion.label>außerhalb der Kommunion</LO_Ideo_NotOnLuciferium_Communion.label>
   <LO_Ideo_NotOnLuciferium_Communion.stages.0.label>außerhalb der Kommunion</LO_Ideo_NotOnLuciferium_Communion.stages.0.label>
   <LO_Ideo_NotOnLuciferium_Communion.stages.0.description>Alle, an die ich glaube, tragen die Mechaniten. Ich warte noch vor der Tür, mit einem unvernarbten, unverbesserten Körper.</LO_Ideo_NotOnLuciferium_Communion.stages.0.description>
+  <LO_Ideo_OnLuciferium_Communion_Social.label>Mitkommunikant</LO_Ideo_OnLuciferium_Communion_Social.label>
   <LO_Ideo_OnLuciferium_Communion_Social.stages.0.label>Mitkommunikant</LO_Ideo_OnLuciferium_Communion_Social.stages.0.label>
 </LanguageData>

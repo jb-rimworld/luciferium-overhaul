@@ -1,31 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LO_ModName>Luciferium Overhaul</LO_ModName>
-  <LO_WindowHeader>Luciferium Overhaul: eine Droge, jeder Regler. Änderungen gelten sofort, ohne Neustart.</LO_WindowHeader>
-  <LO_Preset>Voreinstellung</LO_Preset>
-  <LO_Preset_Vanilla>Vanilla</LO_Preset_Vanilla>
-  <LO_Preset_Vanilla_Desc>Spielstandard: keine Stimmung, alle 15-30 Tage eine vollständige Heilung, kein Nachwachsen, normale Boni und tödlicher Entzug.</LO_Preset_Vanilla_Desc>
-  <LO_Preset_BetterLuciferium>Besseres Luciferium</LO_Preset_BetterLuciferium>
-  <LO_Preset_BetterLuciferium_Desc>Leichter Stimmungsbonus, stärkere Boni, Dosen halten länger, schrittweise Heilung von Narben, chronischen und toxischen Schäden (schlimmste zuerst), chronische Leiden verschlimmern sich nicht, langsames Nachwachsen.</LO_Preset_BetterLuciferium_Desc>
-  <LO_Preset_Crazy>Verrücktes Luciferium</LO_Preset_Crazy>
-  <LO_Preset_Crazy_Desc>Alles stark, aber nicht spielzerstörend: große Boni, schnelle Heilung, Gliedmaßen in etwa 10 Tagen zurück, heilt andere Süchte, milderer Entzug.</LO_Preset_Crazy_Desc>
-  <LO_Preset_Cheat>Schummel-Luciferium</LO_Preset_Cheat>
-  <LO_Preset_Cheat_Desc>Gottmodus: nie wieder eine Dosis nötig, Entzug nicht tödlich, Wunden in Sekunden geheilt, Gliedmaßen fast sofort zurück, maximale Boni.</LO_Preset_Cheat_Desc>
-  <LO_Preset_Custom>Eigene</LO_Preset_Custom>
-  <LO_Preset_Custom_Desc>Deine eigene Mischung. Mindestens ein Wert weicht von jeder Voreinstellung ab.</LO_Preset_Custom_Desc>
-  <LO_Hdr_Mood>Stimmung</LO_Hdr_Mood>
-  <LO_Hdr_Body>Körperverbesserung (während der Wirkung)</LO_Hdr_Body>
-  <LO_Hdr_Dose>Dosis und Entzug</LO_Hdr_Dose>
-  <LO_Hdr_Healing>Heilung</LO_Hdr_Healing>
-  <LO_Hdr_Regrow>Nachwachsen von Gliedmaßen</LO_Hdr_Regrow>
-  <LO_Hdr_Age>Altersumkehr (fortgeschritten)</LO_Hdr_Age>
-  <LO_Hdr_Genes>Gene (Biotech)</LO_Hdr_Genes>
-  <LO_Hdr_Ideology>Ideologie</LO_Hdr_Ideology>
-  <LO_Hdr_Compat>Kompatibilität und Leistung</LO_Hdr_Compat>
-  <LO_Hdr_Debug>Fehlersuche</LO_Hdr_Debug>
-  <LO_DerivedDose>Eine Dosis hält {0} Tage.</LO_DerivedDose>
-  <LO_NeedsBiotech>Biotech ist nicht aktiv. Diese Einstellungen bleiben erhalten, wirken aber nicht.</LO_NeedsBiotech>
-  <LO_NeedsIdeology>Ideology ist nicht aktiv. Diese Einstellungen bleiben erhalten, wirken aber nicht.</LO_NeedsIdeology>
   <LO_Hours>{0} Stunden</LO_Hours>
   <LO_Days>{0} Tage</LO_Days>
   <LO_MsgAddictionCured>{CAUSE} hat {HEDIFF} aus {PAWN_labelShort} entfernt.</LO_MsgAddictionCured>
@@ -58,145 +32,24 @@
   <LO_RaceMode_Full>Voll</LO_RaceMode_Full>
   <LO_RaceMode_Vanilla>Vanilla-Heilung</LO_RaceMode_Vanilla>
   <LO_RaceMode_Off>Aus</LO_RaceMode_Off>
-  <LO_KnownKind_Replaced>Von dieser Mod ersetzt</LO_KnownKind_Replaced>
-  <LO_KnownKind_Production>Herstellung</LO_KnownKind_Production>
-  <LO_KnownKind_Genes>Gene</LO_KnownKind_Genes>
-  <LO_KnownKind_Race>Rassen</LO_KnownKind_Race>
-  <LO_KnownKind_Companion>Arbeitet zusammen</LO_KnownKind_Companion>
-  <LO_Area_Mood>Stimmungsbonus</LO_Area_Mood>
-  <LO_Area_Healing>Heilung</LO_Area_Healing>
-  <LO_Area_Regrowth>Nachwachsen</LO_Area_Regrowth>
-  <LO_Area_Aging>Altersumkehr</LO_Area_Aging>
-  <LO_Area_Genes>Gene (Biotech)</LO_Area_Genes>
-  <LO_Area_WearOff>Abklingen ohne Sucht</LO_Area_WearOff>
-  <LO_Area_ScarlessParity>Narbenlos-Gen nutzt diese Heilung</LO_Area_ScarlessParity>
-  <LO_Area_Ideology>Gebote (Ideology)</LO_Area_Ideology>
-  <LO_Area_CompatWarnings>Warnungen zu ersetzten Mods</LO_Area_CompatWarnings>
-  <LO_Area_Watchdog>Leistungswächter</LO_Area_Watchdog>
-  <LO_Set_moodEnabled>Stimmungsbonus unter Luciferium</LO_Set_moodEnabled>
-  <LO_Set_moodEnabled_Desc>Vanilla-Luciferium gibt keine Stimmung. Aus oder 0 blendet den Gedanken ganz aus.</LO_Set_moodEnabled_Desc>
-  <LO_Set_moodOffset>Stimmungswert</LO_Set_moodOffset>
-  <LO_Set_moodOffset_Desc>Stimmung während der Wirkung, von -100 bis +100.</LO_Set_moodOffset_Desc>
-  <LO_Set_painFactor>Schmerzfaktor (kleiner = weniger Schmerz)</LO_Set_painFactor>
-  <LO_Set_painFactor_Desc>Vervielfacht jeden Schmerz während der Wirkung. Vanilla 0,8.</LO_Set_painFactor_Desc>
-  <LO_Set_capConsciousness>Bewusstsein</LO_Set_capConsciousness>
-  <LO_Set_capConsciousness_Desc>Zuschlag auf Bewusstsein während der Wirkung. Vanilla +0,10.</LO_Set_capConsciousness_Desc>
-  <LO_Set_capMoving>Bewegung</LO_Set_capMoving>
-  <LO_Set_capMoving_Desc>Zuschlag auf Bewegung. Vanilla +0,05.</LO_Set_capMoving_Desc>
-  <LO_Set_capSight>Sehen</LO_Set_capSight>
-  <LO_Set_capSight_Desc>Zuschlag auf Sehen. Vanilla +0,15.</LO_Set_capSight_Desc>
-  <LO_Set_capHearing>Hören</LO_Set_capHearing>
-  <LO_Set_capHearing_Desc>Zuschlag auf Hören. Vanilla +0.</LO_Set_capHearing_Desc>
-  <LO_Set_capBloodFiltration>Blutfilterung</LO_Set_capBloodFiltration>
-  <LO_Set_capBloodFiltration_Desc>Zuschlag auf Blutfilterung. Vanilla +0,70.</LO_Set_capBloodFiltration_Desc>
-  <LO_Set_capBloodPumping>Blutpumpen</LO_Set_capBloodPumping>
-  <LO_Set_capBloodPumping_Desc>Zuschlag auf Blutpumpen. Vanilla +0,15.</LO_Set_capBloodPumping_Desc>
-  <LO_Set_capMetabolism>Stoffwechsel</LO_Set_capMetabolism>
-  <LO_Set_capMetabolism_Desc>Zuschlag auf Stoffwechsel. Vanilla +0,20.</LO_Set_capMetabolism_Desc>
-  <LO_Set_capBreathing>Atmung</LO_Set_capBreathing>
-  <LO_Set_capBreathing_Desc>Zuschlag auf Atmung. Vanilla +0,10.</LO_Set_capBreathing_Desc>
-  <LO_Set_needFallPerDay>Bedarfsabfall pro Tag (kleiner = Dosis hält länger; 0 = nie wieder nötig)</LO_Set_needFallPerDay>
-  <LO_Set_needFallPerDay_Desc>Wie viel vom Luciferium-Bedarf pro Tag verbraucht wird. Vanilla 0,15.</LO_Set_needFallPerDay_Desc>
-  <LO_Set_doseNeedOffset>Bedarf pro Dosis aufgefüllt</LO_Set_doseNeedOffset>
-  <LO_Set_doseNeedOffset_Desc>Wie viel eine Pille den Bedarf auffüllt. Vanilla 0,9.</LO_Set_doseNeedOffset_Desc>
-  <LO_Set_withdrawalKills>Entzug ist tödlich (ohne Dosis stirbt man)</LO_Set_withdrawalKills>
-  <LO_Set_withdrawalKills_Desc>Aus = die Mechaniten töten nie. Raserei und Schmerz folgen ihren eigenen Reglern darunter.</LO_Set_withdrawalKills_Desc>
-  <LO_Set_withdrawalDeathMtbDays>Mittlere Tage bis zum Tod im Entzug</LO_Set_withdrawalDeathMtbDays>
-  <LO_Set_withdrawalDeathMtbDays_Desc>Durchschnittliche Tage, bis ein Pawn im Entzug stirbt. Vanilla 10.</LO_Set_withdrawalDeathMtbDays_Desc>
-  <LO_Set_withdrawalBerserkMtbDays>Raserei im Entzug (mittlere Tage; 0 = nie)</LO_Set_withdrawalBerserkMtbDays>
-  <LO_Set_withdrawalBerserkMtbDays_Desc>Gilt unabhängig davon, ob der Entzug tödlich ist. Vanilla 0,4.</LO_Set_withdrawalBerserkMtbDays_Desc>
-  <LO_Set_withdrawalPainOffset>Entzugsschmerz</LO_Set_withdrawalPainOffset>
-  <LO_Set_withdrawalPainOffset_Desc>Zusätzlicher Schmerz im Entzug. Gilt unabhängig davon, ob der Entzug tödlich ist. Vanilla 0,4.</LO_Set_withdrawalPainOffset_Desc>
-  <LO_Set_healingEnabled>Heilen unter Luciferium</LO_Set_healingEnabled>
-  <LO_Set_healingEnabled_Desc>Hauptschalter für die Heilung durch die Droge.</LO_Set_healingEnabled_Desc>
-  <LO_Set_healPermanent>Dauerhafte Verletzungen und Narben heilen</LO_Set_healPermanent>
-  <LO_Set_healPermanent_Desc>Alte Wunden, Narben und dauerhafte Hirnschäden.</LO_Set_healPermanent_Desc>
-  <LO_Set_healChronic>Chronische Krankheiten heilen</LO_Set_healChronic>
-  <LO_Set_healChronic_Desc>Rückenleiden, Grauer Star, Karzinom, Demenz und Ähnliches.</LO_Set_healChronic_Desc>
-  <LO_Set_healToxic>Toxische Schäden heilen (Zirrhose, Chemieschäden)</LO_Set_healToxic>
-  <LO_Set_healToxic_Desc>Zirrhose und Chemieschäden durch Drogen.</LO_Set_healToxic_Desc>
-  <LO_Set_healTraumaSavant>Trauma-Savant heilen</LO_Set_healTraumaSavant>
-  <LO_Set_healTraumaSavant_Desc>Standardmäßig aus: manche behalten es absichtlich.</LO_Set_healTraumaSavant_Desc>
-  <LO_Set_cureAddictions>Auch andere Drogensüchte und Toleranzen heilen</LO_Set_cureAddictions>
-  <LO_Set_cureAddictions_Desc>Eine fremde Sucht oder Toleranz pro Heilung, gefunden über die Chemikalienliste des Spiels.</LO_Set_cureAddictions_Desc>
-  <LO_Set_instantCure>Ganzes Leiden auf einmal heilen (aus = schrittweise)</LO_Set_instantCure>
-  <LO_Set_instantCure_Desc>An = jede Heilung entfernt ein Leiden ganz. Aus = es wird Stück für Stück abgetragen.</LO_Set_instantCure_Desc>
-  <LO_Set_preferSevereFirst>Schlimmstes Leiden zuerst (aus = zufällig)</LO_Set_preferSevereFirst>
-  <LO_Set_preferSevereFirst_Desc>Verletzungen und Krankheiten werden danach verglichen, wie nah sie am Schlimmsten sind; Gehirn und Augen zuerst.</LO_Set_preferSevereFirst_Desc>
-  <LO_Set_freezeChronicProgress>Chronische Leiden verschlimmern sich nicht</LO_Set_freezeChronicProgress>
-  <LO_Set_freezeChronicProgress_Desc>Solange eine Heilquelle aktiv ist, können chronische Leiden wie Demenz nicht fortschreiten. Geheilt werden können sie weiterhin.</LO_Set_freezeChronicProgress_Desc>
-  <LO_Set_useRandomVanillaInterval>Vanilla-Takt (alle 15-30 Tage eine Heilung)</LO_Set_useRandomVanillaInterval>
-  <LO_Set_useRandomVanillaInterval_Desc>An = heilen wie normales Luciferium. Aus = Abstand darunter.</LO_Set_useRandomVanillaInterval_Desc>
-  <LO_Set_healIntervalTicks>Ticks zwischen Heilungen (2500 = 1 h, 10000 = 4 h)</LO_Set_healIntervalTicks>
-  <LO_Set_healIntervalTicks_Desc>Zeit zwischen zwei Heilungen.</LO_Set_healIntervalTicks_Desc>
-  <LO_Set_healMeanPercent>Heilung pro Ereignis (% der max. Teil-HP)</LO_Set_healMeanPercent>
-  <LO_Set_healMeanPercent_Desc>Durchschnittliche Menge, die eine schrittweise Heilung entfernt.</LO_Set_healMeanPercent_Desc>
-  <LO_Set_healMessageMode>Heilmeldungen (0 nie, 1 nur ab 1 h Abstand, 2 immer)</LO_Set_healMessageMode>
-  <LO_Set_healMessageMode_Desc>Meldungen über geheilte Leiden.</LO_Set_healMessageMode_Desc>
-  <LO_Set_regrowLimbs>Fehlende Gliedmaßen und Organe nachwachsen lassen</LO_Set_regrowLimbs>
-  <LO_Set_regrowLimbs_Desc>Die Droge lässt den größten fehlenden Teil nachwachsen, einen nach dem anderen.</LO_Set_regrowLimbs_Desc>
-  <LO_Set_regrowPercentPerDay>Nachwachstempo (% der Gliedmaße pro Tag)</LO_Set_regrowPercentPerDay>
-  <LO_Set_regrowPercentPerDay_Desc>0,03 = eine ganze Gliedmaße in etwa 28 Tagen.</LO_Set_regrowPercentPerDay_Desc>
-  <LO_Set_regrowFoodFloorPercent>Nachwachsen pausieren, solange Nahrung unter</LO_Set_regrowFoodFloorPercent>
-  <LO_Set_regrowFoodFloorPercent_Desc>Nachwachsen beginnt und läuft nur oberhalb dieses Nahrungsstands.</LO_Set_regrowFoodFloorPercent_Desc>
-  <LO_Set_regrowNutritionPerPercent>Nahrung pro 1 % nachgewachsenem Teil</LO_Set_regrowNutritionPerPercent>
-  <LO_Set_regrowNutritionPerPercent_Desc>Nachgewachsenes Gewebe wird mit Nahrung bezahlt. 0 = gratis.</LO_Set_regrowNutritionPerPercent_Desc>
-  <LO_Set_regrowNeedsSource>Nachwachsen pausiert ohne Luciferium oder Regenerations-Gen</LO_Set_regrowNeedsSource>
-  <LO_Set_regrowNeedsSource_Desc>Aus = ein begonnener Teil wächst auch ohne Mechaniten fertig.</LO_Set_regrowNeedsSource_Desc>
-  <LO_Set_regrowSkipSurgical>Chirurgisch entfernte Teile nicht nachwachsen lassen</LO_Set_regrowSkipSurgical>
-  <LO_Set_regrowSkipSurgical_Desc>Absichtlich entnommene Organe oder amputierte Gliedmaßen (und Augen aus einem Blendungsritual) bleiben weg.</LO_Set_regrowSkipSurgical_Desc>
-  <LO_Set_respectIdeology>Ideologie respektieren</LO_Set_respectIdeology>
-  <LO_Set_respectIdeology_Desc>Keine nachwachsenden Augen bei Pawns, deren Ideoligion Blindheit gutheißt, und rituelle Skarifizierungen werden nie geheilt.</LO_Set_respectIdeology_Desc>
-  <LO_Set_reduceAge>Alterung zum Idealalter umkehren</LO_Set_reduceAge>
-  <LO_Set_reduceAge_Desc>Ältere Pawns werden mit der Zeit biologisch jünger.</LO_Set_reduceAge_Desc>
-  <LO_Set_increaseAge>Alterung zum Idealalter beschleunigen</LO_Set_increaseAge>
-  <LO_Set_increaseAge_Desc>Jüngere Pawns altern doppelt so schnell, bis sie das Idealalter erreichen.</LO_Set_increaseAge_Desc>
-  <LO_Set_optimalAge>Biologisches Idealalter</LO_Set_optimalAge>
-  <LO_Set_optimalAge_Desc>Das Alter, auf das beide Richtungen zielen.</LO_Set_optimalAge_Desc>
-  <LO_Set_ageGapPercentPerDay>Tempo der Altersumkehr (% des Abstands pro Tag)</LO_Set_ageGapPercentPerDay>
-  <LO_Set_ageGapPercentPerDay_Desc>1 % = ein 60-Jähriger mit Ziel 21 verliert am ersten Tag etwa 0,4 Jahre.</LO_Set_ageGapPercentPerDay_Desc>
-  <LO_Set_showAgingMessages>Meldung bei Altersänderung</LO_Set_showAgingMessages>
-  <LO_Set_showAgingMessages_Desc>Eine Meldung, wenn sich das biologische Alter um ein Jahr ändert.</LO_Set_showAgingMessages_Desc>
-  <LO_Set_genesEnabled>Mechaniten-Gene</LO_Set_genesEnabled>
-  <LO_Set_genesEnabled_Desc>Hauptschalter für die fünf Gene und den Xenotyp Luciferianer. Aus = die Gene bleiben im Spiel, wirken aber nicht.</LO_Set_genesEnabled_Desc>
-  <LO_Set_genesOnNPCs>Gene und Xenotyp bei NPCs und in Genpaketen</LO_Set_genesOnNPCs>
-  <LO_Set_genesOnNPCs_Desc>Aus = nur du verteilst sie (Genmontage, Xenotyp-Editor).</LO_Set_genesOnNPCs_Desc>
-  <LO_Set_hostGenePowerPercent>Stärke des Mechaniten-Wirts</LO_Set_hostGenePowerPercent>
-  <LO_Set_hostGenePowerPercent_Desc>Boni und Heilhäufigkeit des Mechaniten-Wirt-Gens im Vergleich zur Droge.</LO_Set_hostGenePowerPercent_Desc>
-  <LO_Set_hostGeneHeals>Mechaniten-Wirt heilt</LO_Set_hostGeneHeals>
-  <LO_Set_hostGeneHeals_Desc>Aus = das Wirt-Gen gibt nur Boni.</LO_Set_hostGeneHeals_Desc>
-  <LO_Set_regenGeneRegrowsLimbs>Mechaniten-Regeneration lässt Gliedmaßen nachwachsen</LO_Set_regenGeneRegrowsLimbs>
-  <LO_Set_regenGeneRegrowsLimbs_Desc>Nutzt Tempo und Regeln des Nachwachsens oben.</LO_Set_regenGeneRegrowsLimbs_Desc>
-  <LO_Set_stableNeedFloorPercent>Stabile Mechaniten: Bedarfsuntergrenze</LO_Set_stableNeedFloorPercent>
-  <LO_Set_stableNeedFloorPercent_Desc>Der Luciferium-Bedarf fällt nie darunter. Über 1 % gibt es keinen Entzug, unter 10 % bleibt das Verlangen.</LO_Set_stableNeedFloorPercent_Desc>
-  <LO_Set_wearOffEnabled>Luciferium klingt bei nicht süchtigen Pawns ab</LO_Set_wearOffEnabled>
-  <LO_Set_wearOffEnabled_Desc>Unempfindliche Pawns (und Immunitäts-Gene anderer Mods) verlieren die Wirkung einige Tage nach der letzten Dosis, statt sie für immer zu behalten.</LO_Set_wearOffEnabled_Desc>
-  <LO_Set_wearOffDays>Abklingen nach (Tagen; unter 0 = eine Dosis)</LO_Set_wearOffDays>
-  <LO_Set_wearOffDays_Desc>Tage nach der letzten Dosis. Automatisch = so lange, wie eine Dosis hält.</LO_Set_wearOffDays_Desc>
-  <LO_Set_scarlessUseEngine>Vanilla-Gen Narbenlos nutzt diese Heilung</LO_Set_scarlessUseEngine>
-  <LO_Set_scarlessUseEngine_Desc>Wie bei Luci Heals More: Träger des Narbenlos-Gens heilen im Takt darunter, mit den Regeln der Droge. Die eigene 15-30-Tage-Heilung von Vanilla kommt obendrauf.</LO_Set_scarlessUseEngine_Desc>
-  <LO_Set_scarlessHealIntervalTicks>Narbenlos: Ticks zwischen Heilungen</LO_Set_scarlessHealIntervalTicks>
-  <LO_Set_scarlessHealIntervalTicks_Desc>60000 = einmal am Tag.</LO_Set_scarlessHealIntervalTicks_Desc>
-  <LO_Set_ideologyEnabled>Luciferium-Gebote</LO_Set_ideologyEnabled>
-  <LO_Set_ideologyEnabled_Desc>Hauptschalter für die Gebote verabscheut, geduldet und Kommunion. Aus = die Gebote bleiben wählbar, erzeugen aber keine Gedanken.</LO_Set_ideologyEnabled_Desc>
-  <LO_Set_ideoMoodPercent>Stimmungsstärke der Gebote</LO_Set_ideoMoodPercent>
-  <LO_Set_ideoMoodPercent_Desc>Skaliert jede Stimmungswirkung der Luciferium-Gebote.</LO_Set_ideoMoodPercent_Desc>
-  <LO_Set_ideoOpinionPercent>Meinungsstärke der Gebote</LO_Set_ideoOpinionPercent>
-  <LO_Set_ideoOpinionPercent_Desc>Skaliert jede Meinungswirkung der Luciferium-Gebote.</LO_Set_ideoOpinionPercent_Desc>
-  <LO_Set_ideoCommunionNonUserPenalty>Kommunion: Gläubige ohne Mechaniten sind unglücklich</LO_Set_ideoCommunionNonUserPenalty>
-  <LO_Set_ideoCommunionNonUserPenalty_Desc>Aus = Kommunion belohnt nur und bestraft nie.</LO_Set_ideoCommunionNonUserPenalty_Desc>
-  <LO_Set_alienRacesVanillaHealing>Alle nichtmenschlichen Rassen nutzen Vanilla-Heilung</LO_Set_alienRacesVanillaHealing>
-  <LO_Set_alienRacesVanillaHealing_Desc>Alter Schalter. An = jede Rasse außer dem Vanilla-Menschen heilt wie normales Luciferium (alle 15-30 Tage eine Heilung, kein Nachwachsen, keine Altersänderung).</LO_Set_alienRacesVanillaHealing_Desc>
-  <LO_Set_alienHumanlikeMode>Standard für fremde Rassen mit eigenem Körper</LO_Set_alienHumanlikeMode>
-  <LO_Set_alienHumanlikeMode_Desc>Voll, Vanilla-Heilung oder aus. Menschen und Rassen mit Menschenkörper sind immer voll.</LO_Set_alienHumanlikeMode_Desc>
-  <LO_Set_raceModeOverrides>Heilung je Rasse</LO_Set_raceModeOverrides>
-  <LO_Set_raceModeOverrides_Desc>Voll, Vanilla-Heilung oder aus für jede menschenähnliche Rasse.</LO_Set_raceModeOverrides_Desc>
-  <LO_Set_slowProcWatchdog>Leistungswächter</LO_Set_slowProcWatchdog>
-  <LO_Set_slowProcWatchdog_Desc>Misst jede Heilung. Wird sie an einem Pawn dauerhaft teuer (oder verschwindet eine Gliedmaße immer wieder), wird das Nachwachsen für diesen Pawn abgeschaltet und das Protokoll nennt Pawn und Rasse.</LO_Set_slowProcWatchdog_Desc>
-  <LO_Set_watchdogThresholdMs>Schwelle des Wächters</LO_Set_watchdogThresholdMs>
-  <LO_Set_watchdogThresholdMs_Desc>Eine Heilung, die länger dauert, gilt als langsam.</LO_Set_watchdogThresholdMs_Desc>
-  <LO_Set_compatWarnings>Vor ersetzten Mods warnen</LO_Set_compatWarnings>
-  <LO_Set_compatWarnings_Desc>Ein Hinweis im Hauptmenü, solange Better Luciferium, Luci Heals More oder Luciferium Mood Boost aktiv ist.</LO_Set_compatWarnings_Desc>
-  <LO_Set_debugFastHealing>Schnelle Heilung (alle 15 min, zum Testen)</LO_Set_debugFastHealing>
-  <LO_Set_debugFastHealing_Desc>Nur zum Testen.</LO_Set_debugFastHealing_Desc>
+  <LO_TipRegrowPausedArea>Pausiert: Nachwachsen ist ausgeschaltet, und ausgeschaltete Bereiche hören ganz auf (Mod-Einstellungen).</LO_TipRegrowPausedArea>
+  <LO_On>an</LO_On>
+  <LO_Off>aus</LO_Off>
+  <LO_Page_Search>Suche</LO_Page_Search>
+  <LO_Page_RacesIntro>Heilung je menschenähnlicher Rasse. Voll: die Heilung dieser Mod. Vanilla-Heilung: alle 15 bis 30 Tage eine zufällige Heilung, sonst nichts. Aus: keine Luciferium-Heilung (Boni, Stimmung und Entzug bleiben). Rassen ohne eigenen Eintrag nutzen die Vorgabe der Seite Fremde Rassen.</LO_Page_RacesIntro>
+  <LO_Page_RaceCol>Rasse (Mod)</LO_Page_RaceCol>
+  <LO_Page_ModeCol>Heilung</LO_Page_ModeCol>
+  <LO_Page_NoRaces>Keine Rasse passt zur Suche.</LO_Page_NoRaces>
+  <LO_Page_DefaultMode>Vorgabe: {0}</LO_Page_DefaultMode>
+  <LO_Page_PerfIntro>Was die Heilung in dieser Sitzung kostet. Ein Heilereignis dauert normalerweise deutlich unter einer Millisekunde. Werden die Ereignisse bei einem Pawn immer wieder langsam, reagiert eine andere Mod teuer auf Gesundheitsänderungen: Stell diese Rasse auf der Seite Rassen auf Vanilla-Heilung.</LO_Page_PerfIntro>
+  <LO_Page_PerfNow>Diese Sitzung</LO_Page_PerfNow>
+  <LO_Page_PerfProcs>Heilereignisse: {0}, im Mittel {1} ms, langsamstes {2} ms.</LO_Page_PerfProcs>
+  <LO_Page_PerfWatchdog>Leistungswächter: {0}, Schwelle {1} ms.</LO_Page_PerfWatchdog>
+  <LO_Page_PerfDerived>Mit diesen Einstellungen: {0}.</LO_Page_PerfDerived>
+  <LO_Page_PerfSlow>Langsame Heilereignisse (letzte {0})</LO_Page_PerfSlow>
+  <LO_Page_PerfNoSlow>Bisher keine.</LO_Page_PerfNoSlow>
+  <LO_Page_PerfEvent>{0} ({1}) über {2}: {3} ms (Heilung {4}, Nachwachsen {5})</LO_Page_PerfEvent>
+  <LO_Page_CopyReport>Bericht in die Zwischenablage</LO_Page_CopyReport>
+  <LO_Page_Copied>Bericht von Luciferium Overhaul in die Zwischenablage kopiert.</LO_Page_Copied>
+  <LO_Page_ClearStats>Statistik leeren</LO_Page_ClearStats>
 </LanguageData>

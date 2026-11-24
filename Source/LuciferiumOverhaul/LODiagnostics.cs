@@ -52,37 +52,46 @@ namespace LuciferiumOverhaul
             ProcCount = 0; ProcMsTotal = 0; ProcMsMax = 0;
         }
 
-        // Plain text for "copy report". English on purpose: it goes into bug reports read by the author.
+        public static string MeanMs => ProcCount > 0 ? (ProcMsTotal / ProcCount).ToString("0.000") : "-";
+
+        // Lines for the healing section on the framework's Diagnosis page.
+        public static IEnumerable<string> SectionLines()
+        {
+            yield return "Heal events this session: " + ProcCount + ", mean " + MeanMs + " ms, max " + ProcMsMax.ToString("0.000") + " ms";
+            yield return "Slow heal events (over " + LOMod.Cfg.watchdogThresholdMs.ToString("0") + " ms): " + events.Count;
+        }
+
+        // The mod's own block of the diagnosis report (English on purpose: it goes into bug reports read by the author).
+        public static IEnumerable<string> ReportLines()
+        {
+            var s = LOMod.Cfg;
+            yield return "Derived: " + LOPresets.Summary(s);
+            yield return "Heal interval " + s.healIntervalTicks + " ticks (vanilla cadence " + s.useRandomVanillaInterval + "), watchdog " + s.slowProcWatchdog + " (" + s.watchdogThresholdMs + " ms)";
+            var sb = new StringBuilder("Areas: ");
+            foreach (LOArea a in System.Enum.GetValues(typeof(LOArea)))
+                sb.Append(a).Append('=').Append(LOAreas.IsOn(a) ? "on" : LOAreas.Works(a) ? "existing-only" : "off").Append(' ');
+            yield return sb.ToString().TrimEnd();
+            foreach (var l in SectionLines()) yield return l;
+            yield return "Race modes:";
+            foreach (var r in LORaceModes.ConfigurableRaces())
+            {
+                var o = LORaceModes.OverrideFor(r);
+                yield return "  " + r.defName + ": " + (o != null ? o + " (override)" : LORaceModes.DefaultModeFor(r) + " (default)");
+            }
+            yield return "Detected Luciferium-related mods:";
+            foreach (var line in LOCompat.DetectedSummary()) yield return "  " + line;
+            yield return "Slow heal events (last " + MaxEvents + "):";
+            if (events.Count == 0) yield return "  none";
+            foreach (var e in events)
+                yield return $"  tick {e.tick}: {e.pawn} ({e.race}) via {e.source}: {e.totalMs:0.0} ms (heal {e.healMs:0.0}, regrow {e.regrowMs:0.0})";
+        }
+
         public static string BuildReport()
         {
-            var s = LOMod.Settings;
             var sb = new StringBuilder();
             sb.AppendLine("Luciferium Overhaul report");
             sb.AppendLine("Game version: " + VersionControl.CurrentVersionStringWithRev);
-            sb.AppendLine("DLC: Royalty=" + ModsConfig.RoyaltyActive + " Ideology=" + ModsConfig.IdeologyActive + " Biotech=" + ModsConfig.BiotechActive +
-                          " Anomaly=" + ModsConfig.AnomalyActive + " Odyssey=" + ModsConfig.OdysseyActive);
-            if (s != null)
-            {
-                sb.AppendLine("Preset: " + s.currentPreset + " | heal interval " + s.healIntervalTicks + " ticks | regrow " + s.regrowLimbs +
-                              " | watchdog " + s.slowProcWatchdog + " (" + s.watchdogThresholdMs + " ms)");
-                foreach (LOArea a in System.Enum.GetValues(typeof(LOArea)))
-                    sb.Append(a).Append('=').Append(LOAreas.IsOn(a) ? "on" : "off").Append(' ');
-                sb.AppendLine();
-            }
-            sb.AppendLine("Heal procs this session: " + ProcCount + ", mean " + (ProcCount > 0 ? (ProcMsTotal / ProcCount).ToString("0.000") : "-") +
-                          " ms, max " + ProcMsMax.ToString("0.000") + " ms");
-            sb.AppendLine("Race modes:");
-            foreach (var r in LORaceModes.ConfigurableRaces())
-            {
-                var probeMode = s != null && s.raceModeOverrides.TryGetValue(r.defName, out var o) ? o + " (override)" : LORaceModes.DefaultModeFor(r) + " (default)";
-                sb.AppendLine("  " + r.defName + ": " + probeMode);
-            }
-            sb.AppendLine("Detected mods:");
-            foreach (var line in LOCompat.DetectedSummary()) sb.AppendLine("  " + line);
-            sb.AppendLine("Slow heal events (last " + MaxEvents + "):");
-            if (events.Count == 0) sb.AppendLine("  none");
-            foreach (var e in events)
-                sb.AppendLine($"  tick {e.tick}: {e.pawn} ({e.race}) via {e.source}: {e.totalMs:0.0} ms (heal {e.healMs:0.0}, regrow {e.regrowMs:0.0})");
+            foreach (var l in ReportLines()) sb.AppendLine(l);
             return sb.ToString();
         }
     }

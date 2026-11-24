@@ -64,7 +64,7 @@ namespace LuciferiumOverhaul
         }
 
         // Why a missing part must stay missing (null = may regrow).
-        public static string RegrowBlockReason(Pawn pawn, Hediff_MissingPart mp, LOSettings s)
+        public static string RegrowBlockReason(Pawn pawn, Hediff_MissingPart mp, LOCfg s)
         {
             if (mp?.Part == null) return "no part";
             if (pawn.health.hediffSet.PartOrAnyAncestorHasDirectlyAddedParts(mp.Part)) return "prosthetic";
@@ -75,7 +75,7 @@ namespace LuciferiumOverhaul
         }
 
         // The biggest missing part that may regrow under the current rules.
-        public static BodyPartRecord FindRegrowablePart(Pawn pawn, LOSettings s)
+        public static BodyPartRecord FindRegrowablePart(Pawn pawn, LOCfg s)
         {
             BodyPartRecord best = null;
             foreach (Hediff_MissingPart mp in pawn.health.hediffSet.GetMissingPartsCommonAncestors())

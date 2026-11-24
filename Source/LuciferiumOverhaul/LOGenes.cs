@@ -49,7 +49,7 @@ namespace LuciferiumOverhaul
 
         public static bool RegenActive(Pawn p)
         {
-            if (!LOAreas.IsOn(LOArea.Genes)) return false;
+            if (!LOAreas.Works(LOArea.Genes)) return false;
             var h = HostHediff == null ? null : p?.health?.hediffSet?.GetFirstHediffOfDef(HostHediff);
             return h != null && h.Severity >= (HostSeverity + RegenSeverity) / 2f;
         }
@@ -60,7 +60,7 @@ namespace LuciferiumOverhaul
             if (p?.health?.hediffSet == null || HostHediff == null || p.Dead) return;
             Resolve();
             bool regen = HasActive(p, Regen);
-            bool want = LOAreas.IsOn(LOArea.Genes) && (regen || HasActive(p, Host));
+            bool want = LOAreas.Works(LOArea.Genes) && (regen || HasActive(p, Host));
             var h = p.health.hediffSet.GetFirstHediffOfDef(HostHediff);
             if (want)
             {
@@ -92,33 +92,54 @@ namespace LuciferiumOverhaul
 
         public static bool ScarlessWanted(Pawn p) => LOAreas.IsOn(LOArea.ScarlessParity) && HasActive(p, TotalHealing);
 
+        // Every 2000 ticks (LOMod.OnTick): keeps the hidden scarless-parity hediff on pawns with the vanilla scarless gene.
+        public static void ScarlessSweep()
+        {
+            if (!ModsConfig.BiotechActive) return;
+            Resolve();
+            if (TotalHealing == null || ScarlessHediff == null) return;
+            bool on = LOAreas.IsOn(LOArea.ScarlessParity);
+            var pawns = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                var p = pawns[i];
+                if (p?.genes == null) continue;
+                // Only touch pawns that have the gene, or that still carry our hediff after the area was switched off.
+                if (on ? p.genes.HasActiveGene(TotalHealing) : p.health.hediffSet.HasHediff(ScarlessHediff))
+                    SyncScarless(p);
+            }
+        }
+
         // ------------------------------------------------------------------ def mutation (from LODefApplier)
         private static readonly FieldInfo CachedDescField = typeof(GeneDef).GetField("cachedDescription", BindingFlags.NonPublic | BindingFlags.Instance);
         private static readonly Dictionary<GeneDef, List<string>> BaseEffects = new Dictionary<GeneDef, List<string>>();
 
-        public static void ApplyDefs(LOSettings s)
+        public static void ApplyDefs(LOCfg s)
         {
             Resolve();
             if (Host == null) return; // no Biotech
             var ours = new[] { Dependency, Impervious, Host, Regen, Stable };
+            // Cheat-free by default (G13d): our genes reach NPCs, traders and genepacks only with the area on AND the setting on.
+            var ed = JBFramework.KitDefEdits.For(LOMod.K);
+            bool npc = LOAreas.IsOn(LOArea.Genes) && s.genesOnNPCs;
             foreach (var g in ours)
             {
                 if (g == null) continue;
-                g.canGenerateInGeneSet = s.genesOnNPCs;
-                g.selectionWeight = s.genesOnNPCs ? 0.15f : 0f;
+                ed.Set(g, "canGenerateInGeneSet", npc, LODefApplier.GroupGenes);
+                ed.Set(g, "selectionWeight", npc ? 0.15f : 0f, LODefApplier.GroupGenes);
             }
-            if (Luciferian != null) Luciferian.factionlessGenerationWeight = s.genesOnNPCs ? 0.2f : 0f;
+            if (Luciferian != null) ed.Set(Luciferian, "factionlessGenerationWeight", npc ? 0.2f : 0f, LODefApplier.GroupGenes);
 
-            // Host mechanite hediff: buffs are the drug's numbers scaled by the host power.
+            // Host mechanite hediff: buffs are the drug's live numbers (vanilla while the mood area is off) scaled by the host power.
             if (HostHediff?.stages != null)
             {
                 float f = Mathf.Clamp01(s.hostGenePowerPercent / 100f);
                 foreach (var st in HostHediff.stages)
                 {
-                    st.painFactor = Mathf.Lerp(1f, s.painFactor, f);
+                    st.painFactor = Mathf.Lerp(1f, LODefApplier.LivePainFactor, f);
                     if (st.capMods == null) st.capMods = new List<PawnCapacityModifier>();
-                    foreach (var (capName, get) in LODefApplier.CapMap)
-                        LODefApplier.SetCapMod(st.capMods, capName, get(s) * f);
+                    foreach (var (capName, _) in LODefApplier.CapMap)
+                        LODefApplier.SetCapMod(st.capMods, capName, LODefApplier.LiveCap(capName) * f);
                 }
             }
 
@@ -141,15 +162,17 @@ namespace LuciferiumOverhaul
                     : (string)"LO_GeneFxNoWearOff".Translate());
 
             // Another mod already generates Luciferium genes (e.g. by switching vanilla gene generation on): say so once.
+            var other = OtherLuciferiumGene();
+            if (other != null)
+                LOMod.K.Log.Once("otherLuciGene", JBFramework.KitLogLevel.Info, "Genes", "Another Luciferium gene is loaded (" + other.defName + ", " + (other.modContentPack?.Name ?? "?") +
+                                 "). It shares the exclusion tag Addiction_Luciferium with ours, so a xenotype can carry only one of them.");
+        }
+
+        public static GeneDef OtherLuciferiumGene()
+        {
             foreach (var g in DefDatabase<GeneDef>.AllDefsListForReading)
-            {
-                if (g.chemical == LuciChemical && g != Dependency && g != Impervious)
-                {
-                    Log.Message("[LuciferiumOverhaul] Another Luciferium gene is loaded (" + g.defName + ", " + (g.modContentPack?.Name ?? "?") +
-                                "). It shares the exclusion tag Addiction_Luciferium with ours, so a xenotype can carry only one of them.");
-                    break;
-                }
-            }
+                if (g.chemical != null && g.chemical == LuciChemical && g != Dependency && g != Impervious) return g;
+            return null;
         }
 
         private static string PeriodString(float days)
@@ -168,7 +191,7 @@ namespace LuciferiumOverhaul
             }
             var list = new List<string>(baseList);
             foreach (var l in lines) if (!l.NullOrEmpty()) list.Add(l);
-            g.customEffectDescriptions = list;
+            JBFramework.KitDefEdits.For(LOMod.K).Set(g, "customEffectDescriptions", list, LODefApplier.GroupGenes);
             try { CachedDescField?.SetValue(g, null); } catch { /* cosmetic only */ }
         }
     }
@@ -178,13 +201,13 @@ namespace LuciferiumOverhaul
     // Base for our genes: inert while the Genes area is switched off.
     public class Gene_LOGated : Gene
     {
-        public override bool Active => base.Active && LOAreas.IsOn(LOArea.Genes);
+        public override bool Active => base.Active && LOAreas.Works(LOArea.Genes);
     }
 
     // Vanilla genetic dependency mechanics (need, deficiency, coma, death; pawns take pills on their own), gated.
     public class Gene_LODependency : Gene_ChemicalDependency
     {
-        public override bool Active => base.Active && LOAreas.IsOn(LOArea.Genes);
+        public override bool Active => base.Active && LOAreas.Works(LOArea.Genes);
     }
 
     // Mechanite host and mechanite regeneration: both keep the LO_HostMechanites hediff on the pawn.
@@ -216,7 +239,7 @@ namespace LuciferiumOverhaul
         {
             base.TickInterval(delta);
             if (!pawn.IsHashIntervalTick(250, delta)) return;
-            var s = LOMod.Settings;
+            var s = LOMod.Cfg;
             if (s == null) return;
             float floor = Mathf.Clamp(s.stableNeedFloorPercent, 2f, 9f) / 100f;
             if (LOGenes.LuciNeed != null && pawn.needs?.TryGetNeed(LOGenes.LuciNeed) is Need_Chemical need && need.CurLevel < floor)
@@ -248,7 +271,7 @@ namespace LuciferiumOverhaul
             base.TickInterval(delta);
             if (!pawn.IsHashIntervalTick(250, delta)) return;
             LOGenes.Resolve();
-            bool anyGene = pawn.genes != null && LOAreas.IsOn(LOArea.Genes) &&
+            bool anyGene = pawn.genes != null && LOAreas.Works(LOArea.Genes) &&
                            ((LOGenes.Host != null && pawn.genes.HasActiveGene(LOGenes.Host)) ||
                             (LOGenes.Regen != null && pawn.genes.HasActiveGene(LOGenes.Regen)));
             wantRemove = !anyGene;
@@ -296,7 +319,7 @@ namespace LuciferiumOverhaul
             Notify_Dosed();
         }
 
-        private bool Applies(LOSettings s)
+        private bool Applies(LOCfg s)
         {
             if (!LOAreas.IsOn(LOArea.WearOff)) return false;
             if (float.IsInfinity(s.EffectiveWearOffDays)) return false;
@@ -313,7 +336,7 @@ namespace LuciferiumOverhaul
             checkCounter += delta;
             if (checkCounter < 250) return;
             checkCounter = 0;
-            var s = LOMod.Settings;
+            var s = LOMod.Cfg;
             if (s == null || !Applies(s)) return;
             if (wornOff || ticksSinceDose < s.EffectiveWearOffDays * 60000f) return;
             wornOff = true; // removed by the health tracker through CompShouldRemove (never mid-iteration)
@@ -325,7 +348,7 @@ namespace LuciferiumOverhaul
         {
             get
             {
-                var s = LOMod.Settings;
+                var s = LOMod.Cfg;
                 if (s == null || !Applies(s)) return null;
                 float left = s.EffectiveWearOffDays - ticksSinceDose / 60000f;
                 return "LO_TipWearOff".Translate(Mathf.Max(0f, left).ToString("0.#").Named("DAYS"));

@@ -3,11 +3,31 @@
   <name>Luciferium Overhaul</name>
   <author>juliusberger00</author>
   <packageId>juliusberger00.luciferiumoverhaul</packageId>
+  <modVersion>2.0.0</modVersion>
+  <url>https://github.com/jb-rimworld/luciferium-overhaul</url>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
+  <!-- 1.7 (version 2.x) needs Harmony and JB Framework; the frozen 1.6 build (1.x, 24.11.2026) needs nothing. -->
+  <modDependenciesByVersion>
+    <v1.7>
+      <li>
+        <packageId>brrainz.harmony</packageId>
+        <displayName>Harmony</displayName>
+        <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+        <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+      </li>
+      <li>
+        <packageId>juliusberger.jbframework</packageId>
+        <displayName>JB Framework</displayName>
+        <steamWorkshopUrl>steam://url/CommunityFilePage/JBFRAMEWORK_WORKSHOP_ID</steamWorkshopUrl>
+      </li>
+    </v1.7>
+  </modDependenciesByVersion>
   <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>juliusberger.jbframework</li>
     <li>Ludeon.RimWorld</li>
     <li>Ludeon.RimWorld.Royalty</li>
     <li>Ludeon.RimWorld.Ideology</li>
@@ -23,47 +43,31 @@
     <li>svcbot.LHM</li>
     <li>P90ForRetail.NanoMachines</li>
   </incompatibleWith>
-  <description>Luciferium: the drug that makes your colonists stronger, tougher and eventually dead the moment the pharmacy runs dry. Vanilla gives you the withdrawal. Three separate mods gave you the rest, each with its own idea of balance. This one puts all of it in a single settings menu where every number is yours to ruin.
+  <description>Luciferium, the drug that makes colonists stronger and kills them the moment the pharmacy runs dry, with every number in one settings window. Replaces Better Luciferium, Luci Heals More and Luciferium Mood Boost: disable those three.
 
-Meant to replace Better Luciferium, Luci Heals More and Luciferium Mood Boost. Disable those three when you use this one.
+Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (1.6 keeps the previous 1.x version).
 
-No restart, no reload. Every change applies while the settings window is still open.
-
-== WHAT YOU CAN TUNE ==
-- MOOD: a mood bonus while high, from -100 to +100. Vanilla gives none. (Yes, you can make Luciferium depressing. Nobody should, but you can.)
-- BODY: pain factor and the bonus to consciousness, moving, sight, hearing, blood filtration, blood pumping, metabolism and breathing.
-- DOSE &amp; WITHDRAWAL: how fast the need falls (or never), how much one dose refills, whether withdrawal is lethal, the average days to death, how often berserk strikes, and withdrawal pain.
-- HEALING: on or off, and separately: permanent injuries &amp; scars, chronic diseases, toxic damage (cirrhosis and chemical damage) and trauma savant. Cure a condition at once or shave it down bit by bit, worst condition first or a random one, vanilla's 15-30 day cadence or your own interval, and how much each event heals.
-- LIMB REGROWTH: missing limbs and organs grow back at a speed you pick, and only while the pawn is not starving.
-- EXTRAS: optionally cure OTHER drug addictions and tolerances, and an advanced age-reversal block.
-
-== PRESETS ==
-- VANILLA: stock numbers. No mood, one full cure every 15-30 days, no regrowth, lethal withdrawal. For people who enjoy suffering.
-- BETTER LUCIFERIUM (default): +15 mood, stronger buffs, a dose lasts about 9 days instead of 6, gradual healing every 4 hours (worst condition first), slow limb regrowth (about 28 days for a whole limb).
-- CRAZY LUCIFERIUM: +30 mood, big buffs, healing every hour, limbs back in about 10 days, cures other addictions, milder withdrawal, ages colonists down towards 25.
-- CHEAT LUCIFERIUM: never needs a dose, withdrawal does not kill, everything is cured in seconds, limbs regrow in hours, maxed buffs, age pulled towards 25 from both directions. Balance has left the building.
-
-== HOW THE HEALING WORKS ==
-Each heal event picks one qualifying condition (worst first, or random) and cures it or chips it down. If enabled, it also cures one foreign addiction or tolerance, starts regrowing the biggest missing part, and nudges the pawn's biological age.
-
-Regrowth is not magic. The part comes back at roughly 15% health, does not bleed, aches a little, and heals until whole. Pawns who are downed or below 50% overall health wait their turn, and parts that carry a prosthetic are left alone. Regrowth pauses while the pawn is too hungry, and the new tissue costs a little food.
-
-Age reversal only touches humanlike pawns: older ones move towards your chosen age, and younger ones can be set to grow up faster. Off by default.
+== WHAT IT DOES ==
+- Presets Vanilla, Better Luciferium (default), Crazy and Cheat; change any value and the window shows "Custom". Changes apply at once.
+- Mood and body: mood bonus, pain, the eight body buffs while high.
+- Dose and withdrawal: how long a dose lasts, whether withdrawal kills, berserk and pain.
+- Healing: scars, old wounds, chronic and toxic conditions, worst first. Chronic illness such as dementia stops getting worse. Optional age reversal and cure of other addictions.
+- Limb regrowth: lost limbs and organs grow back, cost food, and pause while the pawn starves. Surgically removed parts, blinding rituals and ritual scars stay as they are.
+- Biotech: five mechanite genes (dependency, impervious, host, regeneration, stable) and the Luciferian xenotype. They never appear on NPCs unless you switch that on.
+- Ideology: the issue Luciferium with the precepts abhorrent, tolerated and communion.
+- Alien races: healing mode per race (full, vanilla, off), with a searchable list.
+- Every area can be switched off. Settings are per save; the mod settings are the template for new games.
 
 == COMPATIBILITY ==
-- RimWorld 1.6 and 1.7. No dependencies, not even Harmony. Works with or without any DLC.
-- Hospital Beds Gen 2 (and anything else that checks for the vanilla permanent-wound healing) sees that the pawn is already being healed and does not cure the same scar twice.
-- Luci Heals More's regrowing-limb hediff is recognised and never stripped.
-- Race mods (HAR aliens such as Ratkin): alien races with their own body use vanilla Luciferium healing by default. A performance watchdog logs any slow heal event with pawn and race, and stops limb regrowth on a pawn where another mod keeps removing the regrown part.
-- Safe to add to an existing save. Removing it mid-save should be fine too, but back up first, like an adult.
-- If you keep the old three Luciferium mods enabled, this one replaces their healing at load. Still, disable them: Mood Boost's own thought would stack with this mod's mood.
+- Needs Harmony and JB Framework on 1.7.
+- Hospital Beds Gen 2 sees that the pawn is already being healed and does not cure the same scar twice.
+- Luci Heals More's regrowing limbs are respected. Luciferium Expansion and craftable Luciferium mods work alongside.
+- Safe to add to a running save. Removing it: back up first; carriers of the mechanite genes lose genes the game cannot find.
+- Multiplayer: not supported, untested.
 
 == CREDITS ==
-Better Luciferium, Luci Heals More and Luciferium Mood Boost came first and set the standard this mod happily overcomplicates. The optional age-reversal idea comes from Luci Heals More. Thanks to their authors.
-
-== KEYWORDS ==
-QoL, nerf, overpowered, regeneration, immortality, tweaks, configurable, medical, survival
+Better Luciferium, Luci Heals More and Luciferium Mood Boost came first and set the standard. The age-reversal idea comes from Luci Heals More.
 
 == TRANSPARENCY ==
-This mod was built with the help of Claude Code, an AI coding assistant, which did the typing while a human did the blaming. Copyright belongs to Julius Berger. The code is free for you to use: do whatever you like with it. Credit and a mention are welcome, but not required.</description>
+Built with the help of Claude Code, an AI coding assistant. Copyright Julius Berger, MIT licence. Source: github.com/jb-rimworld/luciferium-overhaul</description>
 </ModMetaData>

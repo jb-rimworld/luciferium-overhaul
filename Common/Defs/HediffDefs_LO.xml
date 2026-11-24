@@ -5,6 +5,7 @@
        hides the thought entirely while the bonus is off or 0. -->
   <ThoughtDef>
     <defName>LO_Nanomachines</defName>
+    <label>luciferium high</label>
     <workerClass>LuciferiumOverhaul.ThoughtWorker_LONanomachines</workerClass>
     <hediff>LuciferiumHigh</hediff>
     <validWhileDespawned>true</validWhileDespawned>

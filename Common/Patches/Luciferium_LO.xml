@@ -12,8 +12,9 @@
     </match>
   </Operation>
 
-  <!-- Anomaly: ghouls lose our mechanites and regrowing limbs like they lose the vanilla luciferium hediffs,
-       and our mechanite genes stop working in a ghoul. -->
+  <!-- Anomaly: ghouls (every mutant) lose our mechanites and regrowing limbs like they lose the vanilla luciferium hediffs,
+       and our mechanite genes stop working in them. The lists live in the abstract parent BaseMutantEntity (1.7), which
+       Ghoul inherits from; patching the parent keeps the Ghoul's own lists merged as vanilla does. -->
   <Operation Class="PatchOperationFindMod">
     <mods>
       <li>Anomaly</li>
@@ -21,14 +22,14 @@
     <match Class="PatchOperationSequence">
       <operations>
         <li Class="PatchOperationAdd">
-          <xpath>Defs/MutantDef[defName="Ghoul"]/removesHediffs</xpath>
+          <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/removesHediffs</xpath>
           <value>
             <li>LO_HostMechanites</li>
             <li>LO_RegrowingBodypart</li>
           </value>
         </li>
         <li Class="PatchOperationAdd">
-          <xpath>Defs/MutantDef[defName="Ghoul"]/disablesGenes</xpath>
+          <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/disablesGenes</xpath>
           <value>
             <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
             <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>

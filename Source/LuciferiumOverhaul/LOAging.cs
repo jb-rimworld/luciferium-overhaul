@@ -11,7 +11,7 @@ namespace LuciferiumOverhaul
     {
         private const long TicksPerYear = 3600000L;
 
-        public static void AffectAge(Pawn pawn, LOSettings s, int elapsedTicks)
+        public static void AffectAge(Pawn pawn, LOCfg s, int elapsedTicks)
         {
             try
             {
@@ -40,7 +40,7 @@ namespace LuciferiumOverhaul
             }
             catch (System.Exception e)
             {
-                Log.WarningOnce("[LuciferiumOverhaul] Age reversal failed: " + e.Message, 0x10CA9E);
+                LOMod.K?.Fail(LOMod.SecHealing, "AgeReversal", e);
             }
         }
     }

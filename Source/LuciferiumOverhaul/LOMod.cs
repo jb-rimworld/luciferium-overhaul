@@ -1,223 +1,350 @@
-using System;
 using System.Collections.Generic;
-using RimWorld;
+using System.Globalization;
+using System.Text;
+using JBFramework;
 using UnityEngine;
 using Verse;
 
 namespace LuciferiumOverhaul
 {
-    // Interim settings window. The JB.Kit window replaces it in the next wave; until then every row reads its label
-    // and tooltip from Keyed strings "LO_Set_<field>" / "LO_Set_<field>_Desc", which the kit registration can reuse.
-    public class LOMod : Mod
+    // How heal events are announced. Stored as the number (0..2, the old healMessageMode values): never renumber.
+    public enum LOHealMessages { Never = 0, OneHourApart = 1, Always = 2 }
+
+    // The mod class. Its type name names the settings file (Mod_<folder>_LOMod.xml): never rename it.
+    // Settings live in the JB Framework registry (per save, the settings file is the template for new games).
+    public sealed class LOMod : KitModBase
     {
-        public static LOSettings Settings;
+        public const string PackageId = "juliusberger00.luciferiumoverhaul";
 
-        public LOMod(ModContentPack content) : base(content)
+        // Section ids (storage keys: never rename).
+        public const string SecMood = "mood", SecHealing = "healing", SecRegrowth = "regrowth", SecGenes = "genes",
+                            SecIdeology = "ideology", SecRaces = "races";
+
+        private static KitMod kit;
+        // The context from anywhere (patches, comps, genes). Null only before RimWorld created this class.
+        public static KitMod K => kit ?? (kit = Framework.Of<LOMod>());
+
+        // Live values with the names of the old settings fields (read from the current profile).
+        public static LOCfg Cfg => LOCfg.I;
+
+        // Non-numeric data of the settings file (race overrides, compat warning bookkeeping).
+        public static LOSettings Extra => K?.Settings as LOSettings;
+
+        // Every registered setting key, for the def fingerprint and the tests.
+        internal static readonly List<string> Keys = new List<string>();
+        internal static readonly Dictionary<string, float> Defaults = new Dictionary<string, float>();
+
+        public LOMod(ModContentPack content) : base(content, new KitInfo
         {
-            Settings = GetSettings<LOSettings>();
-        }
-
-        public override string SettingsCategory() => "LO_ModName".Translate();
-
-        private Vector2 scroll;
-        private float contentHeight = 2400f;
-        private string lastFingerprint;
-        private float applyAt = -1f;
-        private const float ApplyDebounceSeconds = 0.3f;
-
-        public override void DoSettingsWindowContents(Rect inRect)
-        {
-            var s = Settings;
-
-            // Header: preset picker.
-            var top = new Listing_Standard { maxOneColumn = true };
-            top.Begin(new Rect(inRect.x, inRect.y, inRect.width, 92f));
-            top.Label("LO_WindowHeader".Translate());
-            if (top.ButtonTextLabeled("LO_Preset".Translate(), PresetLabel(s.currentPreset)))
+            Name = "Luciferium Overhaul",
+            ShortId = "LO",
+            KeyPrefix = "LO",
+            Version = "2.0.0",
+            PerSave = true,
+            WorkshopId = "3819558420",
+            Url = "https://github.com/jb-rimworld/luciferium-overhaul",
+            LicenseLine = "MIT",
+            FirstStartPitch = "Luciferium Overhaul decides what the drug does in this colony: mood, healing, limb regrowth, withdrawal. " +
+                              "Pick a start below. Better Luciferium is the gentle default; everything can be changed later in Mod settings.",
+            Theme = new KitTheme
             {
-                var opts = new List<FloatMenuOption>();
-                foreach (LOPreset p in Enum.GetValues(typeof(LOPreset)))
+                Accent = new Color(0.86f, 0.27f, 0.30f),
+                MarkTex = "UI/LO/Issues/Luciferium",
+                Icons =
                 {
-                    if (p == LOPreset.Custom) continue;
-                    LOPreset captured = p;
-                    opts.Add(new FloatMenuOption(PresetLabel(captured), () =>
-                    {
-                        s.ApplyPreset(captured);
-                        LODefApplier.ApplyAll();
-                        lastFingerprint = s.Fingerprint();
-                    }));
-                }
-                Find.WindowStack.Add(new FloatMenu(opts));
-            }
-            top.Label(PresetDesc(s.currentPreset));
-            top.End();
+                    ["section:genes"] = "UI/LO/Genes/MechaniteHost",
+                    ["section:regrowth"] = "UI/LO/Genes/MechaniteRegeneration",
+                    ["section:ideology"] = "UI/LO/Issues/Luciferium",
+                },
+            },
+        }) { }
 
-            // Scrollable body; the view height is the measured content height of the previous frame (B3).
-            Rect outRect = new Rect(inRect.x, inRect.y + 96f, inRect.width, inRect.height - 96f);
-            Rect viewRect = new Rect(0f, 0f, outRect.width - 20f, Mathf.Max(contentHeight, outRect.height));
-            Widgets.BeginScrollView(outRect, ref scroll, viewRect);
-            var l = new Listing_Standard { maxOneColumn = true };
-            l.Begin(new Rect(0f, 0f, viewRect.width, 100000f));
-
-            Header(l, "LO_Hdr_Mood");
-            Check(l, "moodEnabled", ref s.moodEnabled);
-            if (s.moodEnabled) IntSlider(l, "moodOffset", ref s.moodOffset, -100, 100);
-
-            Header(l, "LO_Hdr_Body");
-            Slider(l, "painFactor", ref s.painFactor, 0f, 1f, "{0:0.00}");
-            Slider(l, "capConsciousness", ref s.capConsciousness, 0f, 2f, "+{0:0.00}");
-            Slider(l, "capMoving", ref s.capMoving, 0f, 2f, "+{0:0.00}");
-            Slider(l, "capSight", ref s.capSight, 0f, 2f, "+{0:0.00}");
-            Slider(l, "capHearing", ref s.capHearing, 0f, 2f, "+{0:0.00}");
-            Slider(l, "capBloodFiltration", ref s.capBloodFiltration, 0f, 3f, "+{0:0.00}");
-            Slider(l, "capBloodPumping", ref s.capBloodPumping, 0f, 2f, "+{0:0.00}");
-            Slider(l, "capMetabolism", ref s.capMetabolism, 0f, 2f, "+{0:0.00}");
-            Slider(l, "capBreathing", ref s.capBreathing, 0f, 2f, "+{0:0.00}");
-
-            Header(l, "LO_Hdr_Dose");
-            Slider(l, "needFallPerDay", ref s.needFallPerDay, 0f, 0.3f, "{0:0.000}");
-            Slider(l, "doseNeedOffset", ref s.doseNeedOffset, 0.1f, 1f, "{0:0.00}");
-            l.Label("LO_DerivedDose".Translate(float.IsInfinity(s.DaysPerDose) ? "∞" : s.DaysPerDose.ToString("0.0")));
-            Check(l, "withdrawalKills", ref s.withdrawalKills);
-            if (s.withdrawalKills) Slider(l, "withdrawalDeathMtbDays", ref s.withdrawalDeathMtbDays, 1f, 120f, "{0:0} d");
-            // Berserk and pain apply whether or not withdrawal is lethal (B4).
-            Slider(l, "withdrawalBerserkMtbDays", ref s.withdrawalBerserkMtbDays, 0f, 10f, "{0:0.0} d");
-            Slider(l, "withdrawalPainOffset", ref s.withdrawalPainOffset, 0f, 1f, "+{0:0.00}");
-
-            Header(l, "LO_Hdr_Healing");
-            Check(l, "healingEnabled", ref s.healingEnabled);
-            if (s.healingEnabled)
-            {
-                Check(l, "healPermanent", ref s.healPermanent);
-                Check(l, "healChronic", ref s.healChronic);
-                Check(l, "healToxic", ref s.healToxic);
-                Check(l, "healTraumaSavant", ref s.healTraumaSavant);
-                Check(l, "cureAddictions", ref s.cureAddictions);
-                Check(l, "instantCure", ref s.instantCure);
-                Check(l, "preferSevereFirst", ref s.preferSevereFirst);
-                Check(l, "freezeChronicProgress", ref s.freezeChronicProgress);
-                Check(l, "useRandomVanillaInterval", ref s.useRandomVanillaInterval);
-                if (!s.useRandomVanillaInterval)
-                    IntSlider(l, "healIntervalTicks", ref s.healIntervalTicks, 60, 120000);
-                if (!s.instantCure)
-                    Slider(l, "healMeanPercent", ref s.healMeanPercent, 0.001f, 1f, "{0:0.0%}");
-                IntSlider(l, "healMessageMode", ref s.healMessageMode, 0, 2);
-            }
-
-            Header(l, "LO_Hdr_Regrow");
-            Check(l, "regrowLimbs", ref s.regrowLimbs);
-            if (s.regrowLimbs)
-            {
-                Slider(l, "regrowPercentPerDay", ref s.regrowPercentPerDay, 0.01f, 5f, "{0:0.0%}");
-                Slider(l, "regrowFoodFloorPercent", ref s.regrowFoodFloorPercent, 0f, 100f, "{0:0}%");
-                Slider(l, "regrowNutritionPerPercent", ref s.regrowNutritionPerPercent, 0f, 0.2f, "{0:0.000}");
-                Check(l, "regrowNeedsSource", ref s.regrowNeedsSource);
-                Check(l, "regrowSkipSurgical", ref s.regrowSkipSurgical);
-            }
-            Check(l, "respectIdeology", ref s.respectIdeology);
-
-            Header(l, "LO_Hdr_Age");
-            Check(l, "reduceAge", ref s.reduceAge);
-            Check(l, "increaseAge", ref s.increaseAge);
-            if (s.reduceAge || s.increaseAge)
-            {
-                IntSlider(l, "optimalAge", ref s.optimalAge, 13, 100);
-                Slider(l, "ageGapPercentPerDay", ref s.ageGapPercentPerDay, 0.1f, 20f, "{0:0.0}%");
-                Check(l, "showAgingMessages", ref s.showAgingMessages);
-            }
-
-            Header(l, "LO_Hdr_Genes");
-            if (!ModsConfig.BiotechActive) l.Label("LO_NeedsBiotech".Translate());
-            Check(l, "genesEnabled", ref s.genesEnabled);
-            Check(l, "genesOnNPCs", ref s.genesOnNPCs);
-            Slider(l, "hostGenePowerPercent", ref s.hostGenePowerPercent, 0f, 100f, "{0:0}%");
-            Check(l, "hostGeneHeals", ref s.hostGeneHeals);
-            Check(l, "regenGeneRegrowsLimbs", ref s.regenGeneRegrowsLimbs);
-            Slider(l, "stableNeedFloorPercent", ref s.stableNeedFloorPercent, 2f, 9f, "{0:0}%");
-            Check(l, "wearOffEnabled", ref s.wearOffEnabled);
-            Slider(l, "wearOffDays", ref s.wearOffDays, -1f, 60f, "{0:0.0} d");
-            Check(l, "scarlessUseEngine", ref s.scarlessUseEngine);
-            if (s.scarlessUseEngine) IntSlider(l, "scarlessHealIntervalTicks", ref s.scarlessHealIntervalTicks, 2500, 1800000);
-
-            Header(l, "LO_Hdr_Ideology");
-            if (!ModsConfig.IdeologyActive) l.Label("LO_NeedsIdeology".Translate());
-            Check(l, "ideologyEnabled", ref s.ideologyEnabled);
-            Slider(l, "ideoMoodPercent", ref s.ideoMoodPercent, 0f, 300f, "{0:0}%");
-            Slider(l, "ideoOpinionPercent", ref s.ideoOpinionPercent, 0f, 300f, "{0:0}%");
-            Check(l, "ideoCommunionNonUserPenalty", ref s.ideoCommunionNonUserPenalty);
-
-            Header(l, "LO_Hdr_Compat");
-            Check(l, "alienRacesVanillaHealing", ref s.alienRacesVanillaHealing);
-            Check(l, "slowProcWatchdog", ref s.slowProcWatchdog);
-            Slider(l, "watchdogThresholdMs", ref s.watchdogThresholdMs, 5f, 200f, "{0:0} ms");
-            Check(l, "compatWarnings", ref s.compatWarnings);
-
-            Header(l, "LO_Hdr_Debug");
-            Check(l, "debugFastHealing", ref s.debugFastHealing);
-
-            contentHeight = l.CurHeight + 12f;
-            l.End();
-            Widgets.EndScrollView();
-
-            // Live apply (B2): any change is pushed into the defs 0.3 s after the last edit, and the preset label
-            // switches to Custom when the values no longer match a preset (B1).
-            string fp = s.Fingerprint();
-            if (lastFingerprint == null) lastFingerprint = fp;
-            else if (fp != lastFingerprint)
-            {
-                lastFingerprint = fp;
-                s.RefreshPresetState();
-                applyAt = Time.realtimeSinceStartup + ApplyDebounceSeconds;
-            }
-            if (applyAt > 0f && Time.realtimeSinceStartup >= applyAt)
-            {
-                applyAt = -1f;
-                LODefApplier.ApplyAll();
-            }
-        }
-
-        public override void WriteSettings()
+        // ------------------------------------------------------------------------------------------------ registration
+        protected override void Register(KitRegistry r)
         {
-            base.WriteSettings();
-            applyAt = -1f;
-            LODefApplier.ApplyAll();
+            kit = r.Kit;
+            Keys.Clear(); Defaults.Clear();
+
+            // Sections = the areas a player switches as a whole. Off: no new effects; what already exists keeps working
+            // unless "Switched-off areas also stop working" is on (PLAN G13a).
+            r.Section(SecMood, "Mood and body while high",
+                "Luciferium's mood bonus, pain and body buffs. Off: the drug feels exactly like vanilla again.");
+            r.Section(SecHealing, "Healing",
+                "Scars, old wounds, chronic and toxic conditions healed by the mechanites, plus the optional age reversal. Off: luciferium heals nothing.")
+                .LegacyEnabled("healingEnabled")
+                .WithDiagnosis(LODiagnostics.SectionLines);
+            r.Section(SecRegrowth, "Limb regrowth",
+                "Lost limbs and organs grow back, one at a time, paid for with food. Off: nothing new starts regrowing; a limb already regrowing finishes.")
+                .LegacyEnabled("regrowLimbs");
+            r.Section(SecGenes, "Mechanite genes (Biotech)",
+                "Five mechanite genes and the Luciferian xenotype. Off: none of them appear on NPCs or in genepacks; pawns who already carry them keep them working.")
+                .OnlyWith("ludeon.rimworld.biotech", "Biotech")
+                .LegacyEnabled("genesEnabled");
+            r.Section(SecIdeology, "Luciferium precepts (Ideology)",
+                "The issue Luciferium with the precepts abhorrent, tolerated and communion. Off: taking luciferium no longer creates precept memories.")
+                .OnlyWith("ludeon.rimworld.ideology", "Ideology")
+                .LegacyEnabled("ideologyEnabled");
+            r.Section(SecRaces, "Alien races",
+                "Healing mode per race (full, vanilla healing, off) for race mods. Off: every race heals like a human.");
+
+            const string gMood = "Mood", gBody = "Body while high", gDose = "Dose and withdrawal", gWear = "Wear-off",
+                gWhat = "What is healed", gHow = "How it heals", gWhen = "When it heals", gAge = "Age reversal",
+                gRegrow = "Regrowth", gGenes = "Genes", gScar = "Scarless gene", gIdeo = "Precepts", gRace = "Races",
+                gGeneral = "General", gIdeoSafe = "Ideology-safe healing", gPerf = "Performance", gDebug = "Testing";
+
+            // ---- mood and body
+            Bool(r, SecMood, "moodEnabled", true, "Mood bonus while high",
+                "Vanilla luciferium gives no mood; on adds a mood thought while the pawn is high (off or 0 hides the thought).").InGroup(gMood);
+            Int(r, SecMood, "moodOffset", 15, -100, 100, "Mood offset",
+                "How much mood the high gives, from -100 to +100.").InGroup(gMood);
+            Pct(r, SecMood, "painFactor", 0.7f, 0f, 1f, "Pain while high",
+                "All pain is multiplied by this while high (lower is less pain; vanilla 80 %).").InGroup(gBody);
+            Pct(r, SecMood, "capConsciousness", 0.20f, 0f, 2f, "Consciousness bonus", "Added to consciousness while high (vanilla +10 %).").InGroup(gBody);
+            Pct(r, SecMood, "capMoving", 0.10f, 0f, 2f, "Moving bonus", "Added to moving while high (vanilla +5 %).").InGroup(gBody);
+            Pct(r, SecMood, "capSight", 0.20f, 0f, 2f, "Sight bonus", "Added to sight while high (vanilla +15 %).").InGroup(gBody);
+            Pct(r, SecMood, "capHearing", 0.10f, 0f, 2f, "Hearing bonus", "Added to hearing while high (vanilla +0 %).").InGroup(gBody);
+            Pct(r, SecMood, "capBloodFiltration", 0.80f, 0f, 3f, "Blood filtration bonus", "Added to blood filtration while high (vanilla +70 %).").InGroup(gBody);
+            Pct(r, SecMood, "capBloodPumping", 0.25f, 0f, 2f, "Blood pumping bonus", "Added to blood pumping while high (vanilla +15 %).").InGroup(gBody);
+            Pct(r, SecMood, "capMetabolism", 0.30f, 0f, 2f, "Metabolism bonus", "Added to metabolism while high (vanilla +20 %).").InGroup(gBody);
+            Pct(r, SecMood, "capBreathing", 0.20f, 0f, 2f, "Breathing bonus", "Added to breathing while high (vanilla +10 %).").InGroup(gBody);
+
+            // ---- dose and withdrawal (the drug itself: always on)
+            Pct(r, KitMod.Core, "needFallPerDay", 0.10f, 0f, 0.3f, "Need used up per day",
+                "How much of the luciferium need falls per day; lower makes a dose last longer, 0 means a pawn never needs another (vanilla 15 %).").InGroup(gDose);
+            Pct(r, KitMod.Core, "doseNeedOffset", 0.9f, 0.1f, 1f, "Need refilled per dose",
+                "How much one pill refills the need (vanilla 90 %).").InGroup(gDose);
+            Bool(r, KitMod.Core, "withdrawalKills", true, "Withdrawal is lethal",
+                "On: a pawn in withdrawal can die, as in vanilla; off: the mechanites never kill (berserk and pain follow their own values).").InGroup(gDose);
+            Flt(r, KitMod.Core, "withdrawalDeathMtbDays", 10f, 1f, 120f, "Mean days to death in withdrawal",
+                "Average days until a pawn in lethal withdrawal dies (vanilla 10).").InGroup(gDose);
+            Flt(r, KitMod.Core, "withdrawalBerserkMtbDays", 0.4f, 0f, 10f, "Berserk in withdrawal (mean days)",
+                "Average days between berserk breaks during withdrawal; 0 means never (vanilla 0.4, applies whether or not withdrawal is lethal).").InGroup(gDose);
+            Pct(r, KitMod.Core, "withdrawalPainOffset", 0.4f, 0f, 1f, "Withdrawal pain",
+                "Extra pain during withdrawal (vanilla 40 %, applies whether or not withdrawal is lethal).").InGroup(gDose);
+            Bool(r, KitMod.Core, "wearOffEnabled", true, "Luciferium wears off on pawns who are not addicted",
+                "Pawns who cannot get addicted (impervious gene, other mods' immunity) lose the high some days after the last dose instead of keeping it forever.").InGroup(gWear);
+            Flt(r, KitMod.Core, "wearOffDays", 0f, 0f, 60f, "Wear-off after (days)",
+                "Days after the last dose until the high fades on such pawns; 0 means automatic, as long as one dose lasts.").InGroup(gWear)
+                .Legacy("wearOffDays", v => v <= 0f ? 0f : Mathf.Clamp(v, 0.5f, 60f));
+
+            // ---- healing
+            Bool(r, SecHealing, "healPermanent", true, "Permanent injuries and scars", "Old wounds, scars and permanent brain damage are healed.").InGroup(gWhat);
+            Bool(r, SecHealing, "healChronic", true, "Chronic diseases", "Bad back, cataracts, carcinoma, dementia and the like are healed.").InGroup(gWhat);
+            Bool(r, SecHealing, "healToxic", true, "Toxic damage", "Cirrhosis and chemical damage from drugs are healed.").InGroup(gWhat);
+            Bool(r, SecHealing, "healTraumaSavant", false, "Trauma savant", "Trauma savant is healed too (off by default: some players keep it on purpose).").InGroup(gWhat);
+            Bool(r, SecHealing, "cureAddictions", false, "Other drug addictions and tolerances",
+                "Each heal event also removes one addiction or tolerance of another drug, found through the game's list of chemicals.").InGroup(gWhat);
+            Bool(r, SecHealing, "instantCure", false, "Cure a condition at once",
+                "On: each heal event removes one condition completely; off: it is healed down bit by bit.").InGroup(gHow);
+            Bool(r, SecHealing, "preferSevereFirst", true, "Worst condition first",
+                "On: injuries and diseases are compared by how close they are to their worst (brain and eyes first); off: a random one.").InGroup(gHow);
+            Bool(r, SecHealing, "freezeChronicProgress", true, "Chronic conditions do not get worse",
+                "While a heal source is active, chronic conditions such as dementia cannot progress; they can still be healed.").InGroup(gHow);
+            Pct(r, SecHealing, "healMeanPercent", 0.006667f, 0.001f, 1f, "Healed per event",
+                "Average share of the body part's health one gradual heal event restores.").InGroup(gHow);
+            Bool(r, SecHealing, "useRandomVanillaInterval", false, "Vanilla cadence",
+                "On: one heal event every 15 to 30 days, like stock luciferium; off: the interval below.").InGroup(gWhen);
+            LogF(r, SecHealing, "healIntervalHours", 4f, 0.1f, 72f, "Hours between heal events",
+                "Time between two heal events of the drug (4 hours = 6 per day).").InGroup(gWhen)
+                .Legacy("healIntervalTicks", v => v / 2500f).HardLimits(0.024f, 720f);
+            En(r, SecHealing, "healMessages", LOHealMessages.OneHourApart, "Heal messages",
+                "When a message tells you what was cured: never, only when heal events are at least an hour apart, or always.").InGroup(gWhen)
+                .Legacy("healMessageMode");
+            Bool(r, SecHealing, "reduceAge", false, "Reverse aging",
+                "Older pawns get biologically younger over time, towards the optimal age.").InGroup(gAge);
+            Bool(r, SecHealing, "increaseAge", false, "Advance aging",
+                "Younger pawns age at double speed until they reach the optimal age.").InGroup(gAge);
+            Int(r, SecHealing, "optimalAge", 21, 13, 100, "Optimal biological age", "The age both directions aim for.").InGroup(gAge);
+            Pct(r, SecHealing, "ageGapPercentPerDay", 0.01f, 0.001f, 0.2f, "Age reversal speed",
+                "Share of the gap to the optimal age closed per day (1 %: a 60-year-old aiming for 21 loses about 0.4 years on the first day).").InGroup(gAge)
+                .Legacy("ageGapPercentPerDay", v => v / 100f);
+            Bool(r, SecHealing, "showAgingMessages", false, "Message when the age changes",
+                "One message whenever a pawn's biological age changes by a year.").InGroup(gAge);
+
+            // ---- regrowth
+            Pct(r, SecRegrowth, "regrowPercentPerDay", 0.03f, 0.01f, 5f, "Regrowth speed",
+                "Share of a limb that grows back per day (3 %: a whole limb in about 28 days).").InGroup(gRegrow);
+            Pct(r, SecRegrowth, "regrowFoodFloorPercent", 0.2f, 0f, 1f, "Pause while food is below",
+                "Regrowth starts and continues only while the pawn's food need is above this.").InGroup(gRegrow)
+                .Legacy("regrowFoodFloorPercent", v => v / 100f);
+            Flt(r, SecRegrowth, "regrowNutritionPerPercent", 0.02f, 0f, 0.2f, "Food per 1 % regrown",
+                "Nutrition used up for every 1 % of a part that grows back; 0 means regrowth is free.").InGroup(gRegrow);
+            Bool(r, SecRegrowth, "regrowNeedsSource", true, "Pause without mechanites",
+                "A regrowing part pauses while the pawn has neither luciferium nor the regeneration gene; off: it finishes anyway.").InGroup(gRegrow);
+            Bool(r, SecRegrowth, "regrowSkipSurgical", true, "Keep surgically removed parts removed",
+                "Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) never grow back.").InGroup(gRegrow);
+            Bool(r, KitMod.Core, "respectIdeology", true, "Respect the pawn's ideoligion",
+                "No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.").InGroup(gIdeoSafe);
+
+            // ---- genes
+            Bool(r, SecGenes, "genesOnNPCs", false, "Genes may appear on NPCs and in genepacks",
+                "Off: only you hand them out (gene assembler, xenotype editor); on: traders, raiders and genepacks can carry them.").InGroup(gGenes);
+            Pct(r, SecGenes, "hostGenePowerPercent", 0.35f, 0f, 1f, "Mechanite host strength",
+                "Buffs and healing frequency of the mechanite host gene compared to the drug.").InGroup(gGenes)
+                .Legacy("hostGenePowerPercent", v => v / 100f);
+            Bool(r, SecGenes, "hostGeneHeals", true, "Mechanite host heals", "Off: the host gene only gives buffs, it heals nothing.").InGroup(gGenes);
+            Bool(r, SecGenes, "regenGeneRegrowsLimbs", true, "Mechanite regeneration regrows limbs",
+                "The regeneration gene regrows lost parts with the speed and rules of the Limb regrowth page.").InGroup(gGenes)
+                .RequiresOn(SecRegrowth, "Needs the Limb regrowth area.");
+            Pct(r, SecGenes, "stableNeedFloorPercent", 0.08f, 0.02f, 0.09f, "Stable mechanites: need floor",
+                "The luciferium need of a stable-mechanites carrier never falls below this: no withdrawal, but the craving stays.").InGroup(gGenes)
+                .Legacy("stableNeedFloorPercent", v => v / 100f);
+            Bool(r, SecGenes, "scarlessUseEngine", false, "Vanilla scarless gene uses this heal engine",
+                "Like Luci Heals More: carriers of the vanilla scarless gene also heal on the schedule below with this mod's rules (off by default).").InGroup(gScar);
+            LogF(r, SecGenes, "scarlessHealIntervalDays", 1f, 0.05f, 30f, "Scarless: days between heal events",
+                "Time between two heal events of the scarless gene (1 day = once a day).").InGroup(gScar)
+                .Legacy("scarlessHealIntervalTicks", v => v / 60000f).HardLimits(0.0417f, 30f);
+
+            // ---- ideology
+            Pct(r, SecIdeology, "ideoMoodPercent", 1f, 0f, 3f, "Precept mood strength",
+                "Scales every mood effect of the luciferium precepts.").InGroup(gIdeo).Legacy("ideoMoodPercent", v => v / 100f);
+            Pct(r, SecIdeology, "ideoOpinionPercent", 1f, 0f, 3f, "Precept opinion strength",
+                "Scales every opinion effect of the luciferium precepts.").InGroup(gIdeo).Legacy("ideoOpinionPercent", v => v / 100f);
+            Bool(r, SecIdeology, "ideoCommunionNonUserPenalty", true, "Communion: believers without mechanites are unhappy",
+                "Off: the communion precept only rewards, it never punishes.").InGroup(gIdeo);
+
+            // ---- races
+            En(r, SecRaces, "alienHumanlikeMode", LORaceMode.Vanilla, "Default for races with their own body",
+                "Healing of humanlike races whose body is not the human one: full, vanilla healing (one cure every 15 to 30 days) or off.").InGroup(gRace);
+            Bool(r, SecRaces, "alienRacesVanillaHealing", false, "Every non-human race uses vanilla healing",
+                "The old switch: on sends every race except the vanilla human to vanilla healing, whatever the list says.").InGroup(gRace).AsNerd();
+
+            // ---- general
+            Bool(r, KitMod.Core, "offStopsAll", false, "Switched-off areas also stop working",
+                "Off: switching an area off stops new effects but lets what already exists finish (a regrowing limb, carried genes); on: everything of that area stops at once.").InGroup(gGeneral);
+            Bool(r, KitMod.Core, "compatWarnings", true, "Warn about replaced mods",
+                "One notice at the main menu while Better Luciferium, Luci Heals More or Luciferium Mood Boost is active.").InGroup(gGeneral);
+            Bool(r, KitMod.Core, "slowProcWatchdog", true, "Performance watchdog",
+                "Times every heal event; if one keeps getting slow on a pawn, limb regrowth stops for that pawn and the log names pawn and race.").InGroup(gPerf);
+            Flt(r, KitMod.Core, "watchdogThresholdMs", 20f, 5f, 200f, "Watchdog threshold (ms)",
+                "A heal event slower than this many milliseconds counts as slow.").InGroup(gPerf).AsNerd();
+            Bool(r, KitMod.Core, "debugFastHealing", false, "Fast healing for testing",
+                "A heal event every 15 in-game minutes, for testing only.").InGroup(gDebug).AsNerd();
+
+            // ---- presets (set exactly the fields of the old presets, plus the three switches)
+            r.Preset("vanilla", "Vanilla", "Stock behaviour: no mood, one full cure every 15 to 30 days, no limb regrowth, standard buffs and lethal withdrawal.",
+                p => LOPresets.Apply(p, LOPresets.Vanilla));
+            r.Preset("better", "Better Luciferium", "Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth.",
+                p => LOPresets.Apply(p, LOPresets.Better));
+            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 10 days, cures other addictions, milder withdrawal.",
+                p => LOPresets.Apply(p, LOPresets.Crazy));
+            r.Preset("cheat", "Cheat Luciferium", "God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs.",
+                p => LOPresets.Apply(p, LOPresets.Cheat));
+
+            // ---- compatibility (G13c: integrations are on by themselves when the other mod is there)
+            r.Compat("Biotech", "ludeon.rimworld.biotech", "Adds the five mechanite genes and the Luciferian xenotype.");
+            r.Compat("Ideology", "ludeon.rimworld.ideology", "Adds the Luciferium precepts; regrowth respects blinding rituals and scarification.");
+            r.Compat("Anomaly", "ludeon.rimworld.anomaly", "Ghouls lose the mechanite hediffs and regrowing limbs, like vanilla luciferium.");
+            r.Compat("Hospital Beds Gen 2", "juliusberger.hospitalbedsgen2", "The beds see that luciferium or the mechanite genes already heal the pawn and do not cure the same scar twice.");
+            r.Compat("Humanoid Alien Races", "erdelf.HumanoidAlienRaces", "Races with their own body get the default of the Alien races page; each race can be set on the Races page.")
+                .HealthyWhen(() => LORaceModes.ConfigurableRaces() != null);
+            r.Incompatible("Better Luciferium", "KingsMan.BetterLuciferium", "Replaced: the Better preset uses the same numbers. Disable it.");
+            r.Incompatible("Luci Heals More", "svcbot.LHM", "Replaced: its heal comp is removed at startup and its regrowing limbs are respected. Disable it.");
+            r.Incompatible("Luciferium Mood Boost", "P90ForRetail.NanoMachines", "Replaced: its mood thought stacks with ours. Disable it, or set the mood offset here to 0.");
+            KitKnown.Declare(r.Kit, KitTags.AlienRaces, KitTags.ChangesMedical, KitTags.Genes);
+
+            // ---- custom pages
+            r.Page("races", "Races", LOPages.DrawRaces).WithOrder(60).InSection(SecRaces);
+            r.Page("perf", "Performance", LOPages.DrawPerf).WithOrder(70);
         }
 
-        // --- small UI helpers ---
-        private static string Lbl(string field) => ("LO_Set_" + field).Translate();
-        private static string Tip(string field)
+        // registration helpers: key = "lo." + old field name, Legacy = the old field (unless the caller sets another)
+        private static string Key(string field) => "lo." + field;
+        private static KitSetting Note(string field, float def, KitSetting s)
         {
-            string key = "LO_Set_" + field + "_Desc";
-            return key.CanTranslate() ? key.Translate().ToString() : null;
+            Keys.Add(Key(field)); Defaults[Key(field)] = def;
+            return s;
         }
+        private static KitSetting Bool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc).Legacy(f));
+        private static KitSetting Int(KitRegistry r, string sec, string f, int d, int min, int max, string label, string desc) => Note(f, d, r.Int(sec, Key(f), d, min, max, label, desc).Legacy(f));
+        private static KitSetting Flt(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Float(sec, Key(f), d, min, max, label, desc).Legacy(f));
+        private static KitSetting Pct(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Percent(sec, Key(f), d, min, max, label, desc).Legacy(f));
+        private static KitSetting LogF(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.LogFloat(sec, Key(f), d, min, max, label, desc));
+        private static KitSetting En<T>(KitRegistry r, string sec, string f, T d, string label, string desc) where T : struct, System.IConvertible =>
+            Note(f, System.Convert.ToInt32(d), r.Enum(sec, Key(f), d, label, desc));
 
-        private static void Header(Listing_Standard l, string key)
+        // ------------------------------------------------------------------------------------------------ hooks
+        protected override void OnDefsLoaded()
         {
-            l.Gap(8f);
-            Text.Font = GameFont.Medium;
-            l.Label(key.Translate());
-            Text.Font = GameFont.Small;
-            l.GapLine(4f);
+            LOStartup.Run();
         }
 
-        private static void Check(Listing_Standard l, string field, ref bool val)
+        protected override void OnSettingsChanged(string key)
         {
-            l.CheckboxLabeled(Lbl(field), ref val, Tip(field));
+            // Values are already in the profile; apply once per real change (a preset delivers ~40 keys in one frame).
+            if (key == "profile:loaded") LORaceModes.ClearCache();
+            LODefApplier.ApplyIfChanged();
         }
 
-        private static void Slider(Listing_Standard l, string field, ref float val, float min, float max, string fmt)
+        protected override void OnTick(int ticksGame)
         {
-            l.Label(Lbl(field) + ":  " + string.Format(fmt, val), -1f, (TipSignal?)Tip(field));
-            val = l.Slider(val, min, max);
+            if (ticksGame % 2000 == 0) Kit.Run(SecGenes, "ScarlessSweep", LOGenes.ScarlessSweep);
         }
 
-        private static void IntSlider(Listing_Standard l, string field, ref int val, int min, int max)
+        protected override IEnumerable<string> Diagnosis() => LODiagnostics.ReportLines();
+    }
+
+    // The four presets: the exact numbers of 1.x (Better = the defaults). Each preset sets every field it names.
+    public static class LOPresets
+    {
+        public sealed class Values : Dictionary<string, float> { public bool regrowth = true; }
+
+        public static readonly Values Vanilla = Make(false,
+            "moodEnabled", 0, "moodOffset", 0, "painFactor", 0.8f, "capConsciousness", 0.10f, "capMoving", 0.05f, "capSight", 0.15f, "capHearing", 0f,
+            "capBloodFiltration", 0.70f, "capBloodPumping", 0.15f, "capMetabolism", 0.20f, "capBreathing", 0.10f, "needFallPerDay", 0.15f, "doseNeedOffset", 0.9f,
+            "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
+            "healPermanent", 1, "healChronic", 1, "healToxic", 0, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 1, "preferSevereFirst", 0,
+            "useRandomVanillaInterval", 1, "healIntervalHours", 528f, "healMeanPercent", 0.006667f, "freezeChronicProgress", 0,
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
+
+        public static readonly Values Better = Make(true,
+            "moodEnabled", 1, "moodOffset", 15, "painFactor", 0.7f, "capConsciousness", 0.20f, "capMoving", 0.10f, "capSight", 0.20f, "capHearing", 0.10f,
+            "capBloodFiltration", 0.80f, "capBloodPumping", 0.25f, "capMetabolism", 0.30f, "capBreathing", 0.20f, "needFallPerDay", 0.10f, "doseNeedOffset", 0.9f,
+            "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
+            "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 0, "preferSevereFirst", 1,
+            "useRandomVanillaInterval", 0, "healIntervalHours", 4f, "healMeanPercent", 0.006667f, "freezeChronicProgress", 1,
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
+
+        public static readonly Values Crazy = Make(true,
+            "moodEnabled", 1, "moodOffset", 30, "painFactor", 0.5f, "capConsciousness", 0.40f, "capMoving", 0.20f, "capSight", 0.40f, "capHearing", 0.30f,
+            "capBloodFiltration", 1.00f, "capBloodPumping", 0.40f, "capMetabolism", 0.50f, "capBreathing", 0.40f, "needFallPerDay", 0.07f, "doseNeedOffset", 0.9f,
+            "withdrawalKills", 1, "withdrawalDeathMtbDays", 30f, "withdrawalBerserkMtbDays", 1.0f, "withdrawalPainOffset", 0.2f,
+            "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 1, "cureAddictions", 1, "instantCure", 0, "preferSevereFirst", 1,
+            "useRandomVanillaInterval", 0, "healIntervalHours", 1f, "healMeanPercent", 0.02f, "freezeChronicProgress", 1,
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.10f, "reduceAge", 1, "increaseAge", 0, "optimalAge", 25, "debugFastHealing", 0);
+
+        public static readonly Values Cheat = Make(true,
+            "moodEnabled", 1, "moodOffset", 50, "painFactor", 0f, "capConsciousness", 1.00f, "capMoving", 0.50f, "capSight", 1.00f, "capHearing", 1.00f,
+            "capBloodFiltration", 2.00f, "capBloodPumping", 1.00f, "capMetabolism", 1.00f, "capBreathing", 1.00f, "needFallPerDay", 0f, "doseNeedOffset", 0.9f,
+            "withdrawalKills", 0, "withdrawalDeathMtbDays", 120f, "withdrawalBerserkMtbDays", 0f, "withdrawalPainOffset", 0f,
+            "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 1, "cureAddictions", 1, "instantCure", 1, "preferSevereFirst", 1,
+            "useRandomVanillaInterval", 0, "healIntervalHours", 0.1f, "healMeanPercent", 1.0f, "freezeChronicProgress", 1,
+            "regrowFoodFloorPercent", 0f, "regrowPercentPerDay", 3.0f, "reduceAge", 1, "increaseAge", 1, "optimalAge", 25, "debugFastHealing", 0);
+
+        private static Values Make(bool regrowth, params object[] kv)
         {
-            l.Label(Lbl(field) + ":  " + val, -1f, (TipSignal?)Tip(field));
-            val = Mathf.RoundToInt(l.Slider(val, min, max));
+            var v = new Values { regrowth = regrowth };
+            for (int i = 0; i + 1 < kv.Length; i += 2) v["lo." + (string)kv[i]] = System.Convert.ToSingle(kv[i + 1], CultureInfo.InvariantCulture);
+            return v;
         }
 
-        public static string PresetLabel(LOPreset p) => ("LO_Preset_" + p).Translate();
-        public static string PresetDesc(LOPreset p) => ("LO_Preset_" + p + "_Desc").Translate();
+        public static void Apply(KitProfile p, Values v)
+        {
+            foreach (var kv in v) p.Set(kv.Key, kv.Value);
+            p.SetSection(LOMod.SecMood, true);
+            p.SetSection(LOMod.SecHealing, true);
+            p.SetSection(LOMod.SecRegrowth, v.regrowth);
+        }
+
+        // For the derived-numbers line on the Performance page and the report.
+        public static string Summary(LOCfg s)
+        {
+            var sb = new StringBuilder();
+            float dose = s.DaysPerDose;
+            sb.Append("one dose lasts ").Append(float.IsInfinity(dose) ? "forever" : dose.ToString("0.0", CultureInfo.InvariantCulture) + " days");
+            sb.Append(", a heal event every ").Append((s.MeanHealIntervalTicks / 2500f).ToString("0.#", CultureInfo.InvariantCulture)).Append(" h");
+            if (s.regrowPercentPerDay > 0f) sb.Append(", a limb in about ").Append((0.85f / s.regrowPercentPerDay).ToString("0.#", CultureInfo.InvariantCulture)).Append(" days");
+            return sb.ToString();
+        }
     }
 }

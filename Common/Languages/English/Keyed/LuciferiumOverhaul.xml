@@ -1,31 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <LO_ModName>Luciferium Overhaul</LO_ModName>
-  <LO_WindowHeader>Luciferium Overhaul: one drug, every knob. Changes apply as you make them, no restart.</LO_WindowHeader>
-  <LO_Preset>Preset</LO_Preset>
-  <LO_Preset_Vanilla>Vanilla</LO_Preset_Vanilla>
-  <LO_Preset_Vanilla_Desc>Stock behaviour: no mood, one full cure every 15-30 days, no limb regrowth, standard buffs and lethal withdrawal.</LO_Preset_Vanilla_Desc>
-  <LO_Preset_BetterLuciferium>Better Luciferium</LO_Preset_BetterLuciferium>
-  <LO_Preset_BetterLuciferium_Desc>Light mood boost, stronger buffs, doses last longer, gradual healing of scars, chronic and toxic damage (worst first), chronic illness stops getting worse, slow limb regrowth.</LO_Preset_BetterLuciferium_Desc>
-  <LO_Preset_Crazy>Crazy Luciferium</LO_Preset_Crazy>
-  <LO_Preset_Crazy_Desc>Everything strong but not game-breaking: big buffs, fast healing, limbs back in about 10 days, cures other addictions, milder withdrawal.</LO_Preset_Crazy_Desc>
-  <LO_Preset_Cheat>Cheat Luciferium</LO_Preset_Cheat>
-  <LO_Preset_Cheat_Desc>God mode: never need a dose, non-lethal withdrawal, wounds cured in seconds, near-instant limb regrowth, maxed buffs.</LO_Preset_Cheat_Desc>
-  <LO_Preset_Custom>Custom</LO_Preset_Custom>
-  <LO_Preset_Custom_Desc>Your own mix. At least one value differs from every preset.</LO_Preset_Custom_Desc>
-  <LO_Hdr_Mood>Mood</LO_Hdr_Mood>
-  <LO_Hdr_Body>Body enhancement (while high)</LO_Hdr_Body>
-  <LO_Hdr_Dose>Dose and withdrawal</LO_Hdr_Dose>
-  <LO_Hdr_Healing>Healing</LO_Hdr_Healing>
-  <LO_Hdr_Regrow>Limb regrowth</LO_Hdr_Regrow>
-  <LO_Hdr_Age>Age reversal (advanced)</LO_Hdr_Age>
-  <LO_Hdr_Genes>Genes (Biotech)</LO_Hdr_Genes>
-  <LO_Hdr_Ideology>Ideology</LO_Hdr_Ideology>
-  <LO_Hdr_Compat>Compatibility and performance</LO_Hdr_Compat>
-  <LO_Hdr_Debug>Debug</LO_Hdr_Debug>
-  <LO_DerivedDose>One dose lasts {0} days.</LO_DerivedDose>
-  <LO_NeedsBiotech>Biotech is not active. These settings are kept but do nothing.</LO_NeedsBiotech>
-  <LO_NeedsIdeology>Ideology is not active. These settings are kept but do nothing.</LO_NeedsIdeology>
   <LO_Hours>{0} hours</LO_Hours>
   <LO_Days>{0} days</LO_Days>
   <LO_MsgAddictionCured>{CAUSE} has cleaned {HEDIFF} out of {PAWN_labelShort}.</LO_MsgAddictionCured>
@@ -58,145 +32,24 @@
   <LO_RaceMode_Full>Full</LO_RaceMode_Full>
   <LO_RaceMode_Vanilla>Vanilla healing</LO_RaceMode_Vanilla>
   <LO_RaceMode_Off>Off</LO_RaceMode_Off>
-  <LO_KnownKind_Replaced>Replaced by this mod</LO_KnownKind_Replaced>
-  <LO_KnownKind_Production>Production</LO_KnownKind_Production>
-  <LO_KnownKind_Genes>Genes</LO_KnownKind_Genes>
-  <LO_KnownKind_Race>Races</LO_KnownKind_Race>
-  <LO_KnownKind_Companion>Works together</LO_KnownKind_Companion>
-  <LO_Area_Mood>Mood bonus</LO_Area_Mood>
-  <LO_Area_Healing>Healing</LO_Area_Healing>
-  <LO_Area_Regrowth>Limb regrowth</LO_Area_Regrowth>
-  <LO_Area_Aging>Age reversal</LO_Area_Aging>
-  <LO_Area_Genes>Genes (Biotech)</LO_Area_Genes>
-  <LO_Area_WearOff>Wear-off for non-addicts</LO_Area_WearOff>
-  <LO_Area_ScarlessParity>Scarless gene uses this engine</LO_Area_ScarlessParity>
-  <LO_Area_Ideology>Precepts (Ideology)</LO_Area_Ideology>
-  <LO_Area_CompatWarnings>Warnings about replaced mods</LO_Area_CompatWarnings>
-  <LO_Area_Watchdog>Performance watchdog</LO_Area_Watchdog>
-  <LO_Set_moodEnabled>Give a mood bonus while on luciferium</LO_Set_moodEnabled>
-  <LO_Set_moodEnabled_Desc>Vanilla luciferium gives no mood. Turn this on for the 'nanomachines, son' feel. Off or 0 hides the thought completely.</LO_Set_moodEnabled_Desc>
-  <LO_Set_moodOffset>Mood offset</LO_Set_moodOffset>
-  <LO_Set_moodOffset_Desc>Mood while high, from -100 to +100.</LO_Set_moodOffset_Desc>
-  <LO_Set_painFactor>Pain factor (lower = less pain)</LO_Set_painFactor>
-  <LO_Set_painFactor_Desc>Multiplies all pain while high. Vanilla 0.8.</LO_Set_painFactor_Desc>
-  <LO_Set_capConsciousness>Consciousness</LO_Set_capConsciousness>
-  <LO_Set_capConsciousness_Desc>Added to consciousness while high. Vanilla +0.10.</LO_Set_capConsciousness_Desc>
-  <LO_Set_capMoving>Moving</LO_Set_capMoving>
-  <LO_Set_capMoving_Desc>Added to moving while high. Vanilla +0.05.</LO_Set_capMoving_Desc>
-  <LO_Set_capSight>Sight</LO_Set_capSight>
-  <LO_Set_capSight_Desc>Added to sight while high. Vanilla +0.15.</LO_Set_capSight_Desc>
-  <LO_Set_capHearing>Hearing</LO_Set_capHearing>
-  <LO_Set_capHearing_Desc>Added to hearing while high. Vanilla +0.</LO_Set_capHearing_Desc>
-  <LO_Set_capBloodFiltration>Blood filtration</LO_Set_capBloodFiltration>
-  <LO_Set_capBloodFiltration_Desc>Added to blood filtration while high. Vanilla +0.70.</LO_Set_capBloodFiltration_Desc>
-  <LO_Set_capBloodPumping>Blood pumping</LO_Set_capBloodPumping>
-  <LO_Set_capBloodPumping_Desc>Added to blood pumping while high. Vanilla +0.15.</LO_Set_capBloodPumping_Desc>
-  <LO_Set_capMetabolism>Metabolism</LO_Set_capMetabolism>
-  <LO_Set_capMetabolism_Desc>Added to metabolism while high. Vanilla +0.20.</LO_Set_capMetabolism_Desc>
-  <LO_Set_capBreathing>Breathing</LO_Set_capBreathing>
-  <LO_Set_capBreathing_Desc>Added to breathing while high. Vanilla +0.10.</LO_Set_capBreathing_Desc>
-  <LO_Set_needFallPerDay>Need fall per day (lower = a dose lasts longer; 0 = never need one)</LO_Set_needFallPerDay>
-  <LO_Set_needFallPerDay_Desc>How much of the luciferium need is used up per day. Vanilla 0.15.</LO_Set_needFallPerDay_Desc>
-  <LO_Set_doseNeedOffset>Need refilled per dose</LO_Set_doseNeedOffset>
-  <LO_Set_doseNeedOffset_Desc>How much one pill refills the need. Vanilla 0.9.</LO_Set_doseNeedOffset_Desc>
-  <LO_Set_withdrawalKills>Withdrawal is lethal (going without a dose kills)</LO_Set_withdrawalKills>
-  <LO_Set_withdrawalKills_Desc>Off = the mechanites never kill. Berserk and pain follow their own sliders below.</LO_Set_withdrawalKills_Desc>
-  <LO_Set_withdrawalDeathMtbDays>Mean days to death in withdrawal</LO_Set_withdrawalDeathMtbDays>
-  <LO_Set_withdrawalDeathMtbDays_Desc>Average days until a pawn in withdrawal dies. Vanilla 10.</LO_Set_withdrawalDeathMtbDays_Desc>
-  <LO_Set_withdrawalBerserkMtbDays>Berserk frequency in withdrawal (mean days; 0 = never)</LO_Set_withdrawalBerserkMtbDays>
-  <LO_Set_withdrawalBerserkMtbDays_Desc>Applies whether or not withdrawal is lethal. Vanilla 0.4.</LO_Set_withdrawalBerserkMtbDays_Desc>
-  <LO_Set_withdrawalPainOffset>Withdrawal pain</LO_Set_withdrawalPainOffset>
-  <LO_Set_withdrawalPainOffset_Desc>Extra pain during withdrawal. Applies whether or not withdrawal is lethal. Vanilla 0.4.</LO_Set_withdrawalPainOffset_Desc>
-  <LO_Set_healingEnabled>Heal while on luciferium</LO_Set_healingEnabled>
-  <LO_Set_healingEnabled_Desc>Master switch for the drug's healing.</LO_Set_healingEnabled_Desc>
-  <LO_Set_healPermanent>Heal permanent injuries and scars</LO_Set_healPermanent>
-  <LO_Set_healPermanent_Desc>Old wounds, scars and permanent brain damage.</LO_Set_healPermanent_Desc>
-  <LO_Set_healChronic>Heal chronic diseases</LO_Set_healChronic>
-  <LO_Set_healChronic_Desc>Bad back, cataracts, carcinoma, dementia and the like.</LO_Set_healChronic_Desc>
-  <LO_Set_healToxic>Heal toxic damage (cirrhosis, chemical damage)</LO_Set_healToxic>
-  <LO_Set_healToxic_Desc>Cirrhosis and chemical damage from drugs.</LO_Set_healToxic_Desc>
-  <LO_Set_healTraumaSavant>Heal trauma savant</LO_Set_healTraumaSavant>
-  <LO_Set_healTraumaSavant_Desc>Off by default: some players keep it on purpose.</LO_Set_healTraumaSavant_Desc>
-  <LO_Set_cureAddictions>Also cure other drug addictions and tolerances</LO_Set_cureAddictions>
-  <LO_Set_cureAddictions_Desc>One foreign addiction or tolerance per heal event, found through the game's chemical list.</LO_Set_cureAddictions_Desc>
-  <LO_Set_instantCure>Cure the whole condition at once (off = heal gradually)</LO_Set_instantCure>
-  <LO_Set_instantCure_Desc>On = each heal event fully removes one condition. Off = shave it down bit by bit.</LO_Set_instantCure_Desc>
-  <LO_Set_preferSevereFirst>Heal the worst condition first (off = random)</LO_Set_preferSevereFirst>
-  <LO_Set_preferSevereFirst_Desc>Injuries and diseases are compared by how close they are to their worst; brain and eyes go first.</LO_Set_preferSevereFirst_Desc>
-  <LO_Set_freezeChronicProgress>Chronic conditions do not get worse</LO_Set_freezeChronicProgress>
-  <LO_Set_freezeChronicProgress_Desc>While a heal source is active, chronic conditions such as dementia cannot progress. They can still be healed.</LO_Set_freezeChronicProgress_Desc>
-  <LO_Set_useRandomVanillaInterval>Vanilla cadence (one heal event every 15-30 days)</LO_Set_useRandomVanillaInterval>
-  <LO_Set_useRandomVanillaInterval_Desc>On = heal like stock luciferium. Off = use the interval below.</LO_Set_useRandomVanillaInterval_Desc>
-  <LO_Set_healIntervalTicks>Ticks between heal events (2500 = 1 h, 10000 = 4 h)</LO_Set_healIntervalTicks>
-  <LO_Set_healIntervalTicks_Desc>Time between two heal events.</LO_Set_healIntervalTicks_Desc>
-  <LO_Set_healMeanPercent>Heal per event (% of part max HP)</LO_Set_healMeanPercent>
-  <LO_Set_healMeanPercent_Desc>Average amount one gradual heal event removes.</LO_Set_healMeanPercent_Desc>
-  <LO_Set_healMessageMode>Heal messages (0 never, 1 only if 1 h or more apart, 2 always)</LO_Set_healMessageMode>
-  <LO_Set_healMessageMode_Desc>Messages for cured conditions.</LO_Set_healMessageMode_Desc>
-  <LO_Set_regrowLimbs>Regrow missing limbs and organs</LO_Set_regrowLimbs>
-  <LO_Set_regrowLimbs_Desc>The drug regrows the biggest missing part, one at a time.</LO_Set_regrowLimbs_Desc>
-  <LO_Set_regrowPercentPerDay>Regrow speed (% of limb per day)</LO_Set_regrowPercentPerDay>
-  <LO_Set_regrowPercentPerDay_Desc>0.03 = a whole limb in about 28 days.</LO_Set_regrowPercentPerDay_Desc>
-  <LO_Set_regrowFoodFloorPercent>Pause regrowth while food need is below</LO_Set_regrowFoodFloorPercent>
-  <LO_Set_regrowFoodFloorPercent_Desc>Regrowth starts and continues only above this food level.</LO_Set_regrowFoodFloorPercent_Desc>
-  <LO_Set_regrowNutritionPerPercent>Nutrition per 1 % of a part regrown</LO_Set_regrowNutritionPerPercent>
-  <LO_Set_regrowNutritionPerPercent_Desc>Regrown tissue is paid for with food. 0 = free.</LO_Set_regrowNutritionPerPercent_Desc>
-  <LO_Set_regrowNeedsSource>Regrowth pauses without luciferium or the regeneration gene</LO_Set_regrowNeedsSource>
-  <LO_Set_regrowNeedsSource_Desc>Off = a part that started regrowing finishes even after the mechanites are gone.</LO_Set_regrowNeedsSource_Desc>
-  <LO_Set_regrowSkipSurgical>Do not regrow parts removed by surgery</LO_Set_regrowSkipSurgical>
-  <LO_Set_regrowSkipSurgical_Desc>Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) stay removed.</LO_Set_regrowSkipSurgical_Desc>
-  <LO_Set_respectIdeology>Respect Ideology</LO_Set_respectIdeology>
-  <LO_Set_respectIdeology_Desc>No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.</LO_Set_respectIdeology_Desc>
-  <LO_Set_reduceAge>Reverse aging towards the optimal age</LO_Set_reduceAge>
-  <LO_Set_reduceAge_Desc>Older pawns get biologically younger over time.</LO_Set_reduceAge_Desc>
-  <LO_Set_increaseAge>Advance aging towards the optimal age</LO_Set_increaseAge>
-  <LO_Set_increaseAge_Desc>Younger pawns age at double speed until they reach the optimal age.</LO_Set_increaseAge_Desc>
-  <LO_Set_optimalAge>Optimal biological age</LO_Set_optimalAge>
-  <LO_Set_optimalAge_Desc>The age both directions aim for.</LO_Set_optimalAge_Desc>
-  <LO_Set_ageGapPercentPerDay>Age reversal speed (% of the gap per day)</LO_Set_ageGapPercentPerDay>
-  <LO_Set_ageGapPercentPerDay_Desc>1 % = a 60-year-old aiming for 21 loses about 0.4 years in the first day.</LO_Set_ageGapPercentPerDay_Desc>
-  <LO_Set_showAgingMessages>Message when the age changes</LO_Set_showAgingMessages>
-  <LO_Set_showAgingMessages_Desc>One message whenever the biological age changes by a year.</LO_Set_showAgingMessages_Desc>
-  <LO_Set_genesEnabled>Mechanite genes</LO_Set_genesEnabled>
-  <LO_Set_genesEnabled_Desc>Master switch for the five genes and the luciferian xenotype. Off = the genes stay in the game but do nothing.</LO_Set_genesEnabled_Desc>
-  <LO_Set_genesOnNPCs>Genes and xenotype may appear on NPCs and in genepacks</LO_Set_genesOnNPCs>
-  <LO_Set_genesOnNPCs_Desc>Off = only you can give them out (gene assembler, xenotype editor).</LO_Set_genesOnNPCs_Desc>
-  <LO_Set_hostGenePowerPercent>Mechanite host strength</LO_Set_hostGenePowerPercent>
-  <LO_Set_hostGenePowerPercent_Desc>Buffs and healing frequency of the mechanite host gene compared to the drug.</LO_Set_hostGenePowerPercent_Desc>
-  <LO_Set_hostGeneHeals>Mechanite host heals</LO_Set_hostGeneHeals>
-  <LO_Set_hostGeneHeals_Desc>Off = the host gene only gives buffs.</LO_Set_hostGeneHeals_Desc>
-  <LO_Set_regenGeneRegrowsLimbs>Mechanite regeneration regrows limbs</LO_Set_regenGeneRegrowsLimbs>
-  <LO_Set_regenGeneRegrowsLimbs_Desc>Uses the regrowth speed and rules above.</LO_Set_regenGeneRegrowsLimbs_Desc>
-  <LO_Set_stableNeedFloorPercent>Stable mechanites: need floor</LO_Set_stableNeedFloorPercent>
-  <LO_Set_stableNeedFloorPercent_Desc>The luciferium need never falls below this. Above 1 % there is no withdrawal; below 10 % the craving stays.</LO_Set_stableNeedFloorPercent_Desc>
-  <LO_Set_wearOffEnabled>Luciferium wears off on pawns who are not addicted</LO_Set_wearOffEnabled>
-  <LO_Set_wearOffEnabled_Desc>Impervious pawns (and other mods' immunity genes) lose the high some days after the last dose instead of keeping it forever.</LO_Set_wearOffEnabled_Desc>
-  <LO_Set_wearOffDays>Wear-off after (days; below 0 = one dose)</LO_Set_wearOffDays>
-  <LO_Set_wearOffDays_Desc>Days after the last dose. Automatic = as long as one dose lasts.</LO_Set_wearOffDays_Desc>
-  <LO_Set_scarlessUseEngine>Vanilla scarless gene uses this heal engine</LO_Set_scarlessUseEngine>
-  <LO_Set_scarlessUseEngine_Desc>Like Luci Heals More: carriers of the scarless gene heal on the schedule below, with the drug's rules. Vanilla's own 15-30 day cure still happens on top.</LO_Set_scarlessUseEngine_Desc>
-  <LO_Set_scarlessHealIntervalTicks>Scarless: ticks between heal events</LO_Set_scarlessHealIntervalTicks>
-  <LO_Set_scarlessHealIntervalTicks_Desc>60000 = once a day.</LO_Set_scarlessHealIntervalTicks_Desc>
-  <LO_Set_ideologyEnabled>Luciferium precepts</LO_Set_ideologyEnabled>
-  <LO_Set_ideologyEnabled_Desc>Master switch for the precepts abhorrent, tolerated and communion. Off = the precepts stay selectable but cause no thoughts.</LO_Set_ideologyEnabled_Desc>
-  <LO_Set_ideoMoodPercent>Precept mood strength</LO_Set_ideoMoodPercent>
-  <LO_Set_ideoMoodPercent_Desc>Scales every mood effect of the luciferium precepts.</LO_Set_ideoMoodPercent_Desc>
-  <LO_Set_ideoOpinionPercent>Precept opinion strength</LO_Set_ideoOpinionPercent>
-  <LO_Set_ideoOpinionPercent_Desc>Scales every opinion effect of the luciferium precepts.</LO_Set_ideoOpinionPercent_Desc>
-  <LO_Set_ideoCommunionNonUserPenalty>Communion: believers without mechanites are unhappy</LO_Set_ideoCommunionNonUserPenalty>
-  <LO_Set_ideoCommunionNonUserPenalty_Desc>Off = communion only rewards, it never punishes.</LO_Set_ideoCommunionNonUserPenalty_Desc>
-  <LO_Set_alienRacesVanillaHealing>All non-human races use vanilla luciferium healing</LO_Set_alienRacesVanillaHealing>
-  <LO_Set_alienRacesVanillaHealing_Desc>Old switch. On = every race except the vanilla human gets stock healing (one cure every 15-30 days, no regrowth, no age change).</LO_Set_alienRacesVanillaHealing_Desc>
-  <LO_Set_alienHumanlikeMode>Default for alien races with their own body</LO_Set_alienHumanlikeMode>
-  <LO_Set_alienHumanlikeMode_Desc>Full, vanilla healing or off. Humans and races with the human body always default to full.</LO_Set_alienHumanlikeMode_Desc>
-  <LO_Set_raceModeOverrides>Healing per race</LO_Set_raceModeOverrides>
-  <LO_Set_raceModeOverrides_Desc>Full, vanilla healing or off for each humanlike race.</LO_Set_raceModeOverrides_Desc>
-  <LO_Set_slowProcWatchdog>Performance watchdog</LO_Set_slowProcWatchdog>
-  <LO_Set_slowProcWatchdog_Desc>Times every heal event. If one keeps getting expensive on a pawn (or a limb keeps vanishing and regrowing), limb regrowth is switched off for that pawn and the log names the pawn and race.</LO_Set_slowProcWatchdog_Desc>
-  <LO_Set_watchdogThresholdMs>Watchdog threshold</LO_Set_watchdogThresholdMs>
-  <LO_Set_watchdogThresholdMs_Desc>A heal event slower than this counts as slow.</LO_Set_watchdogThresholdMs_Desc>
-  <LO_Set_compatWarnings>Warn about replaced mods</LO_Set_compatWarnings>
-  <LO_Set_compatWarnings_Desc>One notice at the main menu while Better Luciferium, Luci Heals More or Luciferium Mood Boost is active.</LO_Set_compatWarnings_Desc>
-  <LO_Set_debugFastHealing>Fast healing (a heal event every 15 min, for testing)</LO_Set_debugFastHealing>
-  <LO_Set_debugFastHealing_Desc>For testing only.</LO_Set_debugFastHealing_Desc>
+  <LO_TipRegrowPausedArea>Paused: limb regrowth is switched off and switched-off areas stop working (mod settings).</LO_TipRegrowPausedArea>
+  <LO_On>on</LO_On>
+  <LO_Off>off</LO_Off>
+  <LO_Page_Search>Search</LO_Page_Search>
+  <LO_Page_RacesIntro>Healing per humanlike race. Full: this mod's engine. Vanilla healing: one random cure every 15 to 30 days, nothing else. Off: no luciferium healing (buffs, mood and withdrawal still apply). Races without an own entry use the default of the Alien races page.</LO_Page_RacesIntro>
+  <LO_Page_RaceCol>Race (mod)</LO_Page_RaceCol>
+  <LO_Page_ModeCol>Healing</LO_Page_ModeCol>
+  <LO_Page_NoRaces>No race matches the search.</LO_Page_NoRaces>
+  <LO_Page_DefaultMode>Default: {0}</LO_Page_DefaultMode>
+  <LO_Page_PerfIntro>How much the heal engine costs in this session. A heal event normally takes well under a millisecond. If events on one pawn keep getting slow, another mod reacts expensively to health changes: set that race to vanilla healing on the Races page.</LO_Page_PerfIntro>
+  <LO_Page_PerfNow>This session</LO_Page_PerfNow>
+  <LO_Page_PerfProcs>Heal events: {0}, mean {1} ms, slowest {2} ms.</LO_Page_PerfProcs>
+  <LO_Page_PerfWatchdog>Watchdog: {0}, threshold {1} ms.</LO_Page_PerfWatchdog>
+  <LO_Page_PerfDerived>With these settings: {0}.</LO_Page_PerfDerived>
+  <LO_Page_PerfSlow>Slow heal events (last {0})</LO_Page_PerfSlow>
+  <LO_Page_PerfNoSlow>None so far.</LO_Page_PerfNoSlow>
+  <LO_Page_PerfEvent>{0} ({1}) via {2}: {3} ms (heal {4}, regrowth {5})</LO_Page_PerfEvent>
+  <LO_Page_CopyReport>Copy report to clipboard</LO_Page_CopyReport>
+  <LO_Page_Copied>Luciferium Overhaul report copied to the clipboard.</LO_Page_Copied>
+  <LO_Page_ClearStats>Clear statistics</LO_Page_ClearStats>
 </LanguageData>

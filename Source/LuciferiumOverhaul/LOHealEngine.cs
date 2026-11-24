@@ -45,25 +45,25 @@ namespace LuciferiumOverhaul
         private static readonly HashSet<string> ToxicDefNames =
             new HashSet<string> { "Cirrhosis", "ChemicalDamageSevere", "ChemicalDamageModerate" };
 
-        private static LOSettings S => LOMod.Settings;
+        private static LOCfg S => LOMod.Cfg;
 
         private static HediffDef luciHigh;
         public static HediffDef LuciHigh => luciHigh ?? (luciHigh = DefDatabase<HediffDef>.GetNamedSilentFail("LuciferiumHigh"));
 
         // ------------------------------------------------------------------ source logic
-        public static bool SourceEnabled(LOHealSource src, LOSettings s)
+        public static bool SourceEnabled(LOHealSource src, LOCfg s)
         {
             switch (src)
             {
-                case LOHealSource.Drug: return s.healingEnabled || s.regrowLimbs || s.reduceAge || s.increaseAge || s.cureAddictions;
-                case LOHealSource.RegenerationGene: return LOAreas.IsOn(LOArea.Genes);
-                case LOHealSource.HostGene: return LOAreas.IsOn(LOArea.Genes) && s.hostGeneHeals;
+                case LOHealSource.Drug: return LOAreas.IsOn(LOArea.Healing) || LOAreas.IsOn(LOArea.Regrowth);
+                case LOHealSource.RegenerationGene: return LOAreas.Works(LOArea.Genes);
+                case LOHealSource.HostGene: return LOAreas.Works(LOArea.Genes) && s.hostGeneHeals;
                 case LOHealSource.ScarlessGene: return LOAreas.IsOn(LOArea.ScarlessParity);
             }
             return false;
         }
 
-        public static int IntervalFor(LOHealSource src, LOSettings s)
+        public static int IntervalFor(LOHealSource src, LOCfg s)
         {
             switch (src)
             {
@@ -86,7 +86,7 @@ namespace LuciferiumOverhaul
             if (s == null || pawn?.health?.hediffSet == null) return null;
             var hs = pawn.health.hediffSet;
             if (s.healingEnabled && LuciHigh != null && hs.HasHediff(LuciHigh)) return LOHealSource.Drug;
-            if (LOAreas.IsOn(LOArea.Genes))
+            if (LOAreas.Works(LOArea.Genes))
             {
                 if (LOGenes.RegenActive(pawn)) return LOHealSource.RegenerationGene;
                 if (s.hostGeneHeals && LOGenes.HostActive(pawn)) return LOHealSource.HostGene;
@@ -102,11 +102,21 @@ namespace LuciferiumOverhaul
             var s = S;
             if (s == null || pawn?.health?.hediffSet == null) return null;
             if (s.regrowLimbs && LuciHigh != null && pawn.health.hediffSet.HasHediff(LuciHigh)) return LOHealSource.Drug;
-            if (LOAreas.IsOn(LOArea.Genes) && s.regenGeneRegrowsLimbs && LOGenes.RegenActive(pawn)) return LOHealSource.RegenerationGene;
+            if (s.regrowLimbs && LOAreas.Works(LOArea.Genes) && s.regenGeneRegrowsLimbs && LOGenes.RegenActive(pawn)) return LOHealSource.RegenerationGene;
             return null;
         }
 
         public static bool AnyRegrowSourceActive(Pawn pawn) => RegrowSourceFor(pawn) != null;
+
+        // A regrowing source is physically present (the drug's high, or an active regeneration gene), whether or not the
+        // regrowth area is switched on. A limb that already started keeps growing on this while the area is off (G13a).
+        public static bool HasRegrowSourceIgnoringSwitch(Pawn pawn)
+        {
+            var hs = pawn?.health?.hediffSet;
+            if (hs == null) return false;
+            if (LuciHigh != null && hs.HasHediff(LuciHigh)) return true;
+            return LOAreas.Works(LOArea.Genes) && LOMod.Cfg.regenGeneRegrowsLimbs && LOGenes.RegenActive(pawn);
+        }
 
         // ------------------------------------------------------------------ tick entry point
         public static void TickInterval(Pawn pawn, LOHealSource src, LOHealState st, int delta, string cause)
@@ -138,12 +148,12 @@ namespace LuciferiumOverhaul
             }
             catch (System.Exception e)
             {
-                Log.WarningOnce("[LuciferiumOverhaul] Heal event failed on " + pawn.LabelShort + " (" + src + "): " + e, 0x10CA01 ^ (int)src);
+                LOMod.K?.Fail(LOMod.SecHealing, "HealEvent." + src, e);
             }
             ResetTicks(pawn, src, st, s);
         }
 
-        private static void ResetTicks(Pawn pawn, LOHealSource src, LOHealState st, LOSettings s)
+        private static void ResetTicks(Pawn pawn, LOHealSource src, LOHealState st, LOCfg s)
         {
             var mode = LORaceModes.ModeFor(pawn);
             int interval = mode == LORaceMode.Full ? IntervalFor(src, s) : Rand.Range(15, 30) * 60000;
@@ -152,7 +162,7 @@ namespace LuciferiumOverhaul
         }
 
         // One heal event.
-        private static void Proc(Pawn pawn, LOHealSource src, LOHealState st, LOSettings s, string cause, out double healMs, out double regrowMs)
+        private static void Proc(Pawn pawn, LOHealSource src, LOHealState st, LOCfg s, string cause, out double healMs, out double regrowMs)
         {
             healMs = regrowMs = 0;
             long t0 = Stopwatch.GetTimestamp();
@@ -162,34 +172,34 @@ namespace LuciferiumOverhaul
                 if (pick != null) HealHediff(pawn, pick, s, cause, st.lastInterval);
                 if (s.freezeChronicProgress) FreezeChronic(pawn, st);
             }
-            if (src == LOHealSource.Drug && s.cureAddictions) TryCureOneAddiction(pawn, cause, st.lastInterval);
+            if (src == LOHealSource.Drug && s.healingEnabled && s.cureAddictions) TryCureOneAddiction(pawn, cause, st.lastInterval);
             long t1 = Stopwatch.GetTimestamp();
             if (!st.regrowBlocked && RegrowSourceFor(pawn) == src && FoodOk(pawn, s)) TryRegrow(pawn, st, s);
             long t2 = Stopwatch.GetTimestamp();
-            if (src == LOHealSource.Drug && (s.reduceAge || s.increaseAge)) LOAging.AffectAge(pawn, s, st.lastInterval);
+            if (src == LOHealSource.Drug && LOAreas.IsOn(LOArea.Aging)) LOAging.AffectAge(pawn, s, st.lastInterval);
             healMs = (t1 - t0) * 1000.0 / Stopwatch.Frequency;
             regrowMs = (t2 - t1) * 1000.0 / Stopwatch.Frequency;
         }
 
         // A heal event normally costs well under a millisecond. If one keeps taking tens of ms, another mod is
         // reacting expensively to our health changes (usually the limb restore). Stop regrowing on that pawn.
-        private static void CheckSlowProc(Pawn p, LOHealSource src, LOHealState st, LOSettings s, double totalMs, double healMs, double regrowMs)
+        private static void CheckSlowProc(Pawn p, LOHealSource src, LOHealState st, LOCfg s, double totalMs, double healMs, double regrowMs)
         {
             if (totalMs < s.watchdogThresholdMs) return;
             st.slowProcs++;
             LODiagnostics.RecordSlow(p, src, totalMs, healMs, regrowMs);
-            Log.Warning($"[LuciferiumOverhaul] Slow heal event on {p?.LabelShort} (race {p?.def?.defName}, source {src}): {totalMs:0.0} ms " +
+            LOMod.K.Log.Warn("Watchdog", $"Slow heal event on {p?.LabelShort} (race {p?.def?.defName}, source {src}): {totalMs:0.0} ms " +
                         $"(heal {healMs:0.0} ms, limb regrowth {regrowMs:0.0} ms). Another mod reacts expensively to health changes on this pawn.");
             if (!st.regrowBlocked && st.slowProcs >= SlowProcsToBlock && regrowMs >= healMs)
             {
                 st.regrowBlocked = true;
-                Log.Warning($"[LuciferiumOverhaul] Limb regrowth switched off for {p?.LabelShort} after {st.slowProcs} slow heal events. " +
+                LOMod.K.Log.Warn("Watchdog", $"Limb regrowth switched off for {p?.LabelShort} after {st.slowProcs} slow heal events. " +
                             "Healing continues. Tip: set this race to Vanilla healing in the mod settings.");
             }
         }
 
         // ------------------------------------------------------------------ what to heal
-        public static bool IsCurable(Pawn pawn, Hediff h, LOSettings s)
+        public static bool IsCurable(Pawn pawn, Hediff h, LOCfg s)
         {
             if (h?.def == null) return false;
             if (LOApi.IsRegrowing(h)) return false;
@@ -223,7 +233,7 @@ namespace LuciferiumOverhaul
             return norm;
         }
 
-        public static Hediff SelectHediff(Pawn pawn, LOSettings s)
+        public static Hediff SelectHediff(Pawn pawn, LOCfg s)
         {
             var list = pawn.health.hediffSet.hediffs;
             Hediff best = null;
@@ -244,10 +254,10 @@ namespace LuciferiumOverhaul
             return pool != null && pool.TryRandomElement(out var r) ? r : null;
         }
 
-        private static bool ShouldMessage(LOSettings s, int interval) =>
+        private static bool ShouldMessage(LOCfg s, int interval) =>
             s.healMessageMode == 2 || (s.healMessageMode == 1 && interval >= 2500);
 
-        private static void HealHediff(Pawn pawn, Hediff hediff, LOSettings s, string cause, int interval)
+        private static void HealHediff(Pawn pawn, Hediff hediff, LOCfg s, string cause, int interval)
         {
             if (s.instantCure)
             {
@@ -262,7 +272,7 @@ namespace LuciferiumOverhaul
             else hediff.Severity -= healAmount;
         }
 
-        private static void CureWithMessage(Pawn pawn, Hediff hediff, LOSettings s, string cause, int interval)
+        private static void CureWithMessage(Pawn pawn, Hediff hediff, LOCfg s, string cause, int interval)
         {
             string label = hediff.Label;
             HealthUtility.Cure(hediff); // honours cureAllAtOnceIfCuredByItem (B7)
@@ -328,7 +338,7 @@ namespace LuciferiumOverhaul
                 if (h?.def == null || !set.Contains(h.def)) continue;
                 string label = h.LabelCap;
                 HealthUtility.Cure(h);
-                if (ShouldMessage(LOMod.Settings, interval) && PawnUtility.ShouldSendNotificationAbout(pawn))
+                if (ShouldMessage(LOMod.Cfg, interval) && PawnUtility.ShouldSendNotificationAbout(pawn))
                     Messages.Message("LO_MsgAddictionCured".Translate(pawn.Named("PAWN"), label.Named("HEDIFF"), cause.Named("CAUSE")),
                         pawn, MessageTypeDefOf.PositiveEvent);
                 return;
@@ -336,14 +346,14 @@ namespace LuciferiumOverhaul
         }
 
         // ------------------------------------------------------------------ regrowth
-        public static bool FoodOk(Pawn pawn, LOSettings s)
+        public static bool FoodOk(Pawn pawn, LOCfg s)
         {
             var food = pawn.needs?.food;
             if (food == null) return true;
             return food.CurLevelPercentage * 100f >= s.regrowFoodFloorPercent;
         }
 
-        private static void TryRegrow(Pawn pawn, LOHealState st, LOSettings s)
+        private static void TryRegrow(Pawn pawn, LOHealState st, LOCfg s)
         {
             // Don't start regrowing on a pawn who is downed or badly wounded: the regrow injury could tip the lethal threshold.
             if (pawn.Downed) return;
@@ -362,7 +372,7 @@ namespace LuciferiumOverhaul
             {
                 if (++st.regrowRepeats >= RegrowRepeatsToBlock)
                 {
-                    Log.Warning($"[LuciferiumOverhaul] {pawn.LabelShort}'s {part.Label} (race {pawn.def?.defName}) went missing again " +
+                    LOMod.K.Log.Warn("Watchdog", $"{pawn.LabelShort}'s {part.Label} (race {pawn.def?.defName}) went missing again " +
                                 $"{st.regrowRepeats} times right after regrowing; another mod keeps removing it. Limb regrowth switched off for this pawn.");
                     st.regrowBlocked = true;
                     return;

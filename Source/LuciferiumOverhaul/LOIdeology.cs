@@ -44,7 +44,7 @@ namespace LuciferiumOverhaul
             }
             catch (System.Exception e)
             {
-                Log.WarningOnce("[LuciferiumOverhaul] Luciferium ingestion hook failed: " + e.Message, 0x10CA02);
+                LOMod.K?.Fail(JBFramework.KitMod.Core, "IngestionHook", e);
             }
         }
     }
@@ -52,7 +52,7 @@ namespace LuciferiumOverhaul
     // Self: "the mechanites are in me" (communion: good, abhorrent: bad).
     public class ThoughtWorker_Precept_LOOnLuciferium : ThoughtWorker_Precept
     {
-        protected override ThoughtState ShouldHaveThought(Pawn p) => LOAreas.IsOn(LOArea.Ideology) && LOApi.HasMechanites(p);
+        protected override ThoughtState ShouldHaveThought(Pawn p) => LOAreas.Works(LOArea.Ideology) && LOApi.HasMechanites(p);
     }
 
     // Self, communion only: "not yet joined" while the pawn carries no mechanites.
@@ -60,8 +60,8 @@ namespace LuciferiumOverhaul
     {
         protected override ThoughtState ShouldHaveThought(Pawn p)
         {
-            var s = LOMod.Settings;
-            if (s == null || !s.ideoCommunionNonUserPenalty || !LOAreas.IsOn(LOArea.Ideology)) return false;
+            var s = LOMod.Cfg;
+            if (!s.ideoCommunionNonUserPenalty || !LOAreas.Works(LOArea.Ideology)) return false;
             if (p.IsMutant || p.RaceProps == null || !p.RaceProps.Humanlike) return false;
             return !LOApi.HasMechanites(p);
         }
@@ -71,7 +71,7 @@ namespace LuciferiumOverhaul
     public class ThoughtWorker_Precept_LOOnLuciferium_Social : ThoughtWorker_Precept_Social
     {
         protected override ThoughtState ShouldHaveThought(Pawn p, Pawn otherPawn) =>
-            LOAreas.IsOn(LOArea.Ideology) && LOApi.HasMechanites(otherPawn);
+            LOAreas.Works(LOArea.Ideology) && LOApi.HasMechanites(otherPawn);
     }
 
     public static class LOIdeology
@@ -80,7 +80,7 @@ namespace LuciferiumOverhaul
         private static readonly Dictionary<ThoughtStage, (float mood, float opinion)> BaseValues = new Dictionary<ThoughtStage, (float, float)>();
 
         // Scales our precept thoughts by the strength settings.
-        public static void ApplyDefs(LOSettings s)
+        public static void ApplyDefs(LOCfg s)
         {
             if (!ModsConfig.IdeologyActive) return;
             float mf = s.ideoMoodPercent / 100f, of = s.ideoOpinionPercent / 100f;

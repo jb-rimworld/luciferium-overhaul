@@ -4,25 +4,18 @@ using Verse;
 
 namespace LuciferiumOverhaul
 {
-    // Runs after all defs load (and after any XML comp swaps from the old mods): replaces whatever
+    // Runs once after all defs are loaded (LOMod.OnDefsLoaded, inside the framework's error fence): replaces whatever
     // permanent-heal comp is on LuciferiumHigh with ours, adds the wear-off comp, then pushes the settings into the defs.
-    [StaticConstructorOnStartup]
     public static class LOStartup
     {
-        static LOStartup()
+        public static void Run()
         {
-            try
-            {
-                SwapHealComp();
-                LODefApplier.ApplyAll();
-                LOCompat.LogDetected();
-                LongEventHandler.ExecuteWhenFinished(LOCompat.MaybeShowWarningDialog);
-                Log.Message("[LuciferiumOverhaul] Startup complete.");
-            }
-            catch (Exception e)
-            {
-                Log.Error("[LuciferiumOverhaul] Startup failed: " + e);
-            }
+            var k = LOMod.K;
+            k.Run(JBFramework.KitMod.Core, "Startup.SwapHealComp", SwapHealComp);
+            LODefApplier.ApplyAll();
+            k.Run(JBFramework.KitMod.Core, "Startup.Compat", LOCompat.LogDetected);
+            LongEventHandler.ExecuteWhenFinished(() => k.Run(JBFramework.KitMod.Core, "Startup.CompatDialog", () => { LOCompat.MaybeShowWarningDialog(); }));
+            k.Log.Info("Core", "Startup complete.");
         }
 
         private static bool IsReplaceable(HediffCompProperties c)
@@ -40,7 +33,7 @@ namespace LuciferiumOverhaul
             var luciHigh = DefDatabase<HediffDef>.GetNamedSilentFail("LuciferiumHigh");
             if (luciHigh == null)
             {
-                Log.Warning("[LuciferiumOverhaul] HediffDef 'LuciferiumHigh' not found — healing disabled.");
+                LOMod.K.Log.Warn("Defs", "HediffDef 'LuciferiumHigh' not found: healing disabled.");
                 return;
             }
             if (luciHigh.comps == null) luciHigh.comps = new List<HediffCompProperties>();
@@ -58,12 +51,12 @@ namespace LuciferiumOverhaul
                 }
                 else if (c is HediffCompProperties_HealPermanentWounds || typeof(HediffComp_HealPermanentWounds).IsAssignableFrom(c?.compClass ?? typeof(object)))
                 {
-                    Log.Warning("[LuciferiumOverhaul] Another mod adds a permanent-wound healer to LuciferiumHigh (" + c.GetType().FullName +
+                    LOMod.K.Log.Warn("Defs", "Another mod adds a permanent-wound healer to LuciferiumHigh (" + c.GetType().FullName +
                                 "). It was kept; pawns may be healed twice.");
                 }
             }
             if (removed.Count > 0)
-                Log.Message("[LuciferiumOverhaul] Replaced heal comps on LuciferiumHigh: " + string.Join("; ", removed));
+                LOMod.K.Log.Info("Defs", "Replaced heal comps on LuciferiumHigh: " + string.Join("; ", removed));
 
             // Comps are instantiated per hediff from def.comps at creation time, so mutating the list is enough.
             luciHigh.comps.Add(new HediffCompProperties_LOHeal { source = LOHealSource.Drug });

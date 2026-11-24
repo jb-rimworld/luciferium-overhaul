@@ -96,6 +96,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_TookLuciferium_Abhorrent</defName>
+    <label>took luciferium</label>
     <durationDays>6</durationDays>
     <stages>
       <li>
@@ -108,6 +109,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_TookLuciferium_Know_Abhorrent</defName>
+    <label>took luciferium</label>
     <thoughtClass>Thought_MemorySocial</thoughtClass>
     <durationDays>10</durationDays>
     <stackLimit>100</stackLimit>
@@ -122,6 +124,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_OnLuciferium_Abhorrent</defName>
+    <label>mechanites in my blood</label>
     <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium</workerClass>
     <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
     <stages>
@@ -135,6 +138,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_OnLuciferium_Abhorrent_Social</defName>
+    <label>luciferium user</label>
     <thoughtClass>Thought_SituationalSocial</thoughtClass>
     <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium_Social</workerClass>
     <stages>
@@ -149,6 +153,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_TookLuciferium_Communion</defName>
+    <label>renewed the communion</label>
     <durationDays>3</durationDays>
     <stages>
       <li>
@@ -161,6 +166,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_OnLuciferium_Communion</defName>
+    <label>in communion</label>
     <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium</workerClass>
     <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
     <stages>
@@ -174,6 +180,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_NotOnLuciferium_Communion</defName>
+    <label>outside the communion</label>
     <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LONotOnLuciferium</workerClass>
     <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
     <developmentalStageFilter>Adult</developmentalStageFilter>
@@ -188,6 +195,7 @@
 
   <ThoughtDef>
     <defName>LO_Ideo_OnLuciferium_Communion_Social</defName>
+    <label>fellow communicant</label>
     <thoughtClass>Thought_SituationalSocial</thoughtClass>
     <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium_Social</workerClass>
     <stages>

@@ -68,25 +68,31 @@ namespace LuciferiumOverhaul
         {
             var list = Detected().ToList();
             if (list.Count == 0) return;
-            Log.Message("[LuciferiumOverhaul] Related mods: " + string.Join("; ", list.Select(x => x.mod.Name + " (" + x.def.kind + ")")));
+            LOMod.K.Log.Info("Compat", "Related mods: " + string.Join("; ", list.Select(x => x.mod.Name + " (" + x.def.kind + ")")));
             foreach (var (d, m) in list)
                 if (d.kind == LOKnownModKind.Replaced)
-                    Log.Warning("[LuciferiumOverhaul] " + m.Name + " is active. Luciferium Overhaul replaces it; keeping both doubles effects (mood stacks). Disable it.");
+                    LOMod.K.Log.Warn("Compat", m.Name + " is active. Luciferium Overhaul replaces it; keeping both doubles effects (mood stacks). Disable it.");
         }
 
         // One dialog at the main menu while a replaced mod is active. Shown again only when the set of such mods changes.
-        public static void MaybeShowWarningDialog()
+        // Returns true when the dialog was shown (tests).
+        public static bool MaybeShowWarningDialog()
         {
-            var s = LOMod.Settings;
-            if (s == null || !LOAreas.IsOn(LOArea.CompatWarnings)) return;
+            var s = LOMod.Extra;
+            if (s == null || !LOAreas.IsOn(LOArea.CompatWarnings)) return false;
             var replaced = Detected().Where(x => x.def.kind == LOKnownModKind.Replaced).ToList();
             string sig = string.Join(",", replaced.Select(x => x.def.defName));
-            if (replaced.Count == 0 || sig == s.lastCompatWarningSignature) return;
+            if (replaced.Count == 0 || sig == s.lastCompatWarningSignature) return false;
             s.lastCompatWarningSignature = sig;
-            s.Write();
-            string names = string.Join("\n", replaced.Select(x => "  - " + x.mod.Name));
-            Find.WindowStack?.Add(new Dialog_MessageBox("LO_CompatWarningText".Translate(names.Named("MODS")),
-                title: "LO_CompatWarningTitle".Translate()));
+            LOMod.K.WriteSettings();
+            Find.WindowStack?.Add(new Dialog_MessageBox(WarningText(replaced.Select(x => x.mod.Name)), title: "LO_CompatWarningTitle".Translate()));
+            return true;
+        }
+
+        public static string WarningText(IEnumerable<string> modNames)
+        {
+            string names = string.Join("\n", modNames.Select(n => "  - " + n));
+            return "LO_CompatWarningText".Translate(names.Named("MODS"));
         }
     }
 }

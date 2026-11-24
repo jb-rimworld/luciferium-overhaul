@@ -14,7 +14,7 @@ namespace LuciferiumOverhaul
         private const int BaseHealInterval = 10000; // 6 steps/day
         private int intervalCounter;
 
-        public enum PauseReason { None, NoSource, Hungry }
+        public enum PauseReason { None, NoSource, Hungry, AreaOff }
         [Unsaved] public PauseReason paused;
 
         private float MaxHP => Part == null ? 1f : Part.def.GetMaxHealth(pawn);
@@ -56,15 +56,16 @@ namespace LuciferiumOverhaul
             base.TickInterval(delta);
             if (pawn == null || pawn.Dead) return;
 
-            var s = LOMod.Settings;
+            var s = LOMod.Cfg;
             intervalCounter += delta;
             int interval = (s != null && s.debugFastHealing) ? 625 : BaseHealInterval;
             if (intervalCounter < interval) return;
             intervalCounter = 0;
-            if (s == null) return;
-
+            
+            // Area switched off: a limb that already started finishes (G13a), unless "switched-off areas also stop working".
+            if (!LOAreas.Works(LOArea.Regrowth)) { paused = PauseReason.AreaOff; return; }
             // B11: regrowth needs a live source and food, every step, not only at the start.
-            if (s.regrowNeedsSource && !LOHealEngine.AnyRegrowSourceActive(pawn)) { paused = PauseReason.NoSource; return; }
+            if (s.regrowNeedsSource && !LOHealEngine.HasRegrowSourceIgnoringSwitch(pawn)) { paused = PauseReason.NoSource; return; }
             if (!LOHealEngine.FoodOk(pawn, s)) { paused = PauseReason.Hungry; return; }
             paused = PauseReason.None;
 
@@ -82,7 +83,7 @@ namespace LuciferiumOverhaul
 
         public string ProgressLine()
         {
-            var s = LOMod.Settings;
+            var s = LOMod.Cfg;
             string part = Part?.LabelCap ?? def.LabelCap.ToString();
             string line = "LO_TipRegrowing".Translate(part.Named("PART"), GrownFraction.ToStringPercent().Named("PCT"));
             float perDay = s?.regrowPercentPerDay ?? 0.03f;
@@ -93,6 +94,7 @@ namespace LuciferiumOverhaul
             }
             if (paused == PauseReason.NoSource) line += " " + "LO_TipRegrowPausedSource".Translate();
             else if (paused == PauseReason.Hungry) line += " " + "LO_TipRegrowPausedHungry".Translate();
+            else if (paused == PauseReason.AreaOff) line += " " + "LO_TipRegrowPausedArea".Translate();
             return line;
         }
 
