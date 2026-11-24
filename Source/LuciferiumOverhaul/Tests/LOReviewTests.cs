@@ -21,6 +21,10 @@ namespace LuciferiumOverhaul.Tests
 
         public override IEnumerable<int> Run(TestContext t)
         {
+            // Review #12, live: kit.window (alphabetically earlier) drew every page of this save; the old slider rounding had set the
+            // heal share to 1 % there. Nothing resets it between suites, so it must still be the default here.
+            float share = K.Get("lo.healMeanPercent");
+            t.Check(Near(share, LOMod.HealMeanDefault, 1e-6f), "#12 after the settings pages were drawn the heal share is still " + LOMod.HealMeanDefault.ToStringPercent("0.##") + " (" + share.ToStringPercent("0.###") + ")");
             Save();
             try
             {
@@ -202,11 +206,11 @@ namespace LuciferiumOverhaul.Tests
         }
     }
 
-    // lo.removeprep (explicit; after lo.saveprep, before "jbmod removal"): the "Prepare for removal" steps of the regrowth, genes and
+    // lo.saveprep.removal (explicit; runs after lo.saveprep, before "jbmod removal"): the "Prepare for removal" steps of the regrowth, genes and
     // precepts sections leave nothing of ours in the save, then it is saved as lo_prepped for the removal run.
     internal sealed class RemovePrepSuite : LOPreceptSuite
     {
-        public override string Name => "lo.removeprep";
+        public override string Name => "lo.saveprep.removal";
         public override int MaxTicks => 3000;
         public override bool ExplicitOnly => true;
 
