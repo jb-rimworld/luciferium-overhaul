@@ -18,6 +18,11 @@
     <li>svcbot.LHM</li>
     <li>P90ForRetail.NanoMachines</li>
   </loadAfter>
+  <incompatibleWith>
+    <li>KingsMan.BetterLuciferium</li>
+    <li>svcbot.LHM</li>
+    <li>P90ForRetail.NanoMachines</li>
+  </incompatibleWith>
   <description>Luciferium: the drug that makes your colonists stronger, tougher and eventually dead the moment the pharmacy runs dry. Vanilla gives you the withdrawal. Three separate mods gave you the rest, each with its own idea of balance. This one puts all of it in a single settings menu where every number is yours to ruin.
 
 Meant to replace Better Luciferium, Luci Heals More and Luciferium Mood Boost. Disable those three when you use this one.

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Compatibility doctor data (M9). Matched against the active mod list by packageId, Workshop folder id or name.
+     kind: Replaced (disable it: double effects) | Production | Genes | Race | Companion.
+     description: one line shown on the compatibility page and in the report. -->
+<Defs>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_BetterLuciferium</defName>
+    <label>Better Luciferium</label>
+    <kind>Replaced</kind>
+    <packageIds><li>KingsMan.BetterLuciferium</li></packageIds>
+    <workshopIds><li>3546942212</li></workshopIds>
+    <description>Replaced: the Better preset uses the same numbers. Disable it; both together write the same values twice and confuse the settings.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_LHM</defName>
+    <label>Luci Heals More</label>
+    <kind>Replaced</kind>
+    <packageIds><li>svcbot.LHM</li></packageIds>
+    <workshopIds><li>965087548</li></workshopIds>
+    <description>Replaced: its heal comp is removed from luciferium at startup, its regrowing limbs are respected. Disable it.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_MoodBoost</defName>
+    <label>Luciferium Mood Boost</label>
+    <kind>Replaced</kind>
+    <packageIds><li>P90ForRetail.NanoMachines</li></packageIds>
+    <workshopIds><li>2810755290</li></workshopIds>
+    <description>Replaced: its mood thought stacks with ours. Disable it, or set the mood bonus here to 0.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_LuciferiumExpansion</defName>
+    <label>Luciferium Expansion</label>
+    <kind>Production</kind>
+    <workshopIds><li>3227008885</li><li>2809422332</li></workshopIds>
+    <nameContains><li>Luciferium Expansion</li></nameContains>
+    <description>Works together: it makes the drug, this mod decides what the drug does. Its own drugs are not changed.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_LuciferiumCraftable</defName>
+    <label>Luciferium craftable</label>
+    <kind>Production</kind>
+    <packageIds><li>amunra.lc</li></packageIds>
+    <workshopIds><li>1541795146</li></workshopIds>
+    <description>Works together: it adds a recipe, this mod tunes the result.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_LuciferiumProduction</defName>
+    <label>Luciferium Production (sd)</label>
+    <kind>Production</kind>
+    <workshopIds><li>2019014307</li></workshopIds>
+    <nameContains><li>Luciferium Production</li></nameContains>
+    <description>Works together: it adds a recipe, this mod tunes the result.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_LuciferiumAmbrosiaGenes</defName>
+    <label>Luciferium and Ambrosia addiction</label>
+    <kind>Genes</kind>
+    <workshopIds><li>2881070716</li></workshopIds>
+    <nameContains><li>Luciferium and Ambrosia</li></nameContains>
+    <description>Brings its own Luciferium genes. Ours share the exclusion tag Addiction_Luciferium, so a pawn carries one dependency or immunity gene, not two. The wear-off setting also covers its immunity gene.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_HAR</defName>
+    <label>Humanoid Alien Races</label>
+    <kind>Race</kind>
+    <packageIds><li>erdelf.HumanoidAlienRaces</li></packageIds>
+    <workshopIds><li>839005762</li></workshopIds>
+    <description>Alien races with their own body use vanilla Luciferium healing by default. Each race can be switched to Full, Vanilla or Off.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+  <LuciferiumOverhaul.LOKnownModDef>
+    <defName>LO_Known_HBG2</defName>
+    <label>Hospital Beds Gen 2</label>
+    <kind>Companion</kind>
+    <packageIds><li>juliusberger.hospitalbedsgen2</li></packageIds>
+    <workshopIds><li>3819558164</li></workshopIds>
+    <description>Works together: the beds see that luciferium or the mechanite genes already heal the pawn and do not cure the same scar twice.</description>
+  </LuciferiumOverhaul.LOKnownModDef>
+
+</Defs>

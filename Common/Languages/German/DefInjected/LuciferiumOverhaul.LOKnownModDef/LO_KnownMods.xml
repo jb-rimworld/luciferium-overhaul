@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LO_Known_BetterLuciferium.description>Ersetzt: Die Voreinstellung „Besseres Luciferium“ nutzt dieselben Werte. Deaktivieren; beide zusammen schreiben dieselben Werte doppelt und verwirren die Einstellungen.</LO_Known_BetterLuciferium.description>
+  <LO_Known_LHM.description>Ersetzt: Ihre Heilung wird beim Start von Luciferium entfernt, ihre nachwachsenden Gliedmaßen bleiben unangetastet. Deaktivieren.</LO_Known_LHM.description>
+  <LO_Known_MoodBoost.description>Ersetzt: Ihr Stimmungsgedanke addiert sich zu unserem. Deaktivieren oder den Stimmungsbonus hier auf 0 setzen.</LO_Known_MoodBoost.description>
+  <LO_Known_LuciferiumExpansion.description>Arbeitet zusammen: Sie stellt die Droge her, diese Mod bestimmt, was die Droge tut. Ihre eigenen Drogen bleiben unverändert.</LO_Known_LuciferiumExpansion.description>
+  <LO_Known_LuciferiumCraftable.description>Arbeitet zusammen: Sie fügt ein Rezept hinzu, diese Mod stimmt das Ergebnis ab.</LO_Known_LuciferiumCraftable.description>
+  <LO_Known_LuciferiumProduction.description>Arbeitet zusammen: Sie fügt ein Rezept hinzu, diese Mod stimmt das Ergebnis ab.</LO_Known_LuciferiumProduction.description>
+  <LO_Known_LuciferiumAmbrosiaGenes.description>Bringt eigene Luciferium-Gene mit. Unsere teilen das Ausschluss-Tag Addiction_Luciferium, ein Pawn trägt also ein Abhängigkeits- oder Immunitäts-Gen, nicht zwei. Das Abklingen gilt auch für ihr Immunitäts-Gen.</LO_Known_LuciferiumAmbrosiaGenes.description>
+  <LO_Known_HAR.description>Fremde Rassen mit eigenem Körper nutzen standardmäßig die Vanilla-Heilung von Luciferium. Jede Rasse lässt sich auf Voll, Vanilla oder Aus stellen.</LO_Known_HAR.description>
+  <LO_Known_HBG2.description>Arbeitet zusammen: Die Betten erkennen, dass Luciferium oder die Mechaniten-Gene den Pawn schon heilen, und heilen dieselbe Narbe nicht doppelt.</LO_Known_HBG2.description>
+</LanguageData>
