@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Loaded only with Ideology (LoadFolders.xml). Harmony-free: the pill event is recorded by CompLOLuciferium,
+     situational thoughts come from our ThoughtWorker_Precept classes. Thought strengths are scaled live by the
+     settings (all ThoughtDefs whose defName starts with LO_Ideo_). -->
+<Defs>
+
+  <IssueDef>
+    <defName>LO_Luciferium</defName>
+    <label>luciferium</label>
+    <iconPath>UI/LO/Issues/Luciferium</iconPath>
+  </IssueDef>
+
+  <!-- ================================================================== precepts -->
+
+  <PreceptDef>
+    <defName>LO_Luciferium_Abhorrent</defName>
+    <issue>LO_Luciferium</issue>
+    <label>abhorrent</label>
+    <description>Luciferium is a leash made of machines. Whoever swallows it has sold the body to a pharmacy and will die the day the pharmacy closes.</description>
+    <impact>Medium</impact>
+    <displayOrderInIssue>20</displayOrderInIssue>
+    <displayOrderInImpact>100</displayOrderInImpact>
+    <defaultSelectionWeight>0.15</defaultSelectionWeight>
+    <associatedMemes>
+      <li>FleshPurity</li>
+    </associatedMemes>
+    <conflictingMemes>
+      <li>Transhumanist</li>
+    </conflictingMemes>
+    <comps>
+      <li Class="PreceptComp_SelfTookMemoryThought">
+        <eventDef>LO_IngestedLuciferium</eventDef>
+        <thought>LO_Ideo_TookLuciferium_Abhorrent</thought>
+      </li>
+      <li Class="PreceptComp_KnowsMemoryThought">
+        <eventDef>LO_IngestedLuciferium</eventDef>
+        <thought>LO_Ideo_TookLuciferium_Know_Abhorrent</thought>
+      </li>
+      <li Class="PreceptComp_SituationalThought">
+        <thought>LO_Ideo_OnLuciferium_Abhorrent</thought>
+      </li>
+      <li Class="PreceptComp_SituationalThought">
+        <thought>LO_Ideo_OnLuciferium_Abhorrent_Social</thought>
+      </li>
+    </comps>
+  </PreceptDef>
+
+  <PreceptDef>
+    <defName>LO_Luciferium_Tolerated</defName>
+    <issue>LO_Luciferium</issue>
+    <label>tolerated</label>
+    <description>Luciferium is medicine with a subscription model. Whether to sign is a private matter.</description>
+    <impact>Low</impact>
+    <displayOrderInIssue>10</displayOrderInIssue>
+    <displayOrderInImpact>100</displayOrderInImpact>
+    <defaultSelectionWeight>1</defaultSelectionWeight>
+  </PreceptDef>
+
+  <PreceptDef>
+    <defName>LO_Luciferium_Communion</defName>
+    <issue>LO_Luciferium</issue>
+    <label>communion</label>
+    <description>The mechanites are a congregation in the blood. Each pill is a vow, each dose a sacrament, and those who have not taken it yet are still outside the door.</description>
+    <impact>Medium</impact>
+    <displayOrderInIssue>0</displayOrderInIssue>
+    <displayOrderInImpact>100</displayOrderInImpact>
+    <defaultSelectionWeight>0.15</defaultSelectionWeight>
+    <associatedMemes>
+      <li>Transhumanist</li>
+    </associatedMemes>
+    <conflictingMemes>
+      <li>FleshPurity</li>
+    </conflictingMemes>
+    <!-- Cannot sit next to "drug use: prohibited" (that precept gets the same tag by patch). -->
+    <exclusionTags>
+      <li>LO_LuciferiumCommunion</li>
+    </exclusionTags>
+    <comps>
+      <li Class="PreceptComp_SelfTookMemoryThought">
+        <eventDef>LO_IngestedLuciferium</eventDef>
+        <thought>LO_Ideo_TookLuciferium_Communion</thought>
+      </li>
+      <li Class="PreceptComp_SituationalThought">
+        <thought>LO_Ideo_OnLuciferium_Communion</thought>
+      </li>
+      <li Class="PreceptComp_SituationalThought">
+        <thought>LO_Ideo_NotOnLuciferium_Communion</thought>
+      </li>
+      <li Class="PreceptComp_SituationalThought">
+        <thought>LO_Ideo_OnLuciferium_Communion_Social</thought>
+      </li>
+    </comps>
+  </PreceptDef>
+
+  <!-- ================================================================== thoughts: abhorrent -->
+
+  <ThoughtDef>
+    <defName>LO_Ideo_TookLuciferium_Abhorrent</defName>
+    <durationDays>6</durationDays>
+    <stages>
+      <li>
+        <label>took luciferium</label>
+        <description>I swallowed the devil's pill. Every day from now on belongs to whoever sells it.</description>
+        <baseMoodEffect>-10</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>LO_Ideo_TookLuciferium_Know_Abhorrent</defName>
+    <thoughtClass>Thought_MemorySocial</thoughtClass>
+    <durationDays>10</durationDays>
+    <stackLimit>100</stackLimit>
+    <stackLimitForSameOtherPawn>3</stackLimitForSameOtherPawn>
+    <stages>
+      <li>
+        <label>took luciferium</label>
+        <baseOpinionOffset>-8</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>LO_Ideo_OnLuciferium_Abhorrent</defName>
+    <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium</workerClass>
+    <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
+    <stages>
+      <li>
+        <label>mechanites in my blood</label>
+        <description>Something that is not me lives in my veins and keeps me working. I can feel it counting the days to the next dose.</description>
+        <baseMoodEffect>-6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>LO_Ideo_OnLuciferium_Abhorrent_Social</defName>
+    <thoughtClass>Thought_SituationalSocial</thoughtClass>
+    <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium_Social</workerClass>
+    <stages>
+      <li>
+        <label>luciferium user</label>
+        <baseOpinionOffset>-10</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- ================================================================== thoughts: communion -->
+
+  <ThoughtDef>
+    <defName>LO_Ideo_TookLuciferium_Communion</defName>
+    <durationDays>3</durationDays>
+    <stages>
+      <li>
+        <label>renewed the communion</label>
+        <description>Another dose, another vow kept. The mechanites and I understand each other.</description>
+        <baseMoodEffect>6</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>LO_Ideo_OnLuciferium_Communion</defName>
+    <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium</workerClass>
+    <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
+    <stages>
+      <li>
+        <label>in communion</label>
+        <description>The congregation in my blood is working. I am mended, improved and spoken for.</description>
+        <baseMoodEffect>4</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>LO_Ideo_NotOnLuciferium_Communion</defName>
+    <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LONotOnLuciferium</workerClass>
+    <doNotApplyToQuestLodgers>true</doNotApplyToQuestLodgers>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <stages>
+      <li>
+        <label>outside the communion</label>
+        <description>Everyone I believe in carries the mechanites. I am still waiting at the door with an unscarred, unimproved body.</description>
+        <baseMoodEffect>-3</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <ThoughtDef>
+    <defName>LO_Ideo_OnLuciferium_Communion_Social</defName>
+    <thoughtClass>Thought_SituationalSocial</thoughtClass>
+    <workerClass>LuciferiumOverhaul.ThoughtWorker_Precept_LOOnLuciferium_Social</workerClass>
+    <stages>
+      <li>
+        <label>fellow communicant</label>
+        <baseOpinionOffset>6</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

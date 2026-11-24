@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+  <!-- "Drug use: prohibited" and "Luciferium: communion" exclude each other (PreceptDef.exclusionTags across issues). -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/PreceptDef[defName="DrugUse_Prohibited"]/exclusionTags</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/PreceptDef[defName="DrugUse_Prohibited"]/exclusionTags</xpath>
+      <value>
+        <li>LO_LuciferiumCommunion</li>
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/PreceptDef[defName="DrugUse_Prohibited"]</xpath>
+      <value>
+        <exclusionTags>
+          <li>LO_LuciferiumCommunion</li>
+        </exclusionTags>
+      </value>
+    </nomatch>
+  </Operation>
+
+</Patch>
