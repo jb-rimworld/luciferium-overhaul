@@ -48,26 +48,24 @@
 Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested. On 1.6 the previous version 1.x stays as it was.
 
 == WHAT IT DOES ==
-- Presets Vanilla, Better Luciferium (default), Crazy and Cheat; change any value and the window shows "Custom". Changes apply at once.
-- Mood and body: mood bonus, pain, the eight body buffs while high.
-- Dose and withdrawal: how long a dose lasts, whether withdrawal kills, berserk and pain.
-- Healing: scars, old wounds, chronic and toxic conditions, worst first. Chronic illness such as dementia stops getting worse. Optional age reversal and cure of other addictions.
-- Limb regrowth: lost limbs and organs grow back, cost food, and pause while the pawn starves. Surgically removed parts, blinding rituals and ritual scars stay as they are.
-- Biotech: five mechanite genes (dependency, impervious, host, regeneration, stable) and the Luciferian xenotype. The genes turn up in genepacks now and then (gene assembler); NPCs are never born Luciferian unless you switch that on.
+- Presets Vanilla, Better Luciferium (default), Crazy and Cheat. Changes apply at once.
+- Mood, pain and body buffs while high; how long a dose lasts; whether withdrawal kills.
+- Healing of scars, old wounds, chronic and toxic conditions, worst first; dementia and the like stop getting worse.
+- Lost limbs and organs grow back and cost food. Surgically removed parts and ritual scars stay.
+- Biotech: five mechanite genes and the Luciferian xenotype; the genes turn up in genepacks now and then, never on NPCs unless you allow it.
 - Ideology: the issue Luciferium with the precepts abhorrent, tolerated and communion.
-- Alien races: healing mode per race (full, vanilla, off), with a searchable list on the Alien races page. Races with their own body heal fully by default, as in 1.x.
-- Every area can be switched off. Settings are per save; the mod settings are the template for new games.
+- Alien races heal fully by default, as in 1.x; each race can be set to full, vanilla or off.
+- Every area can be switched off. Settings are per save.
 
 == COMPATIBILITY ==
 - Needs Harmony and JB Framework on 1.7.
-- Hospital Beds Gen 2 sees that the pawn is already being healed and does not cure the same scar twice.
-- Luci Heals More's regrowing limbs are respected. Luciferium Expansion and craftable Luciferium mods work alongside; the settings page "Luciferium mods" lists every related mod this one knows.
-- Safe to add to a running save. Removing it from a running save: in the mod settings, press "Prepare for removal" on the pages Limb regrowth, Mechanite genes and Precepts (regrowing limbs are finished, the genes, the Luciferian xenotype and the luciferium precepts are taken out), save, then remove the mod. Without that step the first load shows red errors for every pawn with a mechanite gene or a regrowing limb and for an adopted luciferium precept, and limbs still regrowing are whole at once.
+- Hospital Beds Gen 2 does not cure the same scar twice.
+- Safe to add to a running save.
+- Removing it: press "Prepare for removal" on the settings pages Limb regrowth, Mechanite genes and Precepts, save, then remove the mod; the save then loads without a single red error. Without that step the first load shows red errors for the mechanite genes, regrowing limbs and luciferium precepts in the save; the game drops them, limbs still regrowing are whole at once, and the colony plays on.
 - Multiplayer: not supported, untested.
 
 == CREDITS ==
 Better Luciferium, Luci Heals More and Luciferium Mood Boost came first and set the standard. The age-reversal idea comes from Luci Heals More.
 
-== TRANSPARENCY ==
-Built with the help of Claude Code, an AI coding assistant. Copyright Julius Berger, MIT licence. Source: github.com/jb-rimworld/luciferium-overhaul</description>
+Built with the help of Claude Code, an AI coding assistant. Copyright Julius Berger, MIT licence. Source: https://github.com/jb-rimworld/luciferium-overhaul</description>
 </ModMetaData>
