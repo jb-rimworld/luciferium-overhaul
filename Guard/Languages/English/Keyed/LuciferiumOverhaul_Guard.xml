@@ -6,7 +6,7 @@
   <LuciferiumOverhaul.Guard.Many>These mods were updated and now need the free mod {0}. Without it they are switched off:</LuciferiumOverhaul.Guard.Many>
   <LuciferiumOverhaul.Guard.ManyLine>{0}: a colony saved now would lose {1}.</LuciferiumOverhaul.Guard.ManyLine>
   <LuciferiumOverhaul.Guard.LossDefault>everything this mod added</LuciferiumOverhaul.Guard.LossDefault>
-  <LuciferiumOverhaul.Guard.Free>{0} is free and adds nothing of its own. Installing it takes a moment; the game then restarts once and everything is back.</LuciferiumOverhaul.Guard.Free>
+  <LuciferiumOverhaul.Guard.Free>{0} is free and adds nothing of its own. This takes a moment; the game then restarts once and everything is back.</LuciferiumOverhaul.Guard.Free>
   <LuciferiumOverhaul.Guard.InstalledOff>{0} is already installed, but switched off.</LuciferiumOverhaul.Guard.InstalledOff>
   <LuciferiumOverhaul.Guard.Install>Install {0} and restart</LuciferiumOverhaul.Guard.Install>
   <LuciferiumOverhaul.Guard.Enable>Switch on {0} and restart</LuciferiumOverhaul.Guard.Enable>
