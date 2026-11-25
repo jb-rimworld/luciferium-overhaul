@@ -231,6 +231,164 @@ namespace LuciferiumOverhaul.Tests
         }
     }
 
+    // lo.genes.stock: genepacks in real trader stock (orbital, caravan and settlement traders that sell genepacks) follow the genepack
+    // switch: on, our genes turn up now and then; off, never. The traders' own pawns never carry our genes.
+    internal sealed class GeneStockSuite : LOGeneSuite
+    {
+        public override string Name => "lo.genes.stock";
+        public override int MaxTicks => 6000;
+
+        private static (int packs, int hits) Stock(List<TraderKindDef> kinds, Faction faction, int wantPacks, bool stopAtHit, HashSet<GeneDef> ours)
+        {
+            int packs = 0, hits = 0, rounds = 0;
+            var tile = Find.AnyPlayerHomeMap?.Tile ?? RimWorld.Planet.PlanetTile.Invalid;
+            while (packs < wantPacks && rounds++ < 4000 && !(stopAtHit && hits > 0))
+                foreach (var tk in kinds)
+                    foreach (var sg in tk.stockGenerators)
+                    {
+                        if (!sg.HandlesThingDef(ThingDefOf.Genepack)) continue;
+                        foreach (var th in sg.GenerateThings(tile, faction))
+                        {
+                            if (th is Genepack gp)
+                            {
+                                packs++;
+                                if (gp.GeneSet?.GenesListForReading.Any(ours.Contains) == true) hits++;
+                            }
+                            th.Destroy();
+                        }
+                    }
+            return (packs, hits);
+        }
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            if (!ModsConfig.BiotechActive) { t.Note("Biotech not active: no genepacks"); yield break; }
+            Save();
+            try
+            {
+                Better();
+                foreach (var w in t.Frames(3)) yield return w;
+                LOGenes.Resolve();
+                var ours = OurGenes.Select(n => DefDatabase<GeneDef>.GetNamed(n)).ToHashSet();
+                var kinds = DefDatabase<TraderKindDef>.AllDefs.Where(k => k.stockGenerators != null && k.stockGenerators.Any(g => g.HandlesThingDef(ThingDefOf.Genepack))).ToList();
+                t.Check(kinds.Count > 0, kinds.Count + " trader kinds sell genepacks: " + string.Join(", ", kinds.Select(k => k.defName)));
+                var faction = Find.FactionManager.AllFactions.FirstOrDefault(f => !f.IsPlayer && f.def.humanlikeFaction && !f.Hidden);
+                var (packs, hits) = Stock(kinds, faction, 4000, true, ours);
+                t.Check(hits > 0, "default (genepacks on): trader stock carries one of our genes now and then (" + hits + " in " + packs + " stocked genepacks)");
+                Set("genesInGenepacks", false);
+                foreach (var w in t.Frames(3)) yield return w;
+                (packs, hits) = Stock(kinds, faction, 800, false, ours);
+                t.Check(packs >= 800 && hits == 0, "genepacks switched off: " + packs + " stocked genepacks, none with our genes");
+                Set("genesInGenepacks", true);
+                foreach (var w in t.Frames(3)) yield return w;
+
+                // the traders themselves (caravan pawns of every trading faction): never ours
+                int pawns = 0, bad = 0;
+                foreach (var f in Find.FactionManager.AllFactions.Where(f => !f.IsPlayer && f.def.humanlikeFaction && f.def.caravanTraderKinds != null && f.def.caravanTraderKinds.Count > 0))
+                {
+                    var kind = f.def.basicMemberKind ?? PawnKindDefOf.Villager;
+                    for (int i = 0; i < 25; i++)
+                    {
+                        Pawn p = null;
+                        try { p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, f, forceGenerateNewPawn: true, canGeneratePawnRelations: false)); }
+                        catch (Exception e) { t.Note("could not generate " + kind.defName + ": " + e.Message); break; }
+                        pawns++;
+                        if (p.genes != null && (p.genes.GenesListForReading.Any(g => ours.Contains(g.def)) || p.genes.Xenotype == LOGenes.Luciferian)) bad++;
+                        try { p.Destroy(); } catch { }
+                    }
+                }
+                t.Check(pawns >= 25 && bad == 0, pawns + " trader faction pawns: none carries our genes or is a Luciferian");
+            }
+            finally { Restore(); }
+        }
+    }
+
+    // lo.biosculpter: the Ideology biosculpter's healing cycles (medic and regeneration) on a pawn whose arm is regrowing: the cycle heals
+    // what vanilla heals (a fresh cut, a scar with regeneration), the regrowing arm keeps regrowing (no whole limb for one cycle).
+    internal sealed class BiosculpterSuite : LOGeneSuite
+    {
+        public override string Name => "lo.biosculpter";
+        public override int MaxTicks => 3000;
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            if (!ModsConfig.IdeologyActive || ThingDefOf.BiosculpterPod == null) { t.Note("Ideology not active: no biosculpter"); yield break; }
+            Save();
+            try
+            {
+                Better();
+                foreach (var w in t.Frames(3)) yield return w;
+                var pod = ThingMaker.MakeThing(ThingDefOf.BiosculpterPod, GenStuff.DefaultStuffFor(ThingDefOf.BiosculpterPod)) as ThingWithComps;
+                var cycles = pod?.AllComps.OfType<CompBiosculpterPod_HealingCycle>().ToList() ?? new List<CompBiosculpterPod_HealingCycle>();
+                t.Check(cycles.Count >= 2, "the pod has " + cycles.Count + " healing cycles (" + string.Join(", ", cycles.Select(c => c.GetType().Name)) + ")");
+                foreach (var cycle in cycles)
+                {
+                    var p = NewPawn();
+                    GenSpawn.Spawn(p, t.FreeCellNearCenter(), t.Map);
+                    var arm = Part(p, "Arm");
+                    Missing(p, arm, HediffDefOf.Cut);
+                    var comp = HealComp(GiveHigh(p));
+                    for (int i = 0; i < 5 && !p.health.hediffSet.HasHediff(LOApi.RegrowingDef); i++) Proc(p, comp);
+                    var rg = p.health.hediffSet.GetFirstHediffOfDef(LOApi.RegrowingDef);
+                    var otherLeg = p.RaceProps.body.AllParts.First(x => x.def.defName == "Leg");
+                    var fresh = (Hediff_Injury)HediffMaker.MakeHediff(HediffDefOf.Cut, p, otherLeg);
+                    fresh.Severity = 2f; p.health.AddHediff(fresh, otherLeg);
+                    float sev = rg?.Severity ?? -1f;
+                    cycle.CycleCompleted(p);
+                    var after = p.health.hediffSet.GetFirstHediffOfDef(LOApi.RegrowingDef);
+                    t.Check(rg != null && after == rg && Mathf.Abs(after.Severity - sev) < 0.001f && p.health.hediffSet.PartIsMissing(arm) == false,
+                        cycle.GetType().Name + ": the arm is still regrowing after the cycle (missing HP " + sev.ToString("0.0") + " → " + (after?.Severity ?? -1f).ToString("0.0") + ")");
+                    t.Check(!p.health.hediffSet.hediffs.Contains(fresh), cycle.GetType().Name + ": the cycle still heals what vanilla heals (a fresh cut on the leg)");
+                    for (int i = 0; i < 3; i++) Proc(p, comp);
+                    t.Check(p.health.hediffSet.HasHediff(LOApi.RegrowingDef) || !p.health.hediffSet.PartIsMissing(arm), cycle.GetType().Name + ": regrowth goes on after the cycle");
+                    p.DeSpawn();
+                }
+                pod?.Destroy();
+            }
+            finally { Restore(); }
+        }
+    }
+
+    // lo.compat.hbg2 (explicit; run with Hospital Beds Gen 2 as an extra mod): the beds see that luciferium or the mechanite genes
+    // already heal a pawn (HBG2Core.ExternalPermanentHealerActive), so the same scar is not cured twice; our compat entry is healthy.
+    internal sealed class Hbg2Suite : LOGeneSuite
+    {
+        public override string Name => "lo.compat.hbg2";
+        public override int MaxTicks => 3000;
+        public override bool ExplicitOnly => true;
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            bool active = KitDetect.IsActive("juliusberger.hospitalbedsgen2");
+            t.Check(active, "Hospital Beds Gen 2 is active in this run");
+            if (!active) yield break;
+            var m = GenTypes.GetTypeInAnyAssembly("HospitalBedsGen2.HBG2Core")?.GetMethod("ExternalPermanentHealerActive", BindingFlags.Public | BindingFlags.Static);
+            t.Check(m != null, "HBG2Core.ExternalPermanentHealerActive exists");
+            if (m == null) yield break;
+            Save();
+            try
+            {
+                Better();
+                foreach (var w in t.Frames(3)) yield return w;
+                bool Ext(Pawn p) => (bool)m.Invoke(null, new object[] { p });
+                var plain = NewPawn();
+                t.Check(!Ext(plain), "a pawn without luciferium: the beds heal it themselves");
+                var user = NewPawn(); GiveHigh(user);
+                t.Check(Ext(user), "a pawn on luciferium: the beds leave its scars to the mechanites");
+                if (ModsConfig.BiotechActive)
+                {
+                    LOGenes.Resolve();
+                    var host = NewPawnWith(LOGenes.Host);
+                    GenSpawn.Spawn(host, t.FreeCellNearCenter(), t.Map);
+                    yield return 300;
+                    t.Check(host.health.hediffSet.HasHediff(LOGenes.HostHediff) && Ext(host), "a mechanite host carrier: its native mechanites count as the healer too");
+                    host.DeSpawn();
+                }
+            }
+            finally { Restore(); }
+        }
+    }
+
     // lo.review.ui: texts a new player reads first (welcome card, About page, settings descriptions).
     internal sealed class ReviewUiSuite : LOSuite
     {

@@ -45,7 +45,7 @@
   </incompatibleWith>
   <description>Luciferium, the drug that makes colonists stronger and kills them the moment the pharmacy runs dry, with every number in one settings window. Replaces Better Luciferium, Luci Heals More and Luciferium Mood Boost: disable those three.
 
-Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (1.6 keeps the previous 1.x version).
+Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested. On 1.6 the previous version 1.x stays as it was.
 
 == WHAT IT DOES ==
 - Presets Vanilla, Better Luciferium (default), Crazy and Cheat; change any value and the window shows "Custom". Changes apply at once.
@@ -55,7 +55,7 @@ Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (1.6
 - Limb regrowth: lost limbs and organs grow back, cost food, and pause while the pawn starves. Surgically removed parts, blinding rituals and ritual scars stay as they are.
 - Biotech: five mechanite genes (dependency, impervious, host, regeneration, stable) and the Luciferian xenotype. The genes turn up in genepacks now and then (gene assembler); NPCs are never born Luciferian unless you switch that on.
 - Ideology: the issue Luciferium with the precepts abhorrent, tolerated and communion.
-- Alien races: healing mode per race (full, vanilla, off), with a searchable list. Races with their own body heal fully by default, as in 1.x.
+- Alien races: healing mode per race (full, vanilla, off), with a searchable list on the Alien races page. Races with their own body heal fully by default, as in 1.x.
 - Every area can be switched off. Settings are per save; the mod settings are the template for new games.
 
 == COMPATIBILITY ==
