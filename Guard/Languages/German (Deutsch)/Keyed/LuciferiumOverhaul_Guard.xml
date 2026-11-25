@@ -28,5 +28,5 @@
   <LuciferiumOverhaul.Guard.SteamSlow>Steam hat {0} nicht rechtzeitig heruntergeladen.</LuciferiumOverhaul.Guard.SteamSlow>
   <LuciferiumOverhaul.Guard.AutoFailed>Die automatische Installation hat nicht geklappt.</LuciferiumOverhaul.Guard.AutoFailed>
   <LuciferiumOverhaul.Guard.Manual>{0} von Hand installieren: Die eben geöffnete Seite hat den Download. Entpacke ihn und lege den Ordner in deinen Mods-Ordner:\n{1}\nStarte RimWorld dann neu und schalte {0} im Mod-Menü ein, direkt über {2}.</LuciferiumOverhaul.Guard.Manual>
-  <LuciferiumOverhaul.Guard.Loss>ihre Mechaniten-Gene, ihre Luciferium-Gebote und ihre Einstellungen</LuciferiumOverhaul.Guard.Loss>
+  <LuciferiumOverhaul.Guard.Loss>ihre Mechaniten-Gene, Luciferium-Gebote und Einstellungen</LuciferiumOverhaul.Guard.Loss>
 </LanguageData>
