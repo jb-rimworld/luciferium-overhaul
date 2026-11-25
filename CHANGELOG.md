@@ -1,8 +1,8 @@
 # Changelog
 
 ## 2.0.0 (2026-11-25)
-- RimWorld 1.7. The 1.6 build stays the previous version 1.x (best effort, untested).
-- Needs Harmony and JB Framework on 1.7.
+- Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested: 1.6 now gets the same version 2.0 (compiled against the 1.6 reference assemblies, never run in a 1.6 game).
+- Needs Harmony and JB Framework (on 1.6 too).
 - New settings window: sidebar, search, presets Vanilla, Better Luciferium (default), Crazy and Cheat with a "Custom" marker, typed numbers, reset per row and per page.
 - Settings are per save. The mod settings outside a game are the template for new colonies. Your old settings are taken over automatically (a backup of the old file is kept).
 - Areas you can switch off as a whole: mood and body, healing, limb regrowth, mechanite genes, precepts, alien races. Switching an area off stops new effects; what already exists finishes, unless "Switched-off areas also stop working" is on.

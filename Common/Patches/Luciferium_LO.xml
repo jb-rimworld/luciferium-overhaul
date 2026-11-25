@@ -13,28 +13,54 @@
   </Operation>
 
   <!-- Anomaly: ghouls (every mutant) lose our mechanites and regrowing limbs like they lose the vanilla luciferium hediffs,
-       and our mechanite genes stop working in them. The lists live in the abstract parent BaseMutantEntity (1.7), which
-       Ghoul inherits from; patching the parent keeps the Ghoul's own lists merged as vanilla does. -->
+       and our mechanite genes stop working in them. The lists live in the abstract parent BaseMutantEntity, which Ghoul
+       inherits from; patching the parent keeps the Ghoul's own lists merged as vanilla does. Each list is added when the
+       parent lacks it (the 1.6 build is compile-only and its Data was never seen here), so the patch never fails. -->
   <Operation Class="PatchOperationFindMod">
     <mods>
       <li>Anomaly</li>
     </mods>
     <match Class="PatchOperationSequence">
       <operations>
-        <li Class="PatchOperationAdd">
+        <li Class="PatchOperationConditional">
           <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/removesHediffs</xpath>
-          <value>
-            <li>LO_HostMechanites</li>
-            <li>LO_RegrowingBodypart</li>
-          </value>
+          <match Class="PatchOperationAdd">
+            <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/removesHediffs</xpath>
+            <value>
+              <li>LO_HostMechanites</li>
+              <li>LO_RegrowingBodypart</li>
+            </value>
+          </match>
+          <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
+            <value>
+              <removesHediffs>
+                <li>LO_HostMechanites</li>
+                <li>LO_RegrowingBodypart</li>
+              </removesHediffs>
+            </value>
+          </nomatch>
         </li>
-        <li Class="PatchOperationAdd">
+        <li Class="PatchOperationConditional">
           <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/disablesGenes</xpath>
-          <value>
-            <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
-            <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
-            <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
-          </value>
+          <match Class="PatchOperationAdd">
+            <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/disablesGenes</xpath>
+            <value>
+              <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
+              <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
+              <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
+            </value>
+          </match>
+          <nomatch Class="PatchOperationAdd">
+            <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
+            <value>
+              <disablesGenes>
+                <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
+                <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
+                <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
+              </disablesGenes>
+            </value>
+          </nomatch>
         </li>
       </operations>
     </match>

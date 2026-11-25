@@ -5,23 +5,25 @@ withdrawal, healing of scars and chronic illness, limb regrowth and age reversal
 Crazy and Cheat. With Biotech it adds five mechanite genes and the Luciferian xenotype, with Ideology the issue Luciferium with three
 precepts. It replaces Better Luciferium, Luci Heals More and Luciferium Mood Boost.
 
-Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (1.6 keeps the previous version 1.x).
+Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (same 2.0 source, compiled against the 1.6 reference
+assemblies, never run in a 1.6 game).
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3819558420
 - Source: https://github.com/jb-rimworld/luciferium-overhaul
-- Needs on 1.7: Harmony and JB Framework (`juliusberger.jbframework`).
+- Needs (1.7 and 1.6): Harmony and JB Framework (`juliusberger.jbframework`).
 - Licence: MIT (see `LICENSE`).
 
 ## Layout
-- `Common/` content for 1.7+ (Defs, Patches, Languages, Textures); `Common/Biotech` and `Common/Ideology` load only with that DLC
+- `Common/` content for 1.6 and 1.7 (Defs, Patches, Languages, Textures); `Common/Biotech` and `Common/Ideology` load only with that DLC
   (`LoadFolders.xml`), so their German DefInjected never errors without the DLC.
 - `1.7/Assemblies/LuciferiumOverhaul.dll` built from `Source/LuciferiumOverhaul` (no Harmony patches of its own).
-- `1.6/Root` + `1.6/` frozen 1.x state of 24.11.2026 (checksums in `Source/Frozen16.sha256`). Do not edit.
+- `1.6/Assemblies/LuciferiumOverhaul.dll` built from the same source for 1.6 (net472, Krafs.Rimworld.Ref 1.6.4871, no `#if` shims;
+  compile-only). The frozen 1.x state of 24.11.2026 (`1.6/Root`, `Source/Frozen16.sha256`) was removed on 25.11.2026; git keeps it.
 
 ## Build and test
 ```
 export PATH="$HOME/.dotnet:$PATH"
-../JBFramework/tools/jbmod LuciferiumOverhaul build              # 1.7 into 1.7/Assemblies (1.6 frozen, not rebuilt)
+../JBFramework/tools/jbmod LuciferiumOverhaul build              # 1.7 into 1.7/Assemblies, then 1.6 (compile-only)
 ../JBFramework/tools/jbmod LuciferiumOverhaul test all            # every suite in the real game (offscreen, muted)
 ../JBFramework/tools/jbmod LuciferiumOverhaul saveload lo_sl --build lo.saveprep --load lo.savecheck
 ../JBFramework/tools/jbmod LuciferiumOverhaul removal lo_sl       # load that save without the mod

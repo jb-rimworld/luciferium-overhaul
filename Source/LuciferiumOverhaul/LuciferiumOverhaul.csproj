@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Luciferium Overhaul 2.x on JB Framework. Build: ../../../JBFramework/tools/jbmod LuciferiumOverhaul build
-       (1.7 net10.0 into ../../1.7/Assemblies; 1.6 stays frozen at the 24.11.2026 state, see Source/Frozen16.sha256). -->
+       (1.7 net10.0 into ../../1.7/Assemblies, then 1.6 net472 into ../../1.6/Assemblies, compile-only). -->
   <PropertyGroup>
     <AssemblyName>LuciferiumOverhaul</AssemblyName>
     <RootNamespace>LuciferiumOverhaul</RootNamespace>
