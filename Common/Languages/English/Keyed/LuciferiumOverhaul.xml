@@ -36,7 +36,7 @@
   <LO_On>on</LO_On>
   <LO_Off>off</LO_Off>
   <LO_Page_Search>Search</LO_Page_Search>
-  <LO_Page_RacesIntro>Healing per humanlike race. Full: this mod's engine. Vanilla healing: one random cure every 15 to 30 days, nothing else. Off: no luciferium healing (buffs, mood and withdrawal still apply). Races without an own entry use the default of the Alien races page.</LO_Page_RacesIntro>
+  <LO_Page_RacesIntro>Healing per humanlike race. Full: this mod's engine. Vanilla healing: one random cure every 15 to 30 days, nothing else. Off: no luciferium healing (buffs, mood and withdrawal still apply). Races without an own entry use the default above.</LO_Page_RacesIntro>
   <LO_Page_RaceCol>Race (mod)</LO_Page_RaceCol>
   <LO_Page_ModeCol>Healing</LO_Page_ModeCol>
   <LO_Page_NoRaces>No race matches the search.</LO_Page_NoRaces>
@@ -59,8 +59,6 @@
   <LO_GeneFxHealsGradual>Every {TIME}, heals one old wound or chronic condition by about {PCT} of the body part's health (several events per scar).</LO_GeneFxHealsGradual>
   <LO_GeneFxRegenHealsGradual>Every {TIME}, as often as the drug, heals one old wound or chronic condition by about {PCT} of the body part's health.</LO_GeneFxRegenHealsGradual>
   <LO_GeneFxRegenBuffs>Body capacities stay at the host's {PCT} of the luciferium buffs.</LO_GeneFxRegenBuffs>
-  <LO_FirstStartPitch>Luciferium Overhaul decides what the drug does in this colony: mood, healing, limb regrowth, withdrawal. Four starts: Vanilla, Better Luciferium (the gentle default), Crazy and Cheat. Everything can be changed later in Mod settings.</LO_FirstStartPitch>
-  <LO_Page_RacesAllSaves>This list is shared by all saves (it is kept in the mod settings, not in the save).</LO_Page_RacesAllSaves>
   <LO_Page_ModsIntro>Other Luciferium mods this mod knows. Replaced mods should be disabled; the others work alongside. Active ones are highlighted.</LO_Page_ModsIntro>
   <LO_Page_ModActive>active</LO_Page_ModActive>
   <LO_Page_ModAbsent>not installed</LO_Page_ModAbsent>

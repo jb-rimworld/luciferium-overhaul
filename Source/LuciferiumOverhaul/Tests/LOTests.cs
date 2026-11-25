@@ -45,13 +45,6 @@ namespace LuciferiumOverhaul.Tests
         protected void Set(string field, float v) => K.Set("lo." + field, v);
         protected void Set(string field, bool v) => K.Set("lo." + field, v);
 
-        // The framework delivers changes once per drawn frame (FrameworkGame.GameComponentUpdate): wait for real frames.
-        protected static IEnumerable<int> Frames(int frames)
-        {
-            int until = Time.frameCount + frames, guard = 0;
-            while (Time.frameCount < until && guard++ < 3000) yield return 1;
-        }
-
         protected Pawn NewPawn()
         {
             var req = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, canGeneratePawnRelations: false,
@@ -109,15 +102,11 @@ namespace LuciferiumOverhaul.Tests
 
         protected static bool Has(Pawn p, Hediff h) => p.health.hediffSet.hediffs.Contains(h);
 
-        // The framework's own "which preset matches" (Custom = none), read through reflection: test code only.
-        // FW-REQUEST: public KitMod.MatchingPreset() (handoff/FW_requests/LuciferiumOverhaul.md #5).
-        protected string MatchingPreset()
-        {
-            var reg = typeof(KitMod).GetField("Presets", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(K);
-            var m = reg?.GetType().GetMethod("Matching", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            var preset = m?.Invoke(reg, new object[] { K.Current }) as KitPreset;
-            return preset?.Id ?? "custom";
-        }
+        // The framework's "which preset matches" (Custom = none).
+        protected string MatchingPreset() => K.MatchingPreset()?.Id ?? "custom";
+
+        // Screenshot names: lo_<what>_<language folder> (EN and DE runs share one folder name pattern).
+        protected static string LOShot(string name) => "lo_" + name + "_" + LanguageDatabase.activeLanguage.folderName;
 
         protected static float Cap(HediffStage st, string cap) => st?.capMods?.FirstOrDefault(m => m.capacity.defName == cap)?.offset ?? float.NaN;
         protected static bool Near(float a, float b, float eps = 0.0001f) => Mathf.Abs(a - b) <= eps;
@@ -137,7 +126,7 @@ namespace LuciferiumOverhaul.Tests
             {
                 // vanilla originals, recorded at startup by the ledger: read them back by switching mood off
                 K.Current.SetSection(LOMod.SecMood, false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var high = LODefApplier.FirstStage(LODefApplier.LuciHigh);
                 t.Check(Near(high.painFactor, 0.8f) && Near(Cap(high, "Consciousness"), 0.10f) && Near(Cap(high, "BloodFiltration"), 0.70f),
                     "mood area off: luciferium high has the vanilla numbers (pain " + high.painFactor + ", consciousness " + Cap(high, "Consciousness") + ")");
@@ -149,7 +138,7 @@ namespace LuciferiumOverhaul.Tests
                 {
                     int applied = LODefApplier.ApplyCount;
                     LOPresets.Apply(K.Current, v);
-                    foreach (var w in Frames(3)) yield return w;
+                    foreach (var w in t.Frames(3)) yield return w;
                     t.Check(LODefApplier.ApplyCount == applied + 1, id + ": defs written exactly once for the whole preset (" + (LODefApplier.ApplyCount - applied) + ")");
                     t.Check(MatchingPreset() == id, id + ": the window shows this preset (" + MatchingPreset() + ")");
                     var st = LODefApplier.FirstStage(LODefApplier.LuciHigh);
@@ -172,13 +161,13 @@ namespace LuciferiumOverhaul.Tests
 
                 // live single change and Custom
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 Set("moodOffset", 40f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(Near(LODefApplier.MoodThought.stages[0].baseMoodEffect, 40f), "one changed value reaches the def at once (mood 40)");
                 t.Check(MatchingPreset() == "custom", "after one change the window shows Custom (" + MatchingPreset() + ")");
                 Set("moodOffset", 15f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(MatchingPreset() == "better", "setting it back shows Better again");
                 int before = LODefApplier.ApplyCount;
                 LODefApplier.ApplyIfChanged();
@@ -186,10 +175,10 @@ namespace LuciferiumOverhaul.Tests
 
                 // mood off (G13a): the high feels like vanilla, the thought goes inactive
                 K.Current.SetSection(LOMod.SecMood, false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(!LOAreas.IsOn(LOArea.Mood), "mood area off: the mood thought worker is inactive");
                 K.Current.SetSection(LOMod.SecMood, true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(Near(LODefApplier.FirstStage(LODefApplier.LuciHigh).painFactor, 0.7f), "mood area on again: Better numbers are back");
             }
             finally { Restore(); }
@@ -438,10 +427,10 @@ namespace LuciferiumOverhaul.Tests
                 t.Check(!Find.IdeoManager.IdeosListForReading.Any(i => i.PreceptsListForReading.Any(x => LOIdeology.PreceptNames.Contains(x.def.defName))),
                     "no ideoligion of this world carries a luciferium precept (" + Find.IdeoManager.IdeosListForReading.Count + " ideoligions)");
                 Set("preceptsOnNPCs", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(DefDatabase<PreceptDef>.GetNamed("LO_Luciferium_Tolerated").defaultSelectionWeight == 1f, "setting on: the XML weights are back (tolerated 1)");
                 Set("preceptsOnNPCs", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var p = NewPawn();
                 ideo = p.Ideo;
                 t.Check(ideo != null, "the test pawn has an ideoligion (" + ideo?.name + ")");
@@ -508,7 +497,7 @@ namespace LuciferiumOverhaul.Tests
                 Better();
                 Set("withdrawalKills", false); Set("withdrawalBerserkMtbDays", 0.5f); Set("withdrawalPainOffset", 0.25f);
                 Set("needFallPerDay", 0.12f); Set("doseNeedOffset", 0.8f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var p = NewPawn();
                 var add = (Hediff_Addiction)HediffMaker.MakeHediff(LODefApplier.LuciAddiction, p);
                 p.health.AddHediff(add);
@@ -527,7 +516,7 @@ namespace LuciferiumOverhaul.Tests
                 need.CurLevel = 0.5f;
                 t.Check(add.CurStageIndex == 0, "need satisfied: back to the first stage");
                 Set("withdrawalKills", true); Set("withdrawalDeathMtbDays", 7f); Set("withdrawalBerserkMtbDays", 0f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 st = LODefApplier.WithdrawalStage();
                 t.Check(st.lifeThreatening && Near(st.deathMtbDays, 7f) && st.mentalStateGivers.All(g => g.mentalState != MentalStateDefOf.Berserk),
                     "lethal with 7 days, berserk 0 removes the berserk giver");
@@ -551,7 +540,7 @@ namespace LuciferiumOverhaul.Tests
                 Set("healIntervalHours", 6f);
                 Set("capConsciousness", 0.33f);
                 Set("wearOffDays", 5f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var p = NewPawn();
                 Scar(p, Part(p, "Arm"), 5f);
                 var high = GiveHigh(p);

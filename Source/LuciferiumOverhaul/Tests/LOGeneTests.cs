@@ -17,34 +17,6 @@ using Verse;
 
 namespace LuciferiumOverhaul.Tests
 {
-    // Screenshots of the vanilla UI our defs appear in. JB_UI_SHOTS is the folder jbmod creates (empty = no screenshots).
-    // FW-REQUEST: KitUiTest.Shot is internal to JBFramework.Testing, so a mod cannot reuse it (FW_requests/LuciferiumOverhaul.md #6).
-    internal static class LOShots
-    {
-        public static string Dir
-        {
-            get
-            {
-                var v = Environment.GetEnvironmentVariable("JB_UI_SHOTS");
-                if (string.IsNullOrEmpty(v) || v == "0") return null;
-                return v == "1" ? GenFilePaths.ScreenshotFolderPath : v;
-            }
-        }
-
-        public static void Shot(TestContext t, string name)
-        {
-            var d = Dir;
-            if (d == null) return;
-            try
-            {
-                Directory.CreateDirectory(d);
-                ScreenCapture.CaptureScreenshot(Path.Combine(d, "lo_" + name + "_" + LanguageDatabase.activeLanguage.folderName + ".png"));
-                t.Note("screenshot lo_" + name);
-            }
-            catch (Exception e) { t.Note("screenshot failed: " + e.Message); }
-        }
-    }
-
     // A window that shows one item the way the vanilla editors show it: its icon and label, and next to it the real vanilla tooltip
     // (ActiveTip, the same drawing code as a hover tooltip), so the tooltip text can be looked at in a screenshot.
     internal sealed class LOTipWindow : Window
@@ -165,7 +137,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var cat = DefDatabase<GeneCategoryDef>.GetNamedSilentFail("LO_Mechanites");
                 t.Check(cat != null && OurGenes.All(n => DefDatabase<GeneDef>.GetNamed(n).displayCategory == cat), "all five genes in their own category \"" + (string)(cat?.LabelCap ?? "") + "\"");
                 var genes = OurGenes.Select(n => DefDatabase<GeneDef>.GetNamed(n)).ToList();
@@ -198,14 +170,14 @@ namespace LuciferiumOverhaul.Tests
                 t.Check(stable.Contains(wear) && imp.Contains(wear) && dep.Contains(wear), "stable, impervious and dependency all say when the high fades: \"" + wear + "\"");
                 t.Check(dep.Contains("5") && dep.Contains("30") && dep.Contains("60"), "dependency text: 5 / 30 / 60 days (deficiency, coma, death)");
                 Set("hostGenePowerPercent", 0.5f); Set("wearOffDays", 6f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 host = LOGenes.Host.DescriptionFull.StripTags(); imp = LOGenes.Impervious.DescriptionFull.StripTags();
                 t.Check(host.Contains((0.5f).ToStringPercent()) && imp.Contains(((string)"LO_GeneFxWearOff".Translate("6".Named("DAYS"))).StripTags()),
                     "change host strength to 50 % and wear-off to 6 days: the texts follow at once");
                 string healLine = LOGenes.HealLine("LO_GeneFxHeals", LOHealEngine.MeanIntervalFor(LOHealSource.HostGene, S) / 60000f, S).StripTags();
                 t.Check(LOGenes.Host.DescriptionFull.StripTags().Contains(healLine), "host heals on: the healing line is there (" + healLine + ")");
                 Set("hostGeneHeals", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(!LOGenes.Host.DescriptionFull.StripTags().Contains(healLine), "host heals off: the healing line is gone");
                 foreach (var g in genes) t.Note(g.defName + " text: " + g.DescriptionFull.StripTags().Replace("\n", " / "));
             }
@@ -226,7 +198,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 LOGenes.Resolve();
                 var ours = OurGenes.Select(n => DefDatabase<GeneDef>.GetNamed(n)).ToHashSet();
                 // Genepacks are the way into a running colony (gene assembler): open by default, rare. NPC xenotype: closed.
@@ -262,22 +234,22 @@ namespace LuciferiumOverhaul.Tests
                 }
                 t.Check(pawns >= 100 && pawnHits == 0 && xenos == 0, pawns + " NPCs of " + kinds.Count + " pawn kinds (" + nonBaseliner + " with another xenotype): none carries our genes or is a Luciferian");
                 Set("genesInGenepacks", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(ours.All(g => g.selectionWeight == 0f && !g.canGenerateInGeneSet), "genepacks switched off: closed");
                 setHits = 0;
                 for (int i = 0; i < 400; i++) if (GeneUtility.GenerateGeneSet().GenesListForReading.Any(ours.Contains)) setHits++;
                 t.Check(setHits == 0, "genepacks switched off: 400 genepacks without our genes");
                 Set("genesInGenepacks", true);
                 Set("genesOnNPCs", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(LOGenes.Luciferian.factionlessGenerationWeight > 0f && ours.All(g => g.canGenerateInGeneSet),
                     "NPC setting on: the xenotype may generate (" + LOGenes.Luciferian.factionlessGenerationWeight + ")");
                 Set("genesOnNPCs", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(LOGenes.Luciferian.factionlessGenerationWeight == 0f, "NPC setting off again: closed");
                 K.Current.SetSection(LOMod.SecGenes, false);
                 Set("genesOnNPCs", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(ours.All(g => g.selectionWeight == 0f && !g.canGenerateInGeneSet) && LOGenes.Luciferian.factionlessGenerationWeight == 0f,
                     "genes area off: genepacks and NPCs closed even with the settings on");
             }
@@ -298,7 +270,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 LOGenes.Resolve();
                 var p = NewPawnWith(LOGenes.Host, LOGenes.Regen, LOGenes.Stable);
                 Missing(p, Part(p, "Arm"), HediffDefOf.Cut);
@@ -332,7 +304,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 LOGenes.Resolve();
                 dlg = new Dialog_CreateXenotype(0, null) { forcePause = false };
                 var tp = typeof(Dialog_CreateXenotype);
@@ -348,12 +320,12 @@ namespace LuciferiumOverhaul.Tests
                 tp.GetField("xenotypeName", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy)?.SetValue(dlg, LOGenes.Luciferian.LabelCap.ToString());
                 typeof(GeneCreationDialogBase).GetMethod("OnGenesChanged", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(dlg, null);
                 Find.WindowStack.Add(dlg);
-                foreach (var w in Frames(8)) yield return w;
+                foreach (var w in t.Frames(8)) yield return w;
                 t.Check(Find.WindowStack.IsOpen(dlg), "the xenotype editor opens with the Luciferian genes selected (only our category expanded)");
-                LOShots.Shot(t, "xenotype_editor");
-                foreach (var w in Frames(4)) yield return w;
+                t.Shot(LOShot("xenotype_editor"));
+                foreach (var w in t.Frames(4)) yield return w;
                 dlg.Close(false);
-                foreach (var w in Frames(2)) yield return w;
+                foreach (var w in t.Frames(2)) yield return w;
 
                 // each gene's tooltip text, drawn with the vanilla tooltip next to its icon
                 foreach (var g in OurGenes.Select(n => DefDatabase<GeneDef>.GetNamed(n)).Cast<Def>().Concat(new[] { LOGenes.Luciferian }))
@@ -365,11 +337,11 @@ namespace LuciferiumOverhaul.Tests
                     t.Check(!tip.NullOrEmpty() && !tip.Contains("LO_") && !tip.Contains("{"), g.defName + ": tooltip text resolved (no raw keys)");
                     var win = new LOTipWindow(icon, col, label, tip);
                     Find.WindowStack.Add(win);
-                    foreach (var w in Frames(6)) yield return w;
-                    LOShots.Shot(t, "tip_" + g.defName);
-                    foreach (var w in Frames(3)) yield return w;
+                    foreach (var w in t.Frames(6)) yield return w;
+                    t.Shot(LOShot("tip_" + g.defName));
+                    foreach (var w in t.Frames(3)) yield return w;
                     win.Close(false);
-                    foreach (var w in Frames(2)) yield return w;
+                    foreach (var w in t.Frames(2)) yield return w;
                 }
             }
             finally { if (dlg != null && Find.WindowStack.IsOpen(dlg)) dlg.Close(false); Restore(); }
@@ -412,7 +384,7 @@ namespace LuciferiumOverhaul.Tests
                 Better();
                 Set("withdrawalBerserkMtbDays", 0f);   // the control pawn would otherwise attack the others
                 NameColony(t.Map);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 LOGenes.Resolve();
                 float wearDays = S.EffectiveWearOffDays;
                 t.Note("Better preset: a dose lasts " + S.DaysPerDose.ToString("0.0") + " days, automatic wear-off " + wearDays.ToString("0.0") + " days, stable need floor " + S.stableNeedFloorPercent + " %");
@@ -628,7 +600,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var issue = Abhorrent.issue;
                 t.Check(issue.defName == "LO_Luciferium" && issue.Icon != null && issue.Icon != BaseContent.BadTex, "issue \"" + issue.LabelCap + "\" with its own icon");
                 t.Check(Abhorrent.associatedMemes.Any(m => m.defName == "FleshPurity") && Communion.associatedMemes.Any(m => m.defName == "Transhumanist"),
@@ -666,7 +638,7 @@ namespace LuciferiumOverhaul.Tests
                 }
                 t.Check(hits == 0, gen + " generated ideoligions: none carries a luciferium stance");
                 Set("preceptsOnNPCs", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(Communion.defaultSelectionWeight > 0f && Tolerated.defaultSelectionWeight > 0f, "setting on: they can be generated (tolerated " + Tolerated.defaultSelectionWeight + ", communion " + Communion.defaultSelectionWeight + ")");
                 hits = 0;
                 for (int i = 0; i < 40 && hits == 0; i++)
@@ -676,7 +648,7 @@ namespace LuciferiumOverhaul.Tests
                 }
                 t.Check(hits > 0, "setting on: generated ideoligions do take a stance");
                 Set("preceptsOnNPCs", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
 
                 // tooltips (Precept.GetTip: what the editor shows on hover): exact numbers from the defs, scaled by the strength settings
                 var tipIdeo = MakeIdeo();
@@ -689,7 +661,7 @@ namespace LuciferiumOverhaul.Tests
                 t.Check(tipA.Contains("-10") && tipA.Contains("-6") && tipA.Contains("-8") && tipC.Contains("+6") && tipC.Contains("+4") && tipC.Contains("-3"),
                     "tooltips list every effect with its number (abhorrent -10 / -6 / -8 / -10, communion +6 / +4 / -3 / +6)");
                 Set("ideoMoodPercent", 2f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 Adopt(tipIdeo, Abhorrent);
                 t.Check(tipIdeo.GetPrecept(Abhorrent).GetTip().Contains("-20"), "mood strength 200 %: the tooltip says -20");
             }
@@ -720,7 +692,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
 
                 // ---- abhorrent
                 var ideo = MakeIdeo();
@@ -739,10 +711,10 @@ namespace LuciferiumOverhaul.Tests
                 t.Check(MoodOf(b, "LO_Ideo_OnLuciferium_Abhorrent") == 0f && OpinionFrom(a, b, "LO_Ideo_OnLuciferium_Abhorrent_Social") == 0f, "abhorrent: nothing for or about the one who did not take it");
                 // (total opinion is not compared: base opinion between two random pawns varies with traits and looks)
                 Set("ideoMoodPercent", 2f); Set("ideoOpinionPercent", 0.5f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(Near(MoodOf(a, "LO_Ideo_OnLuciferium_Abhorrent"), -12f) && Near(OpinionFrom(b, a, "LO_Ideo_OnLuciferium_Abhorrent_Social"), -5f), "mood 200 % / opinion 50 %: -12 and -5, live");
                 Set("ideoMoodPercent", 1f); Set("ideoOpinionPercent", 1f);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
 
                 // ---- tolerated
                 var tol = MakeIdeo();
@@ -774,22 +746,22 @@ namespace LuciferiumOverhaul.Tests
                     t.Check(Near(MoodOf(f, "LO_Ideo_OnLuciferium_Communion"), 4f) && MoodOf(f, "LO_Ideo_NotOnLuciferium_Communion") == 0f, "communion: a mechanite-host carrier counts as in communion without pills");
                 }
                 Set("ideoCommunionNonUserPenalty", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var g = SpawnBeliever(t, com);
                 yield return 10;
                 t.Check(MoodOf(g, "LO_Ideo_NotOnLuciferium_Communion") == 0f, "penalty setting off: no -3 for the outsider");
                 Set("ideoCommunionNonUserPenalty", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
 
                 // ---- area off: no new memories; adopted precepts keep their situational thoughts unless "off stops all"
                 K.Current.SetSection(LOMod.SecIdeology, false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 TakePill(g);
                 yield return 120;
                 t.Check(!g.needs.mood.thoughts.memories.Memories.Any(m => m.def.defName == "LO_Ideo_TookLuciferium_Communion"), "precepts area off: a new dose records no memory");
                 t.Check(Near(MoodOf(e, "LO_Ideo_OnLuciferium_Communion"), 4f), "precepts area off: the adopted stance keeps its situational thought (G13a)");
                 Set("offStopsAll", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 t.Check(MoodOf(e, "LO_Ideo_OnLuciferium_Communion") == 0f, "\"switched-off areas also stop working\": the thought is gone");
             }
             finally
@@ -816,7 +788,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 var ideo = MakeIdeo("Transhumanist");
                 Adopt(ideo, Communion);
                 win = new LOIdeoWindow(ideo);
@@ -824,13 +796,13 @@ namespace LuciferiumOverhaul.Tests
                 foreach (var y in new[] { 0f, 350f, 700f })
                 {
                     win.ScrollY = y;
-                    foreach (var w in Frames(6)) yield return w;
-                    LOShots.Shot(t, "ideo_communion_scroll" + (int)y);
-                    foreach (var w in Frames(3)) yield return w;
+                    foreach (var w in t.Frames(6)) yield return w;
+                    t.Shot(LOShot("ideo_communion_scroll" + (int)y));
+                    foreach (var w in t.Frames(3)) yield return w;
                 }
                 t.Check(Find.WindowStack.IsOpen(win), "the ideoligion details draw with the communion precept without an exception");
                 win.Close(false); win = null;
-                foreach (var w in Frames(2)) yield return w;
+                foreach (var w in t.Frames(2)) yield return w;
                 foreach (var def in new[] { Abhorrent, Tolerated, Communion })
                 {
                     Adopt(ideo, def);
@@ -839,11 +811,11 @@ namespace LuciferiumOverhaul.Tests
                     t.Check(!tip.Contains("LO_") && !tip.Contains("{"), def.defName + ": tooltip resolved");
                     var tw = new LOTipWindow(def.issue.Icon, Color.white, def.issue.LabelCap + ": " + def.LabelCap, tip);
                     Find.WindowStack.Add(tw);
-                    foreach (var w in Frames(6)) yield return w;
-                    LOShots.Shot(t, "tip_" + def.defName);
-                    foreach (var w in Frames(3)) yield return w;
+                    foreach (var w in t.Frames(6)) yield return w;
+                    t.Shot(LOShot("tip_" + def.defName));
+                    foreach (var w in t.Frames(3)) yield return w;
                     tw.Close(false);
-                    foreach (var w in Frames(2)) yield return w;
+                    foreach (var w in t.Frames(2)) yield return w;
                 }
             }
             finally { if (win != null) win.Close(false); CleanIdeos(); Restore(); }
@@ -851,7 +823,7 @@ namespace LuciferiumOverhaul.Tests
     }
     // lo.saveprep (explicit, phase 1 of a save round trip / removal test): leaves the colony with everything this mod writes into a
     // save: a Luciferian colonist, an impervious colonist with a running wear-off clock, a regrowing arm, the communion precept on the
-    // player's ideoligion. Nothing is restored; the suite saves the game itself ("lo_content").
+    // player's ideoligion. Nothing is restored; kit.saveload, which runs next, saves the game.
     internal sealed class SavePrepSuite : LOPreceptSuite
     {
         public override string Name => "lo.saveprep";
@@ -897,11 +869,8 @@ namespace LuciferiumOverhaul.Tests
             var grow = c.health.hediffSet.GetFirstHediffOfDef(LOApi.RegrowingDef);
             t.Note("before save: regrowing " + (grow?.Severity ?? -1).ToString("0.000") + ", impervious clock " +
                    (ModsConfig.BiotechActive ? High(b)?.TryGetComp<HediffComp_LOWearOff>()?.ticksSinceDose.ToString() : "-"));
-            // kit.saveload (alphabetically first) already saved a plain colony; this save is newer, so the second phase and
-            // "jbmod removal <label>" load this one
-            GameDataSaveLoader.SaveGame("lo_content");
-            yield return 60;
-            t.Check(true, "saved as lo_content");
+            // kit.saveload runs after this suite (jbmod saveload --build lo.saveprep) and saves this colony; "jbmod removal <label>"
+            // loads that save
         }
     }
 

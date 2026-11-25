@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tools/lang/de_settings.py -->
 <LanguageData>
+  <LO.FirstStartPitch>Luciferium Overhaul bestimmt, was die Droge in dieser Kolonie tut: Stimmung, Heilung, nachwachsende Gliedmaßen, Entzug. Vier Starts: Vanilla, Better Luciferium (die sanfte Vorgabe), Crazy und Cheat. Alles lässt sich später in den Mod-Einstellungen ändern.</LO.FirstStartPitch>
   <LO.Section.mood>Stimmung und Körper</LO.Section.mood>
   <LO.Section.mood.Desc>Stimmungsbonus, Schmerz und Körperboni von Luciferium. Aus: kein Stimmungsbonus, Schmerz und Körperboni wie in Vanilla; Dosis, Entzug und Heilung folgen ihren eigenen Seiten.</LO.Section.mood.Desc>
   <LO.Section.healing>Heilung</LO.Section.healing>
@@ -121,6 +122,7 @@
   <LO.Setting.lo.hostGeneHeals.Desc>Aus: Das Wirt-Gen gibt nur Boni und heilt nichts.</LO.Setting.lo.hostGeneHeals.Desc>
   <LO.Setting.lo.regenGeneRegrowsLimbs>Regenerierende Mechaniten lassen Gliedmaßen nachwachsen</LO.Setting.lo.regenGeneRegrowsLimbs>
   <LO.Setting.lo.regenGeneRegrowsLimbs.Desc>Das Regenerations-Gen lässt verlorene Teile mit Tempo und Regeln der Seite Nachwachsen nachwachsen.</LO.Setting.lo.regenGeneRegrowsLimbs.Desc>
+  <LO.Setting.lo.regenGeneRegrowsLimbs.Requires>Braucht den Bereich Nachwachsen.</LO.Setting.lo.regenGeneRegrowsLimbs.Requires>
   <LO.Setting.lo.stableNeedFloorPercent>Stabile Mechaniten: Mindestbedürfnis</LO.Setting.lo.stableNeedFloorPercent>
   <LO.Setting.lo.stableNeedFloorPercent.Desc>Das Luciferium-Bedürfnis eines Trägers stabiler Mechaniten fällt nie darunter: kein Entzug, aber das Verlangen bleibt.</LO.Setting.lo.stableNeedFloorPercent.Desc>
   <LO.SettingCat.Scarlessgene>Gen narbenlos</LO.SettingCat.Scarlessgene>

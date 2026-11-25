@@ -10,12 +10,12 @@ namespace LuciferiumOverhaul
     // Pushes the current profile into the loaded vanilla defs, so mood / capacity buffs / need decay / withdrawal lethality /
     // gene numbers / precept thought strengths change live. Called after defs load, whenever a setting or section changes
     // (OnSettingsChanged, once per real change) and when a game starts or loads (per-save profile).
-    // Top-level def fields go through the framework's KitDefEdits (shared ledger with restore); values inside stage objects
-    // (lists of HediffStage / ThoughtStage) go through a small own ledger, because KitDefEdits paths cannot index lists.
-    // FW-REQUEST: KitDefEdits.Set(object holder, ...) or list-index paths ("stages.0.painFactor"); see handoff/FW_requests/LuciferiumOverhaul.md.
+    // Every vanilla def value goes through the framework's KitDefEdits (one shared ledger with restore for all mods; list-index paths
+    // such as "stages.0.painFactor" reach values inside stages, whole lists are replaced with modified copies). Our own defs (host
+    // mechanites, precept thoughts) are written directly.
     public static class LODefApplier
     {
-        public const string GroupDose = "dose", GroupGenes = "genes";
+        public const string GroupDose = "dose", GroupGenes = "genes", GroupMood = "moodThought", GroupBody = "body", GroupWithdrawal = "withdrawal";
 
         private static HediffDef luciHigh;
         private static HediffDef luciAddiction;
@@ -24,6 +24,8 @@ namespace LuciferiumOverhaul
         private static ThoughtDef moodThought;
         private static bool withdrawalStageChecked;
         private static HediffStage withdrawalStage;
+        private static int withdrawalStageIndex = -1;
+        private static List<MentalStateGiver> originalGivers;   // the withdrawal stage's givers before our first edit
         private static string lastFingerprint;
         public static int ApplyCount;   // tests: how many times the defs were written
 
@@ -97,25 +99,31 @@ namespace LuciferiumOverhaul
         // ------------------------------------------------------------------ mood and body (section mood: off = vanilla numbers)
         private static void ApplyMoodAndBody(LOCfg s)
         {
+            var ed = KitDefEdits.For(LOMod.K);
             bool on = LOMod.K.On(LOMod.SecMood);
+            // The thought worker hides the thought completely at 0 or while the area is off (B10); the value is kept in sync.
             if (moodThought?.stages != null && moodThought.stages.Count > 0)
-            {
-                // The thought worker hides the thought completely at 0 or while the area is off (B10); the value is kept in sync.
-                StageLedger.Set(moodThought.stages[0], "baseMoodEffect", on && s.moodEnabled ? s.moodOffset : 0f, true);
-            }
+                ed.Set(moodThought, "stages.0.baseMoodEffect", on && s.moodEnabled ? (float)s.moodOffset : 0f, GroupMood);
             var stage = FirstStage(luciHigh);
             if (stage == null) return;
-            StageLedger.SetPain(stage, s.painFactor, on);
-            foreach (var (capName, get) in CapMap)
-                StageLedger.SetCap(stage, capName, get(s), on);
+            if (!on) { ed.Restore(GroupBody); return; }
+            // capMods: a modified copy of the ORIGINAL list (restore puts the original back, caps vanilla lacks are removed again)
+            ed.Restore(GroupBody);
+            var caps = new List<PawnCapacityModifier>();
+            if (stage.capMods != null)
+                foreach (var m in stage.capMods) caps.Add(new PawnCapacityModifier { capacity = m.capacity, offset = m.offset, setMax = m.setMax, postFactor = m.postFactor, setMaxCurveOverride = m.setMaxCurveOverride, setMaxCurveEvaluateStat = m.setMaxCurveEvaluateStat, statFactorMod = m.statFactorMod });
+            foreach (var (capName, get) in CapMap) SetCapMod(caps, capName, get(s));
+            ed.Set(luciHigh, "stages.0.painFactor", s.painFactor, GroupBody);
+            ed.Set(luciHigh, "stages.0.capMods", caps, GroupBody);
         }
 
         // ------------------------------------------------------------------ dose (always applied: the drug itself)
         private static void ApplyNeed(LOCfg s, KitMod k)
         {
-            if (luciNeed != null) KitDefEdits.For(k).Set(luciNeed, "fallPerDay", s.needFallPerDay, GroupDose);
-            var drugComp = luciDrug?.GetCompProperties<CompProperties_Drug>();
-            if (drugComp != null) StageLedger.Set(drugComp, "needLevelOffset", s.doseNeedOffset, true);
+            var ed = KitDefEdits.For(k);
+            if (luciNeed != null) ed.Set(luciNeed, "fallPerDay", s.needFallPerDay, GroupDose);
+            if (luciDrug?.GetCompProperties<CompProperties_Drug>() != null)
+                ed.SetComp<CompProperties_Drug>(luciDrug, "needLevelOffset", s.doseNeedOffset, GroupDose);
         }
 
         // Vanilla Hediff_Addiction.CurStageIndex returns 1 whenever the need is in withdrawal, so stage 1 IS the
@@ -134,6 +142,7 @@ namespace LuciferiumOverhaul
                                           ", " + (luciAddiction.stages?.Count ?? 0) + " stages). Withdrawal settings are not applied.");
                 return null;
             }
+            withdrawalStageIndex = 1;
             withdrawalStage = luciAddiction.stages[1];
             return withdrawalStage;
         }
@@ -142,31 +151,19 @@ namespace LuciferiumOverhaul
         {
             var unmet = WithdrawalStage();
             if (unmet == null) return;
-            StageLedger.Set(unmet, "lifeThreatening", s.withdrawalKills, true);
-            StageLedger.Set(unmet, "deathMtbDays", s.withdrawalKills ? s.withdrawalDeathMtbDays : -1f, true);
-            StageLedger.Set(unmet, "painOffset", s.withdrawalPainOffset, true);
-            // Berserk follows its own value, independent of lethality (B4).
-            ApplyBerserk(unmet, s.withdrawalBerserkMtbDays);
-        }
-
-        private static void ApplyBerserk(HediffStage stage, float mtbDays)
-        {
+            var ed = KitDefEdits.For(LOMod.K);
+            string st = "stages." + withdrawalStageIndex + ".";
+            ed.Set(luciAddiction, st + "lifeThreatening", s.withdrawalKills, GroupWithdrawal);
+            ed.Set(luciAddiction, st + "deathMtbDays", s.withdrawalKills ? s.withdrawalDeathMtbDays : -1f, GroupWithdrawal);
+            ed.Set(luciAddiction, st + "painOffset", s.withdrawalPainOffset, GroupWithdrawal);
+            // Berserk follows its own value, independent of lethality (B4): a new list from the original givers, ours replacing
+            // vanilla's berserk giver (the original objects are never changed).
+            if (originalGivers == null) originalGivers = unmet.mentalStateGivers != null ? new List<MentalStateGiver>(unmet.mentalStateGivers) : new List<MentalStateGiver>();
             var berserk = MentalStateDefOf.Berserk;
-            if (stage.mentalStateGivers == null) stage.mentalStateGivers = new List<MentalStateGiver>();
-            var existing = stage.mentalStateGivers.Find(g => g.mentalState == berserk);
-            if (mtbDays > 0f)
-            {
-                if (existing == null)
-                {
-                    existing = new MentalStateGiver { mentalState = berserk };
-                    stage.mentalStateGivers.Add(existing);
-                }
-                existing.mtbDays = mtbDays;
-            }
-            else if (existing != null)
-            {
-                stage.mentalStateGivers.Remove(existing);
-            }
+            var givers = new List<MentalStateGiver>();
+            foreach (var g in originalGivers) if (g != null && g.mentalState != berserk) givers.Add(g);
+            if (s.withdrawalBerserkMtbDays > 0f) givers.Add(new MentalStateGiver { mentalState = berserk, mtbDays = s.withdrawalBerserkMtbDays });
+            ed.Set(luciAddiction, st + "mentalStateGivers", givers, GroupWithdrawal);
         }
 
         public static void SetCapMod(List<PawnCapacityModifier> list, string capName, float offset)
@@ -219,44 +216,6 @@ namespace LuciferiumOverhaul
                     if (hs.HasHediff(luciHigh) || (host != null && hs.HasHediff(host)))
                         p.health.capacities?.Notify_CapacityLevelsDirty();
                 }
-            }
-        }
-
-        // ------------------------------------------------------------------ own ledger for values inside stage objects
-        // Records the original value the first time a field of an object is written; "edit = false" puts the original back.
-        private static class StageLedger
-        {
-            private sealed class Orig { public object value; public bool hadCap; }
-            private static readonly Dictionary<(object, string), Orig> originals = new Dictionary<(object, string), Orig>();
-
-            public static void Set(object holder, string field, object value, bool edit)
-            {
-                if (holder == null) return;
-                var f = holder.GetType().GetField(field);
-                if (f == null) return;
-                var key = (holder, field);
-                if (!originals.TryGetValue(key, out var o)) { o = new Orig { value = f.GetValue(holder) }; originals[key] = o; }
-                object v = edit ? System.Convert.ChangeType(value, f.FieldType, CultureInfo.InvariantCulture) : o.value;
-                f.SetValue(holder, v);
-            }
-
-            public static void SetPain(HediffStage stage, float value, bool edit) => Set(stage, "painFactor", value, edit);
-
-            public static void SetCap(HediffStage stage, string capName, float offset, bool edit)
-            {
-                var cap = DefDatabase<PawnCapacityDef>.GetNamedSilentFail(capName);
-                if (cap == null) return;
-                if (stage.capMods == null) stage.capMods = new List<PawnCapacityModifier>();
-                var key = ((object)stage, "cap:" + capName);
-                var mod = stage.capMods.Find(m => m.capacity == cap);
-                if (!originals.TryGetValue(key, out var o)) { o = new Orig { hadCap = mod != null, value = mod?.offset ?? 0f }; originals[key] = o; }
-                if (edit)
-                {
-                    if (mod == null) { mod = new PawnCapacityModifier { capacity = cap }; stage.capMods.Add(mod); }
-                    mod.offset = offset;
-                }
-                else if (o.hadCap) { if (mod != null) mod.offset = (float)o.value; }
-                else if (mod != null) stage.capMods.Remove(mod);
             }
         }
     }

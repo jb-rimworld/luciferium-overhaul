@@ -5,6 +5,7 @@
   "frameworkVersion": "1.0.0",
   "apiLevel": 1,
   "keyed": {
+    "LO.FirstStartPitch": "Luciferium Overhaul decides what the drug does in this colony: mood, healing, limb regrowth, withdrawal. Four starts: Vanilla, Better Luciferium (the gentle default), Crazy and Cheat. Everything can be changed later in Mod settings.",
     "LO.Section.mood": "Mood and body",
     "LO.Section.mood.Desc": "Luciferium's mood bonus, pain and body buffs. Off: no mood bonus, and pain and body buffs are vanilla again; dose, withdrawal and healing follow their own pages.",
     "LO.Section.healing": "Healing",
@@ -125,6 +126,7 @@
     "LO.Setting.lo.hostGeneHeals.Desc": "Off: the host gene only gives buffs, it heals nothing.",
     "LO.Setting.lo.regenGeneRegrowsLimbs": "Mechanite regeneration regrows limbs",
     "LO.Setting.lo.regenGeneRegrowsLimbs.Desc": "The regeneration gene regrows lost parts with the speed and rules of the Limb regrowth page.",
+    "LO.Setting.lo.regenGeneRegrowsLimbs.Requires": "Needs the Limb regrowth area.",
     "LO.Setting.lo.stableNeedFloorPercent": "Stable mechanites: need floor",
     "LO.Setting.lo.stableNeedFloorPercent.Desc": "The luciferium need of a stable-mechanites carrier never falls below this: no withdrawal, but the craving stays.",
     "LO.SettingCat.Scarlessgene": "Scarless gene",
@@ -177,7 +179,7 @@
     "LO.Compat.Ideology.What": "Adds the Luciferium precepts; regrowth respects blinding rituals and scarification.",
     "LO.Compat.Anomaly.What": "Ghouls lose the mechanite hediffs and regrowing limbs, like vanilla luciferium.",
     "LO.Compat.HospitalBedsGen2.What": "The beds see that luciferium or the mechanite genes already heal the pawn and do not cure the same scar twice.",
-    "LO.Compat.HumanoidAlienRaces.What": "Races with their own body get the default of the Alien races page; each race can be set on the Races page.",
+    "LO.Compat.HumanoidAlienRaces.What": "Races with their own body get the default of the Alien races page; each race can be set in the race list.",
     "LO.Compat.BetterLuciferium.Why": "Replaced: the Better preset uses the same numbers. Disable it.",
     "LO.Compat.LuciHealsMore.Why": "Replaced: its heal comp is removed at startup and its regrowing limbs are respected. Disable it.",
     "LO.Compat.LuciferiumMoodBoost.Why": "Replaced: its mood thought stacks with ours. Disable it, or set the mood offset here to 0."
@@ -210,7 +212,7 @@
     {"key": "lo.instantCure", "section": "healing", "category": "How it heals", "kind": "Bool", "default": 0, "min": 0, "max": 1, "global": false, "legacy": "instantCure"},
     {"key": "lo.preferSevereFirst", "section": "healing", "category": "How it heals", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "preferSevereFirst"},
     {"key": "lo.freezeChronicProgress", "section": "healing", "category": "How it heals", "kind": "Bool", "default": 1, "min": 0, "max": 1, "global": false, "legacy": "freezeChronicProgress"},
-    {"key": "lo.healMeanPercent", "section": "healing", "category": "How it heals", "kind": "Percent", "default": 0.0067, "min": 0.001, "max": 1, "global": false, "legacy": "healMeanPercent"},
+    {"key": "lo.healMeanPercent", "section": "healing", "category": "How it heals", "kind": "Percent", "default": 0.006667, "min": 0.001, "max": 1, "global": false, "legacy": "healMeanPercent"},
     {"key": "lo.useRandomVanillaInterval", "section": "healing", "category": "When it heals", "kind": "Bool", "default": 0, "min": 0, "max": 1, "global": false, "legacy": "useRandomVanillaInterval"},
     {"key": "lo.healIntervalHours", "section": "healing", "category": "When it heals", "kind": "LogFloat", "default": 4, "min": 0.1, "max": 72, "global": false, "legacy": "healIntervalTicks"},
     {"key": "lo.healMessages", "section": "healing", "category": "When it heals", "kind": "Enum", "default": 1, "min": 0, "max": 2, "global": false, "legacy": "healMessageMode"},

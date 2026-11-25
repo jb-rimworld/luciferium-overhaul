@@ -29,7 +29,7 @@ namespace LuciferiumOverhaul.Tests
             try
             {
                 Better();
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
 
                 // Review #7: "vanilla healing" races used vanilla's random cure, which picks our regrowing limb (whole at once).
                 var p = NewPawn();
@@ -52,21 +52,7 @@ namespace LuciferiumOverhaul.Tests
                 HealthUtility.FixWorstHealthCondition(p);
                 t.Check(Has(p, rg), "exploit: a healer mech serum on a pawn whose only condition is the regrowing arm leaves the arm regrowing");
 
-                // Review #12: percent sliders rounded to whole percents on every drawn frame; every value of ours must sit on its step.
-                var bad = new List<string>();
-                foreach (var kv in LOMod.PctSteps)
-                {
-                    var vals = new List<(string where, float v)> { ("default", LOMod.Defaults[kv.Key]) };
-                    foreach (var (id, pv) in new[] { ("vanilla", LOPresets.Vanilla), ("better", LOPresets.Better), ("crazy", LOPresets.Crazy), ("cheat", LOPresets.Cheat) })
-                        if (pv.TryGetValue(kv.Key, out var x)) vals.Add((id, x));
-                    foreach (var (where, v) in vals)
-                    {
-                        float rounded = Mathf.RoundToInt(v / kv.Value) * kv.Value;
-                        if (Mathf.Abs(rounded - v) > 1e-6f) bad.Add(kv.Key + " " + where + " " + v);
-                    }
-                }
-                t.Check(bad.Count == 0 && LOMod.PctSteps.Count >= 10, "#12 every percent default and preset value survives the slider's rounding (" + LOMod.PctSteps.Count + " settings" + (bad.Count > 0 ? "; off: " + string.Join(", ", bad) : "") + ")");
-                t.Check(Near(S.healMeanPercent, LOMod.HealMeanDefault) && MatchingPreset() == "better", "#12 Better heals " + S.healMeanPercent.ToStringPercent("0.##") + " per event and still reads as Better");
+                t.Check(Near(S.healMeanPercent, LOMod.HealMeanDefault) && MatchingPreset() == "better", "#12 Better heals " + S.healMeanPercent.ToStringPercent("0.###") + " per event (1/150, as 1.x) and reads as Better");
 
                 // Review #10/#6: alien default and the old switch.
                 var alien = new ThingDef { defName = "LO_TestAlienRace2", label = "test alien", race = new RaceProperties { intelligence = Intelligence.Humanlike, body = DefDatabase<BodyDef>.AllDefsListForReading.First(b => b != BodyDefOf.Human) } };
@@ -103,7 +89,7 @@ namespace LuciferiumOverhaul.Tests
 
                 // Review #16: with the vanilla cadence the host text showed a random interval each time defs were applied.
                 Set("useRandomVanillaInterval", true);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 string t1 = LOGenes.Host.DescriptionFull.StripTags();
                 LODefApplier.ApplyAll();
                 string t2 = LOGenes.Host.DescriptionFull.StripTags();
@@ -111,7 +97,7 @@ namespace LuciferiumOverhaul.Tests
                 string t3 = LOGenes.Host.DescriptionFull.StripTags();
                 t.Check(t1 == t2 && t2 == t3, "#16 vanilla cadence: the host text is the same after three applies");
                 Set("useRandomVanillaInterval", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
 
                 // Exploit: the regeneration gene without the host gene (host extracted) kept regenerating and saved its metabolism.
                 var r = NewPawnWith(LOGenes.Regen);
@@ -155,17 +141,93 @@ namespace LuciferiumOverhaul.Tests
                 t.Check(Dependency(d) != null, "#8 dependency hediff present");
                 Set("offStopsAll", true);
                 K.Current.SetSection(LOMod.SecGenes, false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 yield return 600;
                 t.Check(Dependency(d) == null, "#8 genes off and stopping: the dependency is inactive");
                 K.Current.SetSection(LOMod.SecGenes, true);
                 Set("offStopsAll", false);
-                foreach (var w in Frames(3)) yield return w;
+                foreach (var w in t.Frames(3)) yield return w;
                 yield return 600;
                 var dep = Dependency(d);
                 t.Check(dep != null && dep.Severity < 5.6f, "#8 genes on again: the dependency is back (severity " + (dep?.Severity ?? -1f).ToString("0.00") + ")");
             }
             finally { LORaceModes.SetOverride(ThingDefOf.Human, null); Restore(); }
+        }
+    }
+
+    // lo.review.pages: looking at the settings never changes them. For every preset (and one Custom profile with awkward values) the
+    // settings window is opened on every page at 1280x720 and 1920x1080; afterwards every value, every section switch and the
+    // preset name are exactly what they were (review #12: the old percent slider wrote 0.67 % → 1 % just by being drawn).
+    internal sealed class ReviewPagesSuite : LOSuite
+    {
+        public override string Name => "lo.review.pages";
+        public override int MaxTicks => 400000;
+
+        private static readonly string[] Pages =
+        {
+            "overview", "general", "section:mood", "section:healing", "section:regrowth", "section:genes", "section:ideology",
+            "section:races", "page:mods", "page:perf", "compat", "diagnosis", "about",
+        };
+        private static readonly string[] Sections = { LOMod.SecMood, LOMod.SecHealing, LOMod.SecRegrowth, LOMod.SecGenes, LOMod.SecIdeology, LOMod.SecRaces };
+
+        private Dictionary<string, float> Snapshot()
+        {
+            var d = new Dictionary<string, float>();
+            foreach (var key in LOMod.Keys) d[key] = K.Current.Get(key);
+            foreach (var sec in Sections) d["section:" + sec] = K.Current.SectionOn(sec) ? 1f : 0f;
+            return d;
+        }
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            int mark = t.Mark();
+            Save();
+            try
+            {
+                var profiles = new List<(string id, Action set)>
+                {
+                    ("vanilla", () => K.ApplyPreset("vanilla")), ("better", () => K.ApplyPreset("better")),
+                    ("crazy", () => K.ApplyPreset("crazy")), ("cheat", () => K.ApplyPreset("cheat")),
+                    // Custom: values no slider can show exactly
+                    ("custom", () => { K.ApplyPreset("better"); K.Set("lo.healMeanPercent", 0.006667f); K.Set("lo.painFactor", 1f / 3f);
+                                       K.Set("lo.needFallPerDay", 0.0333f); K.Set("lo.healIntervalHours", 7.777f); K.Set("lo.moodOffset", 17f); }),
+                };
+                foreach (var (id, set) in profiles)
+                {
+                    set();
+                    foreach (var w in t.Frames(3)) yield return w;   // the change is delivered and applied
+                    var before = Snapshot();
+                    string presetBefore = MatchingPreset();
+                    int pages = 0;
+                    foreach (int h in new[] { 720, 1080 })
+                    {
+                        using (t.ScreenHeight(h))
+                        {
+                            foreach (var w in t.Frames(2)) yield return w;
+                            foreach (var page in Pages)
+                            {
+                                K.OpenSettings(page);
+                                var win = Find.WindowStack.Windows.OfType<RimWorld.Dialog_ModSettings>().LastOrDefault();
+                                t.KeepOpen(win);
+                                foreach (var w in t.Frames(3)) yield return w;
+                                if (h == 720 && id == "custom") t.Shot(LOShot("pages_" + page.Replace(':', '_')));
+                                win?.Close(false);
+                                foreach (var w in t.Frames(1)) yield return w;
+                                if (win != null) pages++;
+                            }
+                        }
+                    }
+                    var after = Snapshot();
+                    var changed = before.Where(kv => !after.TryGetValue(kv.Key, out var v) || v != kv.Value)
+                                        .Select(kv => kv.Key + " " + kv.Value.ToString("R") + " → " + (after.TryGetValue(kv.Key, out var v2) ? v2.ToString("R") : "?")).ToList();
+                    t.Check(pages == Pages.Length * 2, id + ": the settings window opened on every page at both screen sizes (" + pages + ")");
+                    t.Check(changed.Count == 0, id + ": every value and section switch is unchanged after drawing every page (" + before.Count + " values" + (changed.Count > 0 ? "; changed: " + string.Join(", ", changed) : "") + ")");
+                    t.Check(MatchingPreset() == presetBefore && presetBefore == id, id + ": the preset still reads " + presetBefore + " (now " + MatchingPreset() + ")");
+                }
+                t.Check(Near(K.Get("lo.healMeanPercent"), 0.006667f, 1e-7f), "the heal share 0.6667 % survived (" + K.Get("lo.healMeanPercent").ToString("R") + ")");
+                t.CheckNoRedErrors(mark, "drawing every page of every preset: no red error of ours");
+            }
+            finally { Restore(); }
         }
     }
 
@@ -180,9 +242,10 @@ namespace LuciferiumOverhaul.Tests
         public override IEnumerable<int> Run(TestContext t)
         {
             // Review #4: the welcome card and the About page showed the English pitch; the About page said "Pick a start below".
-            string pitch = K.Info.FirstStartPitch ?? "";
-            string want = "LO_FirstStartPitch".Translate();
-            t.Check(pitch == want, "#4 the welcome text is in the game language (" + LanguageDatabase.activeLanguage.folderName + "): " + pitch);
+            // The framework draws the translation of LO.FirstStartPitch (card and About page), with KitInfo.FirstStartPitch as the fallback.
+            string pitch = "LO.FirstStartPitch".CanTranslate() ? "LO.FirstStartPitch".Translate().ToString() : K.Info.FirstStartPitch ?? "";
+            bool german = LanguageDatabase.activeLanguage.folderName.StartsWith("German");
+            t.Check("LO.FirstStartPitch".CanTranslate() && (!german || pitch != LOMod.PitchEn), "#4 the welcome text is in the game language (" + LanguageDatabase.activeLanguage.folderName + "): " + pitch);
             t.Check(!pitch.ToLowerInvariant().Contains("below") && !pitch.Contains("unten"), "#4 the text does not point at buttons the About page does not have");
 
             // Review #13/#14/#10/#15: descriptions that said something untrue.
@@ -192,22 +255,18 @@ namespace LuciferiumOverhaul.Tests
             string old = Tr("LO.Setting.lo.alienRacesVanillaHealing.Desc");
             t.Check(!old.Contains("whatever the list says") && !old.Contains("egal was die Liste sagt"), "#10 the old alien switch tells that hand-set races win");
 
-            // the welcome card itself, for the screenshot (FW-REQUEST #9: opened through reflection, test only)
-            var type = typeof(KitMod).Assembly.GetType("JBFramework.KitFirstStartCard");
-            var open = type?.GetMethod("OpenNow", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            object dlg = null;
-            try { dlg = open?.Invoke(null, new object[] { K }); } catch (Exception e) { t.Note("welcome card did not open: " + e.Message); }
-            if (dlg is Window win0) win0.forcePause = false;
-            foreach (var w in Frames(6)) yield return w;
-            LOShots.Shot(t, "welcome_card");
-            foreach (var w in Frames(2)) yield return w;
-            (dlg as Window)?.Close(false);
+            // the welcome card itself, for the screenshot
+            var dlg = t.OpenWelcomeCard();
+            foreach (var w in t.Frames(6)) yield return w;
+            t.Shot(LOShot("welcome_card"));
+            foreach (var w in t.Frames(2)) yield return w;
+            dlg?.Close(false);
             t.Check(dlg != null, "the welcome card opens (screenshot lo_welcome_card)");
         }
     }
 
     // lo.saveprep.removal (explicit; runs after lo.saveprep, before "jbmod removal"): the "Prepare for removal" steps of the regrowth, genes and
-    // precepts sections leave nothing of ours in the save, then it is saved as lo_prepped for the removal run.
+    // precepts sections leave nothing of ours in the save; kit.saveload saves it next for the removal run.
     internal sealed class RemovePrepSuite : LOPreceptSuite
     {
         public override string Name => "lo.saveprep.removal";
@@ -217,10 +276,11 @@ namespace LuciferiumOverhaul.Tests
         public override IEnumerable<int> Run(TestContext t)
         {
             yield return 1;
+            // the same steps the "Prepare for removal" buttons run, without their dialogs
             var report = new List<string>();
-            LORemoval.Regrowth(report);
-            LORemoval.Genes(report);
-            LORemoval.Ideology(report);
+            report.AddRange(K.PrepareRemoval(LOMod.SecRegrowth));
+            if (ModsConfig.BiotechActive) report.AddRange(K.PrepareRemoval(LOMod.SecGenes));
+            if (ModsConfig.IdeologyActive) report.AddRange(K.PrepareRemoval(LOMod.SecIdeology));
             foreach (var l in report) t.Note("prepare removal: " + l);
             var pawns = PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead.ToList();
             t.Check(!pawns.Any(p => p.health?.hediffSet?.hediffs.Any(h => h is Hediff_LORegrowing || h is Hediff_LOMechanites || h is Hediff_LOScarless) == true), "no regrowing limb or mechanite hediff of ours left on any pawn");
@@ -232,9 +292,7 @@ namespace LuciferiumOverhaul.Tests
             LORemoval.Regrowth(again); LORemoval.Genes(again); LORemoval.Ideology(again);
             t.Note("second run: " + string.Join(" | ", again));
             FeedColony(t);
-            GameDataSaveLoader.SaveGame("lo_prepped");
-            yield return 60;
-            t.Check(true, "saved as lo_prepped");
+            // kit.saveload runs next (jbmod removal <label> --build lo.saveprep,lo.saveprep.removal) and saves this colony
         }
     }
 }

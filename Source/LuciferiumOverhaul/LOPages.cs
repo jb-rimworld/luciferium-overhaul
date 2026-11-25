@@ -13,14 +13,15 @@ namespace LuciferiumOverhaul
         private static Vector2 raceScroll, perfScroll;
         private static string raceFilter = "";
         private const float RowH = 32f;
+        // height of the race list inside the Alien races page: intro, search, header and about nine rows (the list scrolls)
+        public const float RaceListHeight = 460f;
 
         // ------------------------------------------------------------------------------------------------ Races
         public static void DrawRaces(Rect area)
         {
             float y = area.y;
-            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesIntro".Translate(), KitStyle.Grey) + 4f;
-            // the list lives in the settings file, not in the save: say so where "This save" is selected above
-            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesAllSaves".Translate(), KitStyle.Accent) + 8f;
+            // drawn inside the Alien races page (KitPage.EmbedInSection); the framework says above that it applies to every game
+            y += KitStyle.Paragraph(area.x, y, area.width, "LO_Page_RacesIntro".Translate(), KitStyle.Grey) + 8f;
 
             // search field
             var searchR = new Rect(area.x, y, Mathf.Min(320f, area.width), 30f);

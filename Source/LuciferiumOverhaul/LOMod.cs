@@ -47,8 +47,8 @@ namespace LuciferiumOverhaul
             WorkshopId = "3819558420",
             Url = "https://github.com/jb-rimworld/luciferium-overhaul",
             LicenseLine = "MIT",
-            // English here (languages are not loaded yet); OnDefsLoaded swaps in the translation (LO_FirstStartPitch). The same text shows on
-            // the About page, so it must not point at the welcome card's buttons.
+            // English fallback; the framework draws the translation of LO.FirstStartPitch on the welcome card and the About page (the same
+            // text on both, so it must not point at the card's buttons).
             FirstStartPitch = PitchEn,
             Theme = new KitTheme
             {
@@ -148,9 +148,7 @@ namespace LuciferiumOverhaul
             Bool(r, SecHealing, "freezeChronicProgress", true, "Chronic conditions do not get worse",
                 "While a heal source is active, chronic conditions such as dementia cannot progress; they can still be healed.").InGroup(gHow);
             Pct(r, SecHealing, "healMeanPercent", HealMeanDefault, 0.001f, 1f, "Healed per event",
-                "Average share of the body part's health one gradual heal event restores.").InGroup(gHow)
-                .WithStep(0.0001f).Legacy("healMeanPercent", v => Mathf.Round(v * 10000f) / 10000f);
-            PctSteps[Key("healMeanPercent")] = 0.0001f;
+                "Average share of the body part's health one gradual heal event restores.").InGroup(gHow);
             Bool(r, SecHealing, "useRandomVanillaInterval", false, "Vanilla cadence",
                 "On: one heal event every 15 to 30 days, like stock luciferium; off: the interval below.").InGroup(gWhen);
             LogF(r, SecHealing, "healIntervalHours", 4f, 0.1f, 72f, "Hours between heal events",
@@ -184,7 +182,7 @@ namespace LuciferiumOverhaul
                 "Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) never grow back.").InGroup(gRegrow);
             Bool(r, KitMod.Core, "respectIdeology", true, "Respect the pawn's ideoligion",
                 "No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.").InGroup(gIdeoSafe)
-                .RequiresOn("ludeon.rimworld.ideology", "Needs Ideology.");
+                .OnlyWith(KitDetect.IdeologyId);
 
             // ---- genes
             Bool(r, SecGenes, "genesInGenepacks", true, "Genes can turn up in genepacks",
@@ -258,7 +256,8 @@ namespace LuciferiumOverhaul
             KitKnown.Declare(r.Kit, KitTags.AlienRaces, KitTags.ChangesMedical, KitTags.Genes);
 
             // ---- custom pages
-            r.Page("races", "Race list", LOPages.DrawRaces).WithOrder(60).InSection(SecRaces);
+            // the race list is global (raceModeOverrides live in the settings file) and part of the Alien races page
+            r.Page("races", "Race list", LOPages.DrawRaces).InSection(SecRaces).EmbedInSection(LOPages.RaceListHeight).AsGlobal();
             r.Page("mods", "Luciferium mods", LOPages.DrawKnownMods).WithOrder(65);
             r.Page("perf", "Performance", LOPages.DrawPerf).WithOrder(70);
         }
@@ -273,16 +272,16 @@ namespace LuciferiumOverhaul
         private static KitSetting Bool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc).Legacy(f));
         private static KitSetting Int(KitRegistry r, string sec, string f, int d, int min, int max, string label, string desc) => Note(f, d, r.Int(sec, Key(f), d, min, max, label, desc).Legacy(f));
         private static KitSetting Flt(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Float(sec, Key(f), d, min, max, label, desc).Legacy(f));
-        // FW-REQUEST #10: the framework's percent slider rounds to whole percents on every drawn frame (vanilla HorizontalSlider applies
-        // roundTo even when nobody drags), so merely opening a page rewrote 0.67 % to 1 %. A finer step keeps every value of ours stable;
-        // PctSteps feeds the test that checks every default and preset value sits on its step.
-        internal static readonly Dictionary<string, float> PctSteps = new Dictionary<string, float>();
+        // Percent rows: the framework never writes a value by drawing it (0.67 % stays 0.67 % until the player drags), and a drag
+        // rounds to the framework's default step.
+        internal static readonly List<string> PctKeys = new List<string>();
         private static KitSetting Pct(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc)
         {
-            PctSteps[Key(f)] = 0.001f;
-            return Note(f, d, r.Percent(sec, Key(f), d, min, max, label, desc).Legacy(f).WithStep(0.001f));
+            PctKeys.Add(Key(f));
+            return Note(f, d, r.Percent(sec, Key(f), d, min, max, label, desc).Legacy(f));
         }
-        internal const float HealMeanDefault = 0.0067f;
+        // 1/150 of the part's health per gradual heal event: the number of 1.x (Better Luciferium), so old settings files match Better.
+        internal const float HealMeanDefault = 0.006667f;
         private static KitSetting LogF(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.LogFloat(sec, Key(f), d, min, max, label, desc));
         private static KitSetting En<T>(KitRegistry r, string sec, string f, T d, string label, string desc) where T : struct, System.IConvertible =>
             Note(f, System.Convert.ToInt32(d), r.Enum(sec, Key(f), d, label, desc));
@@ -291,21 +290,6 @@ namespace LuciferiumOverhaul
         protected override void OnDefsLoaded()
         {
             LOStartup.Run();
-            TranslatePitch();
-        }
-
-        // FW-REQUEST #8: KitInfo.FirstStartPitch is read as is by the welcome card and the About page, and the constructor runs before
-        // the languages load. The framework keeps its KitInfo in an internal field; the text object is public and mutable, so the
-        // translation is written into it once the languages are there.
-        private static void TranslatePitch()
-        {
-            try
-            {
-                if (!"LO_FirstStartPitch".CanTranslate()) return;
-                var f = typeof(KitMod).GetField("Cfg", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                if (f?.GetValue(K) is KitInfo info) info.FirstStartPitch = "LO_FirstStartPitch".Translate();
-            }
-            catch (System.Exception e) { K?.Log.Once("pitchTr", KitLogLevel.Info, "Core", "Welcome text stays English: " + e.Message); }
         }
 
         protected override void OnSettingsChanged(string key)
