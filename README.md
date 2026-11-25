@@ -10,12 +10,16 @@ assemblies, never run in a 1.6 game).
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3819558420
 - Source: https://github.com/jb-rimworld/luciferium-overhaul
-- Needs (1.7 and 1.6): Harmony and JB Framework (`juliusberger.jbframework`).
+- Needs (1.7 and 1.6): Harmony and JB Framework (`juliusberger.jbframework`). When JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off.
 - Licence: MIT (see `LICENSE`).
 
 ## Layout
 - `Common/` content for 1.6 and 1.7 (Defs, Patches, Languages, Textures); `Common/Biotech` and `Common/Ideology` load only with that DLC
   (`LoadFolders.xml`), so their German DefInjected never errors without the DLC.
+- Every content folder loads only with JB Framework active (`IfModActive`, DLC folders `IfModActiveAll` framework + DLC). Without the
+  framework only `Guard/` loads: `Guard/<version>/Assemblies/LuciferiumOverhaul.Guard.dll` (built by JB Framework's `build/JBGuard.props`,
+  references only the game) and its English/German texts; it opens the framework's "one more mod needed" window. Generated: do not edit,
+  rebuild with `jbmod LuciferiumOverhaul build`.
 - `1.7/Assemblies/LuciferiumOverhaul.dll` built from `Source/LuciferiumOverhaul` (no Harmony patches of its own).
 - `1.6/Assemblies/LuciferiumOverhaul.dll` built from the same source for 1.6 (net472, Krafs.Rimworld.Ref 1.6.4871, no `#if` shims;
   compile-only). The frozen 1.x state of 24.11.2026 (`1.6/Root`, `Source/Frozen16.sha256`) was removed on 25.11.2026; git keeps it.
@@ -27,6 +31,7 @@ export PATH="$HOME/.dotnet:$PATH"
 ../JBFramework/tools/jbmod LuciferiumOverhaul test all            # every suite in the real game (offscreen, muted)
 ../JBFramework/tools/jbmod LuciferiumOverhaul saveload lo_sl --build lo.saveprep --load lo.savecheck
 ../JBFramework/tools/jbmod LuciferiumOverhaul removal lo_sl       # load that save without the mod
+../JBFramework/tools/jbmod LuciferiumOverhaul noframework          # without the framework: only the guard loads, one window, no red error
 ../JBFramework/tools/jbmod LuciferiumOverhaul release --dry
 ```
 Suites live in `Source/LuciferiumOverhaul/Tests` and are compiled only in test builds (`JB_TESTS`). Explicit ones: `lo.genes.life`,
