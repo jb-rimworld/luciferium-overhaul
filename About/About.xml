@@ -56,7 +56,7 @@ Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 - Every area can be switched off. Settings are per save.
 
 == COMPATIBILITY ==
-- Needs Harmony and JB Framework. When JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off.
+- Needs Harmony and JB Framework. When JB Framework is missing, the game offers to install it.
 - Hospital Beds Gen 2 does not cure the same scar twice.
 - Safe to add to a running save.
 - Removing it: press "Prepare for removal" on the settings pages Limb regrowth, Mechanite genes and Precepts, save, then remove the mod; the save then loads without a single red error. Without that step the first load shows red errors for the mechanite genes, regrowing limbs and luciferium precepts in the save; the game drops them, limbs still regrowing are whole at once, and the colony plays on.
