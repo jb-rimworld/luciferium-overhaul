@@ -20,49 +20,53 @@
     <mods>
       <li>Anomaly</li>
     </mods>
-    <match Class="PatchOperationSequence">
-      <operations>
-        <li Class="PatchOperationConditional">
-          <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/removesHediffs</xpath>
-          <match Class="PatchOperationAdd">
+    <match Class="PatchOperationConditional">
+      <!-- only when the parent exists: a missing BaseMutantEntity (an unseen game version) skips the patch instead of failing it -->
+      <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
+      <match Class="PatchOperationSequence">
+        <operations>
+          <li Class="PatchOperationConditional">
             <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/removesHediffs</xpath>
-            <value>
-              <li>LO_HostMechanites</li>
-              <li>LO_RegrowingBodypart</li>
-            </value>
-          </match>
-          <nomatch Class="PatchOperationAdd">
-            <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
-            <value>
-              <removesHediffs>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/removesHediffs</xpath>
+              <value>
                 <li>LO_HostMechanites</li>
                 <li>LO_RegrowingBodypart</li>
-              </removesHediffs>
-            </value>
-          </nomatch>
-        </li>
-        <li Class="PatchOperationConditional">
-          <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/disablesGenes</xpath>
-          <match Class="PatchOperationAdd">
+              </value>
+            </match>
+            <nomatch Class="PatchOperationAdd">
+              <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
+              <value>
+                <removesHediffs>
+                  <li>LO_HostMechanites</li>
+                  <li>LO_RegrowingBodypart</li>
+                </removesHediffs>
+              </value>
+            </nomatch>
+          </li>
+          <li Class="PatchOperationConditional">
             <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/disablesGenes</xpath>
-            <value>
-              <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
-              <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
-              <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
-            </value>
-          </match>
-          <nomatch Class="PatchOperationAdd">
-            <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
-            <value>
-              <disablesGenes>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]/disablesGenes</xpath>
+              <value>
                 <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
                 <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
                 <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
-              </disablesGenes>
-            </value>
-          </nomatch>
-        </li>
-      </operations>
+              </value>
+            </match>
+            <nomatch Class="PatchOperationAdd">
+              <xpath>Defs/MutantDef[@Name="BaseMutantEntity"]</xpath>
+              <value>
+                <disablesGenes>
+                  <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteHost</li>
+                  <li MayRequire="Ludeon.RimWorld.Biotech">LO_MechaniteRegeneration</li>
+                  <li MayRequire="Ludeon.RimWorld.Biotech">LO_StableMechanites</li>
+                </disablesGenes>
+              </value>
+            </nomatch>
+          </li>
+        </operations>
+      </match>
     </match>
   </Operation>
 
