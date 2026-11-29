@@ -183,6 +183,38 @@ namespace LuciferiumOverhaul.Tests
                 foreach (var w in t.Frames(3)) yield return w;
                 var off = NewPawn(); comp.PostIngested(off);
                 t.Check(off.GetPsylinkLevel() == 0, "grant level 0: off");
+
+                // ---- 8. the error guard: a good run resets the counter, a paused section hands the defs back
+                Better();
+                foreach (var w in t.Frames(3)) yield return w;
+                t.ExpectRedError("Error in PsyfocusTick");
+                t.ExpectRedError("paused after");
+                var gp = NewPawn();
+                gp.ChangePsylinkLevel(1, false);
+                GenSpawn.Spawn(gp, t.FreeCellNearCenter(), t.Map);
+                GiveHigh(gp);
+                var boom = new Exception("lo.psychic test: provoked on purpose");
+                try
+                {
+                    K.Fail(LOMod.SecPsychic, "PsyfocusTick", boom);
+                    K.Fail(LOMod.SecPsychic, "PsyfocusTick", boom);
+                    gp.psychicEntropy.PsychicEntropyTrackerTickInterval(150);   // a good run of the patch: the counter starts again
+                    K.Fail(LOMod.SecPsychic, "PsyfocusTick", boom);
+                    K.Fail(LOMod.SecPsychic, "PsyfocusTick", boom);
+                    t.Check(!K.IsPaused(LOMod.SecPsychic), "four errors with a good run between: the section is not paused");
+                    K.Fail(LOMod.SecPsychic, "PsyfocusTick", boom);
+                    t.Check(K.IsPaused(LOMod.SecPsychic), "three errors in a row pause the section");
+                    var gs = LODefApplier.FirstStage(LODefApplier.LuciHigh);
+                    for (int i = 0; i < 3000 && (gs.statOffsets != null || gs.statFactors != null); i++) yield return 1;
+                    t.Check(gs.statOffsets == null && gs.statFactors == null, "paused: the stat edits on the high are taken back by themselves (the UI shows the section as off)");
+                    var hostP = LOGenes.HostHediff;
+                    if (hostP?.stages != null) t.Check(hostP.stages.All(st => st.statOffsets == null && st.statFactors == null), "paused: the host mechanites carry nothing either");
+                    t.Check(!LOPsy.Effective(gp, out _), "paused: the psyfocus patches see no effect");
+                    K.Resume(LOMod.SecPsychic);
+                    for (int i = 0; i < 3000 && gs.statFactors == null; i++) yield return 1;
+                    t.Check(Is(Mod(gs.statFactors, "PsychicEntropyMax"), 1.25f, 1f), "resumed: the Better heat limit is back without touching a setting");
+                }
+                finally { K.Resume(LOMod.SecPsychic); gp.DeSpawn(); }
             }
             finally { Restore(); }
         }

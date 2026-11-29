@@ -146,7 +146,7 @@ namespace LuciferiumOverhaul
             Bool(r, SecHealing, "healTraumaSavant", false, "Trauma savant", "Trauma savant is healed too (off by default: some players keep it on purpose).").InGroup(gWhat);
             // second heal lane (2.1): short-lived conditions all at once per heal event, scars and chronic ones keep their own lane
             NewBool(r, SecHealing, "cureDiseases", true, "Diseases and emergencies",
-                "Every heal event also cures flu, malaria, plague, wound infections, heart attacks, blood loss and the like, all at once. Scars and chronic conditions keep their own pace. Anesthesia, drug highs and addictions are never touched; the mechanites have standards.").InGroup(gCure);
+                "Every heal event also cures flu, malaria, plague, wound infections, heart attacks, blood loss and the like, all at once. Scars and chronic conditions keep their own pace. Anesthesia, drug highs and addictions are never touched, and neither are hunger and weather (malnutrition, heatstroke, hypothermia): the mechanites have standards, not a catering service.").InGroup(gCure);
             NewBool(r, SecHealing, "cureParasites", true, "Parasites",
                 "Gut worms, muscle parasites and their modded cousins are cured. Vanilla only ends them after three good tends; the mechanites do not wait for a doctor.").InGroup(gCure);
             NewBool(r, SecHealing, "cureChronic", false, "Conditions that need surgery",
@@ -250,7 +250,7 @@ namespace LuciferiumOverhaul
             PsyPct(r, "psyfocusCostFactor", 1f, 0f, 1f, "Psyfocus cost of psycasts",
                 "Multiplies the psyfocus a psycast takes while on luciferium. Cheaper to pay, but the cast button still wants the listed amount to start.").InGroup(gFocus);
             Note("psylinkGrantLevel", 0f, r.Int(SecPsychic, Key("psylinkGrantLevel"), 0, 0, 6, "Free psylink level",
-                "A colonist or slave who swallows luciferium gets at least this psylink level once (0 = off). Permanent: the psylink stays when the mod is removed, and royal title rules are bypassed.")).InGroup(gLink);
+                "A colonist or slave who swallows luciferium gets at least this psylink level once (0 = off). A one-way gift: the psylink stays when you lower this, switch the area off or remove the mod, and royal title rules are bypassed. Crazy sets level 1, Cheat level 6.")).InGroup(gLink);
 
             // ---- races
             En(r, SecRaces, "alienHumanlikeMode", LORaceMode.Full, "Default for races with their own body",
@@ -275,7 +275,7 @@ namespace LuciferiumOverhaul
                 p => LOPresets.Apply(p, LOPresets.Vanilla));
             r.Preset("better", "Better Luciferium", "Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth, slightly more neural heat room.",
                 p => LOPresets.Apply(p, LOPresets.Better));
-            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal, psycasters cool down and refill fast.",
+            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal, psycasters cool down and refill fast, and the first pill gives every colonist a permanent psylink (level 1).",
                 p => LOPresets.Apply(p, LOPresets.Crazy));
             r.Preset("cheat", "Cheat Luciferium", "God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs, no neural heat, psyfocus never empties, psylink level 6.",
                 p => LOPresets.Apply(p, LOPresets.Cheat));
@@ -335,6 +335,7 @@ namespace LuciferiumOverhaul
         // ------------------------------------------------------------------------------------------------ hooks
         protected override void OnDefsLoaded()
         {
+            K.Run(KitMod.Core, "Migrate21.Template", () => LOMigration.Run(K.Template));
             LOStartup.Run();
         }
 
@@ -345,8 +346,15 @@ namespace LuciferiumOverhaul
             LODefApplier.ApplyIfChanged();
         }
 
+        protected override void OnGameLoaded(bool joinedExistingSave)
+        {
+            // a save of 2.0 carries none of the 2.1 keys; the save's own profile gets them from the preset it matches
+            LOMigration.Run(K.Current);
+        }
+
         protected override void OnTick(int ticksGame)
         {
+            if (ticksGame % 30 == 0) LODefApplier.CheckPsychicPause();
             if (ticksGame % 2000 == 0) Kit.Run(SecGenes, "ScarlessSweep", LOGenes.ScarlessSweep);
             if (Hediff_LORegrowing.PendingMissing.Count > 0) Kit.Run(SecRegrowth, "PendingMissing", Hediff_LORegrowing.FlushPendingMissing);
         }

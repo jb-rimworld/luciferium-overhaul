@@ -128,6 +128,27 @@ namespace LuciferiumOverhaul.Tests
                     Set("cureSubstances", false);
                 }
 
+                // hunger and weather: the cause outlasts the cure, so lane B leaves them alone (a starving pawn must still starve)
+                int candBefore = LODiseaseLane.CountCandidates(p, S);
+                foreach (var name in new[] { "Malnutrition", "Heatstroke", "Hypothermia" })
+                {
+                    var nd = D(name);
+                    if (nd == null) { t.Note(name + " does not exist on this install"); continue; }
+                    var nh = Add(p, nd, null, 0.5f);
+                    t.Note(name + ": framework would cure it by shape = " + KitHealth.IsCurable(nh, LODiseaseLane.MaskFor(S)));
+                    t.Check(LODiseaseLane.CountCandidates(p, S) == candBefore, name + ": not counted as something the next event also cures");
+                    Proc(p, comp);
+                    t.Check(Has(p, nh), name + ": stays through a heal event (cureDiseases " + S.cureDiseases + ", cureModded " + S.cureModded + ")");
+                    p.health.RemoveHediff(nh);
+                }
+                var blood = D("BloodLoss");
+                if (blood != null)
+                {
+                    var bh = Add(p, blood, null, 0.4f);
+                    Proc(p, comp);
+                    t.Check(!Has(p, bh), "blood loss is a real emergency: still cured");
+                }
+
                 // surgery-only conditions (a def of kind Chronic that is not def.chronic)
                 var surg = KitHealth.DefsOfKind(KitHealKind.Chronic).FirstOrDefault(d => !d.chronic && d.hediffClass != null && !typeof(Hediff_Injury).IsAssignableFrom(d.hediffClass));
                 if (surg != null)

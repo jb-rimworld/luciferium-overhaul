@@ -68,6 +68,16 @@ namespace LuciferiumOverhaul
             return sb.ToString();
         }
 
+        private static bool psychicPaused;
+
+        // A pause (three errors) or a resume changes no setting, so nobody asks for a re-apply: look for it every half second.
+        public static void CheckPsychicPause()
+        {
+            var k = LOMod.K;
+            if (k == null || k.Blocked || k.IsPaused(LOMod.SecPsychic) == psychicPaused) return;
+            ApplyAll();
+        }
+
         // Writes the defs only when something that reaches them changed since the last write.
         public static void ApplyIfChanged()
         {
@@ -93,7 +103,10 @@ namespace LuciferiumOverhaul
                 LORaceModes.ClearCache();
                 k.Run(LOMod.SecGenes, "ApplyGeneDefs", () => LOGenes.ApplyDefs(s));
                 k.Run(LOMod.SecIdeology, "ApplyIdeologyDefs", () => LOIdeology.ApplyDefs(s));
-                k.Run(LOMod.SecPsychic, "ApplyPsychicDefs", () => ApplyPsychic(s));
+                // A paused section skips its fence, but its def edits must not stay live while the UI shows it as off: restore them outside it.
+                if (k.IsPaused(LOMod.SecPsychic)) ApplyPsychic(s);
+                else k.Run(LOMod.SecPsychic, "ApplyPsychicDefs", () => ApplyPsychic(s));
+                psychicPaused = k.IsPaused(LOMod.SecPsychic);
                 RefreshLivePawns();
             });
         }

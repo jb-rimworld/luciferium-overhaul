@@ -34,6 +34,11 @@ namespace LuciferiumOverhaul
             return m;
         }
 
+        // Hunger and weather: the cause stays while the pawn stays hungry or outside, so curing the hediff would only make a starving
+        // pawn immune to starving. Never cured by lane B (KitHealth lists them as emergencies).
+        private static readonly HashSet<string> NeedOrWeather = new HashSet<string> { "Malnutrition", "Heatstroke", "Hypothermia" };
+        public static bool IsNeedOrWeather(HediffDef d) => d != null && NeedOrWeather.Contains(d.defName);
+
         // Lane A rations these; lane B leaves them to it.
         private static bool OwnedByLaneA(Hediff h) =>
             h.IsPermanent() || h.def.chronic || h.def.defName == "TraumaSavant" || LOHealEngine.ToxicDefNames.Contains(h.def.defName);
@@ -42,7 +47,7 @@ namespace LuciferiumOverhaul
         public static bool IsCandidate(Hediff h, LOCfg s, KitHealMask mask)
         {
             if (h?.def == null || h.pawn == null) return false;
-            if (OwnedByLaneA(h)) return false;
+            if (OwnedByLaneA(h) || IsNeedOrWeather(h.def)) return false;
             if (!KitHealth.IsCurable(h, mask)) return false;
             if (KitHealth.IsSubstance(h.def)) return s.cureSubstances;
             switch (KitHealth.Kind(h))

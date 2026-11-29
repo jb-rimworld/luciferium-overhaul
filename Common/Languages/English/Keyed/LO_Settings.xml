@@ -69,7 +69,7 @@
   <LO.Setting.lo.healTraumaSavant.Desc>Trauma savant is healed too (off by default: some players keep it on purpose).</LO.Setting.lo.healTraumaSavant.Desc>
   <LO.SettingCat.Diseasesandparasites>Diseases and parasites</LO.SettingCat.Diseasesandparasites>
   <LO.Setting.lo.cureDiseases>Diseases and emergencies</LO.Setting.lo.cureDiseases>
-  <LO.Setting.lo.cureDiseases.Desc>Every heal event also cures flu, malaria, plague, wound infections, heart attacks, blood loss and the like, all at once. Scars and chronic conditions keep their own pace. Anesthesia, drug highs and addictions are never touched; the mechanites have standards.</LO.Setting.lo.cureDiseases.Desc>
+  <LO.Setting.lo.cureDiseases.Desc>Every heal event also cures flu, malaria, plague, wound infections, heart attacks, blood loss and the like, all at once. Scars and chronic conditions keep their own pace. Anesthesia, drug highs and addictions are never touched, and neither are hunger and weather (malnutrition, heatstroke, hypothermia): the mechanites have standards, not a catering service.</LO.Setting.lo.cureDiseases.Desc>
   <LO.Setting.lo.cureParasites>Parasites</LO.Setting.lo.cureParasites>
   <LO.Setting.lo.cureParasites.Desc>Gut worms, muscle parasites and their modded cousins are cured. Vanilla only ends them after three good tends; the mechanites do not wait for a doctor.</LO.Setting.lo.cureParasites.Desc>
   <LO.Setting.lo.cureChronic>Conditions that need surgery</LO.Setting.lo.cureChronic>
@@ -172,7 +172,7 @@
   <LO.Setting.lo.psyfocusCostFactor.Desc>Multiplies the psyfocus a psycast takes while on luciferium. Cheaper to pay, but the cast button still wants the listed amount to start.</LO.Setting.lo.psyfocusCostFactor.Desc>
   <LO.SettingCat.Psylink>Psylink</LO.SettingCat.Psylink>
   <LO.Setting.lo.psylinkGrantLevel>Free psylink level</LO.Setting.lo.psylinkGrantLevel>
-  <LO.Setting.lo.psylinkGrantLevel.Desc>A colonist or slave who swallows luciferium gets at least this psylink level once (0 = off). Permanent: the psylink stays when the mod is removed, and royal title rules are bypassed.</LO.Setting.lo.psylinkGrantLevel.Desc>
+  <LO.Setting.lo.psylinkGrantLevel.Desc>A colonist or slave who swallows luciferium gets at least this psylink level once (0 = off). A one-way gift: the psylink stays when you lower this, switch the area off or remove the mod, and royal title rules are bypassed. Crazy sets level 1, Cheat level 6.</LO.Setting.lo.psylinkGrantLevel.Desc>
   <LO.SettingCat.Races>Races</LO.SettingCat.Races>
   <LO.Setting.lo.alienHumanlikeMode>Default for races with their own body</LO.Setting.lo.alienHumanlikeMode>
   <LO.Setting.lo.alienHumanlikeMode.Desc>Healing of humanlike races whose body is not the human one: full (as in 1.x), vanilla healing (one cure every 15 to 30 days) or off. Single races can be set in the race list.</LO.Setting.lo.alienHumanlikeMode.Desc>
@@ -199,7 +199,7 @@
   <LO.Preset.better>Better Luciferium</LO.Preset.better>
   <LO.Preset.better.Desc>Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth, slightly more neural heat room.</LO.Preset.better.Desc>
   <LO.Preset.crazy>Crazy Luciferium</LO.Preset.crazy>
-  <LO.Preset.crazy.Desc>Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal, psycasters cool down and refill fast.</LO.Preset.crazy.Desc>
+  <LO.Preset.crazy.Desc>Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal, psycasters cool down and refill fast, and the first pill gives every colonist a permanent psylink (level 1).</LO.Preset.crazy.Desc>
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
   <LO.Preset.cheat.Desc>God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs, no neural heat, psyfocus never empties, psylink level 6.</LO.Preset.cheat.Desc>
   <LO.Page.races>Race list</LO.Page.races>

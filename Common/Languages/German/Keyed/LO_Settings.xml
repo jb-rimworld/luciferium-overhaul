@@ -69,7 +69,7 @@
   <LO.Setting.lo.healTraumaSavant.Desc>Auch Trauma-Savant wird geheilt (standardmäßig aus: manche behalten es absichtlich).</LO.Setting.lo.healTraumaSavant.Desc>
   <LO.SettingCat.Diseasesandparasites>Krankheiten und Parasiten</LO.SettingCat.Diseasesandparasites>
   <LO.Setting.lo.cureDiseases>Krankheiten und Notfälle</LO.Setting.lo.cureDiseases>
-  <LO.Setting.lo.cureDiseases.Desc>Jedes Heilereignis heilt zusätzlich Grippe, Malaria, Pest, Wundinfektionen, Herzinfarkte, Blutverlust und Ähnliches, alles auf einmal. Narben und chronische Leiden behalten ihr eigenes Tempo. Betäubung, Drogenrausch und Süchte bleiben unangetastet; die Mechaniten haben Manieren.</LO.Setting.lo.cureDiseases.Desc>
+  <LO.Setting.lo.cureDiseases.Desc>Jedes Heilereignis heilt zusätzlich Grippe, Malaria, Pest, Wundinfektionen, Herzinfarkte, Blutverlust und Ähnliches, alles auf einmal. Narben und chronische Leiden behalten ihr eigenes Tempo. Betäubung, Drogenrausch und Süchte bleiben unangetastet, ebenso Hunger und Wetter (Mangelernährung, Hitzschlag, Unterkühlung): Die Mechaniten haben Manieren, aber keinen Lieferservice.</LO.Setting.lo.cureDiseases.Desc>
   <LO.Setting.lo.cureParasites>Parasiten</LO.Setting.lo.cureParasites>
   <LO.Setting.lo.cureParasites.Desc>Darmwürmer, Muskelparasiten und ihre Verwandten aus anderen Mods werden geheilt. Vanilla wird sie erst nach drei guten Behandlungen los; die Mechaniten warten nicht auf einen Arzt.</LO.Setting.lo.cureParasites.Desc>
   <LO.Setting.lo.cureChronic>Leiden, die eine Operation brauchen</LO.Setting.lo.cureChronic>
@@ -172,7 +172,7 @@
   <LO.Setting.lo.psyfocusCostFactor.Desc>Multipliziert den Psyfokus, den ein Psycast im Rausch kostet. Billiger zu bezahlen, aber der Knopf verlangt zum Start weiter die angegebene Menge.</LO.Setting.lo.psyfocusCostFactor.Desc>
   <LO.SettingCat.Psylink>Psylink</LO.SettingCat.Psylink>
   <LO.Setting.lo.psylinkGrantLevel>Geschenkte Psylink-Stufe</LO.Setting.lo.psylinkGrantLevel>
-  <LO.Setting.lo.psylinkGrantLevel.Desc>Wer als Kolonist oder Sklave Luciferium schluckt, bekommt einmalig mindestens diese Psylink-Stufe (0 = aus). Dauerhaft: Der Psylink bleibt, wenn die Mod entfernt wird, und Adelstitel-Regeln werden umgangen.</LO.Setting.lo.psylinkGrantLevel.Desc>
+  <LO.Setting.lo.psylinkGrantLevel.Desc>Wer als Kolonist oder Sklave Luciferium schluckt, bekommt einmalig mindestens diese Psylink-Stufe (0 = aus). Ein Geschenk ohne Rückgabe: Der Psylink bleibt, auch wenn du den Wert senkst, den Bereich ausschaltest oder die Mod entfernst, und Adelstitel-Regeln werden umgangen. Crazy setzt Stufe 1, Cheat Stufe 6.</LO.Setting.lo.psylinkGrantLevel.Desc>
   <LO.SettingCat.Races>Rassen</LO.SettingCat.Races>
   <LO.Setting.lo.alienHumanlikeMode>Vorgabe für Rassen mit eigenem Körper</LO.Setting.lo.alienHumanlikeMode>
   <LO.Setting.lo.alienHumanlikeMode.Desc>Heilung menschenähnlicher Rassen, deren Körper nicht der menschliche ist: voll (wie in 1.x), Vanilla-Heilung (eine Heilung alle 15 bis 30 Tage) oder aus. Einzelne Rassen lassen sich in der Rassenliste einstellen.</LO.Setting.lo.alienHumanlikeMode.Desc>
@@ -199,7 +199,7 @@
   <LO.Preset.better>Better Luciferium</LO.Preset.better>
   <LO.Preset.better.Desc>Leichter Stimmungsbonus, stärkere Boni, Dosen halten länger, schrittweise Heilung alle 4 Stunden (Schlimmstes zuerst), chronische Leiden werden nicht schlimmer, langsames Nachwachsen, etwas mehr Spielraum bei der neuralen Hitze.</LO.Preset.better.Desc>
   <LO.Preset.crazy>Crazy Luciferium</LO.Preset.crazy>
-  <LO.Preset.crazy.Desc>Stark, aber nicht spielbrechend: große Boni, Heilung jede Stunde, Gliedmaßen in etwa 10 Tagen zurück, heilt andere Süchte, milderer Entzug, Psycaster kühlen schnell ab und laden schnell nach.</LO.Preset.crazy.Desc>
+  <LO.Preset.crazy.Desc>Stark, aber nicht spielbrechend: große Boni, Heilung jede Stunde, Gliedmaßen in etwa 8 Tagen zurück, heilt andere Süchte, milderer Entzug, Psycaster kühlen schnell ab und laden schnell nach, und die erste Pille schenkt jedem Kolonisten dauerhaft einen Psylink (Stufe 1).</LO.Preset.crazy.Desc>
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
   <LO.Preset.cheat.Desc>Gottmodus: nie wieder eine Dosis nötig, Entzug tötet nicht, Wunden in Sekunden geheilt, Gliedmaßen in Stunden zurück, maximale Boni, keine neurale Hitze, der Psyfokus leert sich nie, Psylink-Stufe 6.</LO.Preset.cheat.Desc>
   <LO.Page.races>Rassenliste</LO.Page.races>

@@ -128,28 +128,39 @@ namespace LuciferiumOverhaul
     // ------------------------------------------------------------------------------------------------ Harmony (Royalty only)
     // Passive psyfocus regen and the psyfocus fall factor share the tracker's tick; the fall is taken back after vanilla subtracted it
     // (the private getter of the fall rate is not patched: the JIT may inline it).
+    // Both bodies run through the mod's guard (K.Run), so a good run resets the error counter (three errors "in a row" must not mean
+    // three errors in a whole session) and a paused section stops them. The arguments travel in statics and the delegates are cached:
+    // no allocation per call (main thread only).
     [HarmonyPatch]
     internal static class LOPsyfocusTickPatch
     {
         static bool Prepare() => ModsConfig.RoyaltyActive;
         static System.Reflection.MethodBase TargetMethod() => AccessTools.Method(typeof(Pawn_PsychicEntropyTracker), nameof(Pawn_PsychicEntropyTracker.PsychicEntropyTrackerTickInterval));
 
+        static Pawn_PsychicEntropyTracker tracker; static float before;
+        static readonly Action Work = DoWork;
+
         static void Prefix(Pawn_PsychicEntropyTracker __instance, out float __state) { __state = __instance.CurrentPsyfocus; }
 
         static void Postfix(Pawn_PsychicEntropyTracker __instance, int delta, float __state)
         {
-            try
-            {
-                var pawn = __instance.Pawn;
-                if (pawn == null || !pawn.IsHashIntervalTick(150, delta) || !__instance.NeedsPsyfocus) return;
-                if (!LOPsy.Effective(pawn, out var n)) return;
-                float fell = __state - __instance.CurrentPsyfocus;
-                float give = 0f;
-                if (fell > 0f && n.fall < 1f) give += fell * (1f - Mathf.Max(0f, n.fall));
-                if (n.regen > 0f && !__instance.IsCurrentlyMeditating) give += n.regen / 400f;
-                if (give > 0f) __instance.OffsetPsyfocusDirectly(give);
-            }
-            catch (Exception e) { LOMod.K?.Fail(LOMod.SecPsychic, "PsyfocusTick", e); }
+            var k = LOMod.K;
+            var pawn = __instance.Pawn;
+            if (k == null || pawn == null || !pawn.IsHashIntervalTick(150, delta)) return;
+            tracker = __instance; before = __state;
+            k.Run(LOMod.SecPsychic, "PsyfocusTick", Work);
+            tracker = null;
+        }
+
+        static void DoWork()
+        {
+            var tr = tracker;
+            if (!tr.NeedsPsyfocus || !LOPsy.Effective(tr.Pawn, out var n)) return;
+            float fell = before - tr.CurrentPsyfocus;
+            float give = 0f;
+            if (fell > 0f && n.fall < 1f) give += fell * (1f - Mathf.Max(0f, n.fall));
+            if (n.regen > 0f && !tr.IsCurrentlyMeditating) give += n.regen / 400f;
+            if (give > 0f) tr.OffsetPsyfocusDirectly(give);
         }
     }
 
@@ -160,14 +171,22 @@ namespace LuciferiumOverhaul
         static bool Prepare() => ModsConfig.RoyaltyActive;
         static System.Reflection.MethodBase TargetMethod() => AccessTools.Method(typeof(Pawn_PsychicEntropyTracker), nameof(Pawn_PsychicEntropyTracker.OffsetPsyfocusDirectly));
 
+        static Pawn_PsychicEntropyTracker tracker; static float value;
+        static readonly Action Work = DoWork;
+
         static void Prefix(Pawn_PsychicEntropyTracker __instance, ref float offset)
         {
-            if (offset >= 0f) return;
-            try
-            {
-                if (LOPsy.Effective(__instance.Pawn, out var n) && n.cost < 1f) offset *= Mathf.Max(0f, n.cost);
-            }
-            catch (Exception e) { LOMod.K?.Fail(LOMod.SecPsychic, "PsyfocusCost", e); }
+            var k = LOMod.K;
+            if (offset >= 0f || k == null) return;
+            tracker = __instance; value = offset;
+            k.Run(LOMod.SecPsychic, "PsyfocusCost", Work);
+            offset = value;
+            tracker = null;
+        }
+
+        static void DoWork()
+        {
+            if (LOPsy.Effective(tracker.Pawn, out var n) && n.cost < 1f) value *= Mathf.Max(0f, n.cost);
         }
     }
 }

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using JBFramework;
 using JBFramework.Testing;
 using RimWorld;
@@ -180,6 +181,48 @@ namespace LuciferiumOverhaul.Tests
                 K.Current.SetSection(LOMod.SecMood, true);
                 foreach (var w in t.Frames(3)) yield return w;
                 t.Check(Near(LODefApplier.FirstStage(LODefApplier.LuciHigh).painFactor, 0.7f), "mood area on again: Better numbers are back");
+
+                // the Crazy card names the free psylink and the real regrowth time (review F1, F8)
+                LOPresets.Apply(K.Current, LOPresets.Crazy);
+                foreach (var w in t.Frames(3)) yield return w;
+                string crazy = K.MatchingPreset()?.Desc ?? "";
+                t.Check(crazy.IndexOf("psylink", StringComparison.OrdinalIgnoreCase) >= 0, "Crazy card names the permanent psylink: " + crazy);
+                t.Check(Regex.IsMatch(crazy, @"\b8\b") && !Regex.IsMatch(crazy, @"\b10\b"), "Crazy card: limbs back in about 8 days (0.85 / " + LOPresets.Crazy["lo.regrowPercentPerDay"] + ")");
+                t.Check(Mathf.FloorToInt(0.85f / LOPresets.Crazy["lo.regrowPercentPerDay"] + 0.001f) == 8, "the card number is the one the preset gives");
+                Better();
+                foreach (var w in t.Frames(3)) yield return w;
+
+                // ---- profiles from before 2.1 (review F3): the 14 new keys follow the preset the old numbers match
+                foreach (var (id, v) in presets)
+                {
+                    LOPresets.Apply(K.Current, v);
+                    foreach (var w in t.Frames(3)) yield return w;
+                    foreach (var key in LOMigration.NewKeys) K.Current.Reset(key);   // a 2.0 profile never stored them
+                    K.Current.SetText(LOMigration.Marker, null);
+                    foreach (var w in t.Frames(3)) yield return w;
+                    if (id == "vanilla") t.Check(S.cureDiseases && S.psyHeatLimitFactor > 1.2f, "without migration an old Vanilla profile reads the Better defaults (the bug this fixes)");
+                    string got = LOMigration.Run(K.Current);
+                    foreach (var w in t.Frames(3)) yield return w;
+                    t.Check(got == id, id + ": old profile matches the " + id + " preset (" + got + ")");
+                    bool ok = true;
+                    foreach (var key in LOMigration.NewKeys)
+                    {
+                        float want = key == "lo.psylinkGrantLevel" ? 0f : v[key];
+                        if (!Near(K.Current.Get(key), want, 0.001f)) { ok = false; t.Note(id + ": " + key + " = " + K.Current.Get(key) + ", wanted " + want); }
+                    }
+                    t.Check(ok, id + ": all 14 new keys carry the preset's numbers (the psylink gift stays off)");
+                    t.Check(S.psylinkGrantLevel == 0, id + ": no permanent psylink arrives with an update");
+                    t.Check(K.Current.GetText(LOMigration.Marker) == "1", id + ": marker set");
+                    K.Set("lo.cureDiseases", !S.cureDiseases);   // the player changes something later ...
+                    bool changed = S.cureDiseases;
+                    t.Check(LOMigration.Run(K.Current) == null && S.cureDiseases == changed, id + ": the migration runs only once per profile");
+                }
+                // an old profile that is only near a preset: Vanilla with one old number changed stays Vanilla
+                LOPresets.Apply(K.Current, LOPresets.Vanilla);
+                Set("painFactor", 0.5f);
+                foreach (var key in LOMigration.NewKeys) K.Current.Reset(key);
+                K.Current.SetText(LOMigration.Marker, null);
+                t.Check(LOMigration.Run(K.Current) == "vanilla" && !S.cureDiseases && !S.cureParasites, "a customised old Vanilla profile still migrates to Vanilla's new numbers");
             }
             finally { Restore(); }
         }
