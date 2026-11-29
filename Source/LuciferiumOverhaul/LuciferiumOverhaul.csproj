@@ -4,6 +4,8 @@
   <PropertyGroup>
     <AssemblyName>LuciferiumOverhaul</AssemblyName>
     <RootNamespace>LuciferiumOverhaul</RootNamespace>
+    <!-- 2.1 uses JBFramework.KitHealth (API level 3) -->
+    <JBMinApiLevel>3</JBMinApiLevel>
     <!-- the missing-framework guard (JBFramework build/JBGuard.props; LoadFolders.xml loads it only without the framework) -->
     <JBGuard>true</JBGuard>
     <JBGuardLoss>its mechanite genes, luciferium precepts and settings</JBGuardLoss>

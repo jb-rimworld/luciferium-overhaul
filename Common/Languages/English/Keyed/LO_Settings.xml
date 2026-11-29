@@ -67,6 +67,17 @@
   <LO.Setting.lo.healToxic.Desc>Cirrhosis and chemical damage from drugs are healed.</LO.Setting.lo.healToxic.Desc>
   <LO.Setting.lo.healTraumaSavant>Trauma savant</LO.Setting.lo.healTraumaSavant>
   <LO.Setting.lo.healTraumaSavant.Desc>Trauma savant is healed too (off by default: some players keep it on purpose).</LO.Setting.lo.healTraumaSavant.Desc>
+  <LO.SettingCat.Diseasesandparasites>Diseases and parasites</LO.SettingCat.Diseasesandparasites>
+  <LO.Setting.lo.cureDiseases>Diseases and emergencies</LO.Setting.lo.cureDiseases>
+  <LO.Setting.lo.cureDiseases.Desc>Every heal event also cures flu, malaria, plague, wound infections, heart attacks, blood loss and the like, all at once. Scars and chronic conditions keep their own pace. Anesthesia, drug highs and addictions are never touched; the mechanites have standards.</LO.Setting.lo.cureDiseases.Desc>
+  <LO.Setting.lo.cureParasites>Parasites</LO.Setting.lo.cureParasites>
+  <LO.Setting.lo.cureParasites.Desc>Gut worms, muscle parasites and their modded cousins are cured. Vanilla only ends them after three good tends; the mechanites do not wait for a doctor.</LO.Setting.lo.cureParasites.Desc>
+  <LO.Setting.lo.cureChronic>Conditions that need surgery</LO.Setting.lo.cureChronic>
+  <LO.Setting.lo.cureChronic.Desc>Fractures, strokes, paralysis, brain damage and other conditions that otherwise need an operation (More Injuries has plenty) are cured too, all at once. Plain chronic diseases follow the rules above, one per event.</LO.Setting.lo.cureChronic.Desc>
+  <LO.Setting.lo.cureModded>Conditions from other mods</LO.Setting.lo.cureModded>
+  <LO.Setting.lo.cureModded.Desc>Bad conditions that other mods add, and that fit no known shape, are cured too. They are guessed from what they do, so switch this off if a mod's condition is meant to stay.</LO.Setting.lo.cureModded.Desc>
+  <LO.Setting.lo.cureSubstances>Overdose and food poisoning</LO.Setting.lo.cureSubstances>
+  <LO.Setting.lo.cureSubstances.Desc>Overdoses, food poisoning, hangovers and drug side effects are cured too. Addictions and tolerances are only touched by the other-addictions setting.</LO.Setting.lo.cureSubstances.Desc>
   <LO.Setting.lo.cureAddictions>Other drug addictions and tolerances</LO.Setting.lo.cureAddictions>
   <LO.Setting.lo.cureAddictions.Desc>Each heal event also removes one addiction or tolerance of another drug, found through the game's list of chemicals.</LO.Setting.lo.cureAddictions.Desc>
   <LO.SettingCat.Howitheals>How it heals</LO.SettingCat.Howitheals>

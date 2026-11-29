@@ -56,6 +56,11 @@ namespace LuciferiumOverhaul
         public bool healChronic => B("healChronic");
         public bool healToxic => B("healToxic");
         public bool healTraumaSavant => B("healTraumaSavant");
+        public bool cureDiseases => B("cureDiseases");
+        public bool cureParasites => B("cureParasites");
+        public bool cureChronic => B("cureChronic");
+        public bool cureModded => B("cureModded");
+        public bool cureSubstances => B("cureSubstances");
         public bool cureAddictions => B("cureAddictions");
         public bool instantCure => B("instantCure");
         public bool preferSevereFirst => B("preferSevereFirst");

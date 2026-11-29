@@ -42,7 +42,7 @@ namespace LuciferiumOverhaul
         private const int RegrowRepeatsToBlock = 3;
         private static readonly Stopwatch Watch = new Stopwatch();
 
-        private static readonly HashSet<string> ToxicDefNames =
+        internal static readonly HashSet<string> ToxicDefNames =
             new HashSet<string> { "Cirrhosis", "ChemicalDamageSevere", "ChemicalDamageModerate" };
 
         private static LOCfg S => LOMod.Cfg;
@@ -211,6 +211,7 @@ namespace LuciferiumOverhaul
                 Hediff pick = SelectHediff(pawn, s);
                 if (pick != null) HealHediff(pawn, pick, s, cause, st.lastInterval);
                 if (s.freezeChronicProgress) FreezeChronic(pawn, st);
+                LODiseaseLane.Run(pawn, s, cause, st.lastInterval); // lane B: diseases, parasites and the like, all at once
             }
             if (src == LOHealSource.Drug && s.healingEnabled && s.cureAddictions) TryCureOneAddiction(pawn, cause, st.lastInterval);
             long t1 = Stopwatch.GetTimestamp();
@@ -294,7 +295,7 @@ namespace LuciferiumOverhaul
             return pool != null && pool.TryRandomElement(out var r) ? r : null;
         }
 
-        private static bool ShouldMessage(LOCfg s, int interval) =>
+        internal static bool ShouldMessage(LOCfg s, int interval) =>
             s.healMessageMode == 2 || (s.healMessageMode == 1 && interval >= 2500);
 
         private static void HealHediff(Pawn pawn, Hediff hediff, LOCfg s, string cause, int interval)
@@ -450,6 +451,8 @@ namespace LuciferiumOverhaul
                 {
                     var next = SelectHediff(pawn, s);
                     sb.AppendLine(next != null ? "LO_TipNextTarget".Translate(next.LabelCap.Named("HEDIFF")).Resolve() : "LO_TipNothingToHeal".Translate().Resolve());
+                    int laneB = LODiseaseLane.CountCandidates(pawn, s);
+                    if (laneB > 0) sb.AppendLine("LO_TipAlsoCured".Translate(laneB.Named("COUNT")));
                     if (s.freezeChronicProgress) sb.AppendLine("LO_TipChronicFrozen".Translate());
                 }
             }

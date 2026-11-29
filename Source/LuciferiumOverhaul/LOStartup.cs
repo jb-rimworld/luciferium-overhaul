@@ -12,6 +12,7 @@ namespace LuciferiumOverhaul
         {
             var k = LOMod.K;
             k.Run(JBFramework.KitMod.Core, "Startup.SwapHealComp", SwapHealComp);
+            k.Run(JBFramework.KitMod.Core, "Startup.HealSkips", LODiseaseLane.RegisterSkips);
             LODefApplier.ApplyAll();
             k.Run(JBFramework.KitMod.Core, "Startup.Compat", LOCompat.LogDetected);
             LongEventHandler.ExecuteWhenFinished(() => k.Run(JBFramework.KitMod.Core, "Startup.CompatDialog", () => { LOCompat.MaybeShowWarningDialog(); }));

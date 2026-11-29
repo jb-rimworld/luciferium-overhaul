@@ -1,0 +1,175 @@
+#if JB_TESTS
+// lo.healing: the second heal lane (2.1). A Luciferium-dosed pawn with gut worms, muscle parasites, flu and scars: the short-lived
+// conditions go within the heal events, scars keep their own cadence, anesthesia and addictions are never touched, and every
+// setting (cureDiseases/Parasites/Chronic/Modded/Substances) and preset value does what it says.
+// Run: JBFramework/tools/jbmod LuciferiumOverhaul test lo.healing
+using System.Collections.Generic;
+using System.Linq;
+using JBFramework;
+using JBFramework.Testing;
+using RimWorld;
+using Verse;
+
+namespace LuciferiumOverhaul.Tests
+{
+    internal sealed class HealingLanesSuite : LOSuite
+    {
+        public override string Name => "lo.healing";
+        public override int MaxTicks => 6000;
+
+        private static HediffDef D(string n) => DefDatabase<HediffDef>.GetNamedSilentFail(n);
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            Save();
+            try
+            {
+                Better();
+                yield return 1;
+                t.Check(MatchingPreset() == "better", "the window shows Better (" + MatchingPreset() + ")");
+                t.Check(S.cureDiseases && S.cureParasites && !S.cureChronic && S.cureModded && !S.cureSubstances, "Better: diseases, parasites and modded on; surgery-only and substances off");
+                Set("instantCure", true); Set("preferSevereFirst", true); Set("freezeChronicProgress", false);
+                Set("cureAddictions", false); Set("reduceAge", false); Set("increaseAge", false);
+                K.Current.SetSection(LOMod.SecRegrowth, false);
+                K.Current.SetSection(LOMod.SecHealing, true);
+                yield return 1;
+
+                var gut = D("GutWorms"); var muscle = D("MuscleParasites"); var flu = D("Flu"); var anest = D("Anesthetic");
+                var addict = D("PsychiteAddiction"); var heartDef = D("HeartAttack"); var savantDef = D("TraumaSavant");
+                t.Check(gut != null && muscle != null && flu != null && anest != null && addict != null && heartDef != null, "the vanilla defs exist");
+                t.Check(KitHealth.Kind(gut) == KitHealKind.Parasite && KitHealth.Kind(muscle) == KitHealKind.Parasite, "framework: gut worms and muscle parasites are parasites");
+                t.Check(KitHealth.Kind(flu) == KitHealKind.Disease, "framework: flu is a disease");
+                t.Check(KitHealth.Kind(anest) == KitHealKind.None && KitHealth.Kind(addict) == KitHealKind.Excluded, "framework: anesthetic is no condition, an addiction is excluded");
+
+                // defaults are the Better preset, and the preset table carries the five new values
+                foreach (var k in new[] { "cureDiseases", "cureParasites", "cureChronic", "cureModded", "cureSubstances" })
+                    t.Check(LOMod.Keys.Contains("lo." + k), "setting lo." + k + " is registered");
+
+                // ---- (1) one heal event, cure at once: everything short-lived goes, one scar goes, the rest stays
+                var p = NewPawn();
+                var stomach = Part(p, "Stomach"); var arm = Part(p, "Arm"); var heart = Part(p, "Heart");
+                var worms = Add(p, gut, stomach, 0.001f);
+                var mus = Add(p, muscle, arm, 0.001f);
+                var fl = Add(p, flu, null, 0.4f);
+                var attack = Add(p, heartDef, heart, 0.5f);
+                var scarA = Scar(p, Part(p, "Leg"), 6f);
+                var scarB = Scar(p, Part(p, "Shoulder") ?? arm, 4f);
+                var an = Add(p, anest, null, 0.8f);
+                var ad = Add(p, addict, null, 0.5f);
+                var savant = savantDef == null ? null : Add(p, savantDef, Part(p, "Brain"), 0.5f);
+                var comp = HealComp(GiveHigh(p));
+                t.Check(comp != null, "LuciferiumHigh carries our heal comp");
+                if (comp == null) yield break;
+                string tip = LOHealEngine.Describe(p, LOHealSource.Drug, comp.state) ?? "";
+                t.Check(tip.Contains("LO_TipAlsoCured".Translate(4.Named("COUNT")).Resolve()), "tooltip names the 4 conditions the next event also cures");
+                Proc(p, comp);
+                t.Check(!Has(p, worms) && !Has(p, mus), "one event: gut worms and muscle parasites are gone");
+                t.Check(!Has(p, fl) && !Has(p, attack), "one event: flu and the heart attack are gone");
+                t.Check(Has(p, scarA) ^ Has(p, scarB), "lane A keeps its cadence: exactly one of two scars went (A " + Has(p, scarA) + ", B " + Has(p, scarB) + ")");
+                t.Check(Has(p, an) && Has(p, ad), "anesthetic and the psychite addiction are untouched");
+                if (savant != null) t.Check(Has(p, savant), "trauma savant is lane A's and the setting is off: it stays");
+                Proc(p, comp);
+                t.Check(!Has(p, scarA) && !Has(p, scarB) && Has(p, an) && Has(p, ad), "second event: the other scar; anesthetic and addiction still there");
+
+                // ---- (2) gradual mode: short-lived conditions still go within a few events, the scar is only shaved
+                Set("instantCure", false);
+                var w2 = Add(p, gut, stomach, 0.001f);
+                var m2 = Add(p, muscle, arm, 0.001f);
+                var f2 = Add(p, flu, null, 0.4f);
+                var sc = Scar(p, Part(p, "Leg"), 10f);
+                float scBefore = sc.Severity;
+                int events = 0;
+                while (events < 10 && (Has(p, w2) || Has(p, m2) || Has(p, f2))) { Proc(p, comp); events++; }
+                t.Check(!Has(p, w2) && !Has(p, m2) && !Has(p, f2), "gradual: worms, parasites and flu are all cured over time (" + events + " events at 4 h)");
+                t.Check(events <= 6, "gradual: and not slowly (" + events + " events)");
+                t.Check(Has(p, sc) && sc.Severity < scBefore, "gradual: the scar is still there, shaved from " + scBefore.ToString("0.0") + " to " + sc.Severity.ToString("0.0") + " HP");
+                t.Check(Has(p, an) && Has(p, ad), "gradual: anesthetic and addiction untouched");
+                Set("instantCure", true);
+                Proc(p, comp);
+                p.health.RemoveHediff(an); p.health.RemoveHediff(ad);
+
+                // ---- (3) the settings
+                Set("cureParasites", false);
+                var w3 = Add(p, gut, stomach, 0.001f); var f3 = Add(p, flu, null, 0.3f);
+                Proc(p, comp);
+                t.Check(Has(p, w3) && !Has(p, f3), "cureParasites off: worms stay, flu still goes");
+                Set("cureParasites", true);
+                Set("cureDiseases", false);
+                var f4 = Add(p, flu, null, 0.3f);
+                Proc(p, comp);
+                t.Check(!Has(p, w3) && Has(p, f4), "cureDiseases off: flu stays, worms go");
+                Set("cureDiseases", true);
+                Proc(p, comp);
+                t.Check(!Has(p, f4), "cureDiseases back on: flu goes");
+
+                // lane A's switches keep their meaning against lane B
+                var cirr = D("Cirrhosis");
+                if (cirr != null)
+                {
+                    Set("healToxic", false);
+                    var ci = Add(p, cirr, Part(p, "Liver"), 0.5f);
+                    Proc(p, comp);
+                    t.Check(Has(p, ci), "healToxic off: cirrhosis stays although lane B is on");
+                    Set("healToxic", true);
+                    Proc(p, comp);
+                    t.Check(!Has(p, ci), "healToxic on: lane A cures it");
+                }
+
+                // substances
+                var over = D("DrugOverdose");
+                if (over != null)
+                {
+                    var ov = Add(p, over, null, 0.5f);
+                    Proc(p, comp);
+                    t.Check(Has(p, ov), "cureSubstances off: the overdose stays");
+                    Set("cureSubstances", true);
+                    Proc(p, comp);
+                    t.Check(!Has(p, ov), "cureSubstances on: the overdose goes");
+                    Set("cureSubstances", false);
+                }
+
+                // surgery-only conditions (a def of kind Chronic that is not def.chronic)
+                var surg = KitHealth.DefsOfKind(KitHealKind.Chronic).FirstOrDefault(d => !d.chronic && d.hediffClass != null && !typeof(Hediff_Injury).IsAssignableFrom(d.hediffClass));
+                if (surg != null)
+                {
+                    t.Note("surgery-only def used: " + surg.defName);
+                    var sg = Add(p, surg, null, 0.5f);
+                    Proc(p, comp);
+                    t.Check(Has(p, sg), "cureChronic off: " + surg.defName + " stays");
+                    Set("cureChronic", true);
+                    Proc(p, comp);
+                    t.Check(!Has(p, sg), "cureChronic on: " + surg.defName + " goes");
+                    Set("cureChronic", false);
+                }
+                else t.Note("no vanilla surgery-only condition on this install: cureChronic is covered by the mask test only");
+                t.Check(LODiseaseLane.MaskFor(S).HasFlag(KitHealMask.Disease) && !LODiseaseLane.MaskFor(S).HasFlag(KitHealMask.Chronic) && !LODiseaseLane.MaskFor(S).HasFlag(KitHealMask.Substances),
+                    "mask of the Better defaults: disease yes, chronic and substances no");
+
+                // ---- (4) presets carry the values; Vanilla cures nothing extra
+                LOPresets.Apply(K.Current, LOPresets.Vanilla);
+                yield return 1;
+                t.Check(!S.cureDiseases && !S.cureParasites && !S.cureChronic && !S.cureModded && !S.cureSubstances, "Vanilla preset: the disease lane is off");
+                var f5 = Add(p, flu, null, 0.3f); var w5 = Add(p, gut, stomach, 0.001f);
+                Proc(p, comp);
+                t.Check(Has(p, f5) && Has(p, w5), "Vanilla preset: flu and worms stay");
+                LOPresets.Apply(K.Current, LOPresets.Cheat);
+                yield return 1;
+                t.Check(S.cureDiseases && S.cureParasites && S.cureChronic && S.cureModded && S.cureSubstances, "Cheat preset: every part of the lane is on");
+                Proc(p, comp);
+                t.Check(!Has(p, f5) && !Has(p, w5), "Cheat preset: flu and worms go");
+                LOPresets.Apply(K.Current, LOPresets.Crazy);
+                yield return 1;
+                t.Check(S.cureDiseases && S.cureParasites && S.cureChronic && S.cureModded && !S.cureSubstances, "Crazy preset: everything but substances");
+
+                // ---- (5) healing area off: lane B stops with lane A
+                Better();
+                K.Current.SetSection(LOMod.SecHealing, false);
+                var f6 = Add(p, flu, null, 0.3f);
+                Proc(p, comp);
+                t.Check(Has(p, f6), "healing area off: no lane B either");
+            }
+            finally { Restore(); }
+        }
+    }
+}
+#endif
