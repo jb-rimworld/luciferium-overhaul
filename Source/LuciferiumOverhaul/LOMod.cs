@@ -21,7 +21,7 @@ namespace LuciferiumOverhaul
 
         // Section ids (storage keys: never rename).
         public const string SecMood = "mood", SecHealing = "healing", SecRegrowth = "regrowth", SecGenes = "genes",
-                            SecIdeology = "ideology", SecRaces = "races";
+                            SecIdeology = "ideology", SecRaces = "races", SecPsychic = "psychic";
 
         private static KitMod kit;
         // The context from anywhere (patches, comps, genes). Null only before RimWorld created this class.
@@ -91,12 +91,16 @@ namespace LuciferiumOverhaul
                 .OnlyWith("ludeon.rimworld.ideology", "Ideology")
                 .LegacyEnabled("ideologyEnabled")
                 .WithRemoval(LORemoval.Ideology);
+            r.Section(SecPsychic, "Psychic powers",
+                "Luciferium mechanites sharpen psycasters: more neural heat room, faster cooling, cheaper psyfocus, optionally a free psylink. Off: everything psychic is vanilla again. A psylink that was granted stays, it is a plain vanilla hediff.")
+                .OnlyWith("ludeon.rimworld.royalty", "Royalty");
             r.Section(SecRaces, "Alien races",
                 "Healing mode per race (full, vanilla healing, off) for race mods. Off: every race heals like a human.");
 
             const string gMood = "Mood", gBody = "Body while high", gDose = "Dose and withdrawal", gWear = "Wear-off",
                 gWhat = "What is healed", gHow = "How it heals", gWhen = "When it heals", gAge = "Age reversal",
                 gRegrow = "Regrowth", gGenes = "Genes", gScar = "Scarless gene", gIdeo = "Precepts", gRace = "Races",
+                gHeat = "Neural heat", gFocus = "Psyfocus", gLink = "Psylink",
                 gGeneral = "General", gIdeoSafe = "Ideology-safe healing", gPerf = "Performance", gDebug = "Testing";
 
             // ---- mood and body
@@ -215,6 +219,27 @@ namespace LuciferiumOverhaul
             Bool(r, SecIdeology, "preceptsOnNPCs", false, "Precepts in generated ideoligions",
                 "Off: the luciferium precepts appear only when you pick them in the ideoligion editor, so removing the mod later leaves saves clean; on: new NPC and random ideoligions may carry them.").InGroup(gIdeo);
 
+            // ---- psychic powers (Royalty). Defaults = Better. Everything applies to pawns with the drug's high; the mechanite host gene gives
+            // the same, scaled by its strength (the psylink grant is drug-only: a gene must never hand out a permanent level).
+            PsyPct(r, "psySensitivityOffset", 0f, -1f, 3f, "Psychic sensitivity bonus",
+                "Added to psychic sensitivity while on luciferium. Sensitivity also scales the neural heat limit and psycast durations, but it raises the effect of psychic droners and suppression too; a negative value protects against them.").InGroup(gHeat);
+            PsyPct(r, "psyHeatLimitFactor", 1.25f, 0.5f, 5f, "Neural heat limit",
+                "Multiplies the neural heat a psycaster can hold while on luciferium (stacks with Vanilla Psycasts Expanded's own bonuses).").InGroup(gHeat);
+            PsyPct(r, "psyHeatRecoveryFactor", 1.25f, 0.5f, 10f, "Neural heat cooling",
+                "Multiplies how fast neural heat drains while on luciferium.").InGroup(gHeat);
+            PsyPct(r, "psyHeatGainFactor", 0.85f, 0f, 1.5f, "Neural heat from psycasts",
+                "Multiplies the heat every psycast adds while on luciferium; 0 means psycasts never heat the brain.").InGroup(gHeat);
+            Note("psyMeditationOffset", 0.15f, r.Float(SecPsychic, Key("psyMeditationOffset"), 0.15f, 0f, 5f, "Meditation psyfocus bonus",
+                "Extra psyfocus per day of meditation while on luciferium (vanilla meditation gives 0.5 per day on its own).")).InGroup(gFocus);
+            PsyPct(r, "psyfocusFallFactor", 0.75f, 0f, 1f, "Psyfocus loss",
+                "Multiplies how fast psyfocus drains while on luciferium; 0 means it never drains.").InGroup(gFocus);
+            PsyPct(r, "psyfocusRegenPerDay", 0f, 0f, 2f, "Passive psyfocus per day",
+                "Psyfocus that refills by itself each day while on luciferium and not meditating (100 % = a whole bar per day).").InGroup(gFocus);
+            PsyPct(r, "psyfocusCostFactor", 1f, 0f, 1f, "Psyfocus cost of psycasts",
+                "Multiplies the psyfocus a psycast takes while on luciferium. Cheaper to pay, but the cast button still wants the listed amount to start.").InGroup(gFocus);
+            Note("psylinkGrantLevel", 0f, r.Int(SecPsychic, Key("psylinkGrantLevel"), 0, 0, 6, "Free psylink level",
+                "A colonist or slave who swallows luciferium gets at least this psylink level once (0 = off). Permanent: the psylink stays when the mod is removed, and royal title rules are bypassed.")).InGroup(gLink);
+
             // ---- races
             En(r, SecRaces, "alienHumanlikeMode", LORaceMode.Full, "Default for races with their own body",
                 "Healing of humanlike races whose body is not the human one: full (as in 1.x), vanilla healing (one cure every 15 to 30 days) or off. Single races can be set in the race list.").InGroup(gRace);
@@ -236,11 +261,11 @@ namespace LuciferiumOverhaul
             // ---- presets (set exactly the fields of the old presets, plus the three switches)
             r.Preset("vanilla", "Vanilla", "Stock behaviour: no mood, one full cure every 15 to 30 days, no limb regrowth, standard buffs and lethal withdrawal.",
                 p => LOPresets.Apply(p, LOPresets.Vanilla));
-            r.Preset("better", "Better Luciferium", "Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth.",
+            r.Preset("better", "Better Luciferium", "Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth, slightly more neural heat room.",
                 p => LOPresets.Apply(p, LOPresets.Better));
-            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal.",
+            r.Preset("crazy", "Crazy Luciferium", "Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal, psycasters cool down and refill fast.",
                 p => LOPresets.Apply(p, LOPresets.Crazy));
-            r.Preset("cheat", "Cheat Luciferium", "God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs.",
+            r.Preset("cheat", "Cheat Luciferium", "God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs, no neural heat, psyfocus never empties, psylink level 6.",
                 p => LOPresets.Apply(p, LOPresets.Cheat));
 
             // ---- compatibility (G13c: integrations are on by themselves when the other mod is there)
@@ -248,6 +273,7 @@ namespace LuciferiumOverhaul
             r.Compat("Ideology", "ludeon.rimworld.ideology", "Adds the Luciferium precepts; regrowth respects blinding rituals and scarification.");
             r.Compat("Anomaly", "ludeon.rimworld.anomaly", "Ghouls lose the mechanite hediffs and regrowing limbs, like vanilla luciferium.");
             r.Compat("Hospital Beds Gen 2", "juliusberger.hospitalbedsgen2", "The beds see that luciferium or the mechanite genes already heal the pawn and do not cure the same scar twice.");
+            r.Compat("Vanilla Psycasts Expanded", "VanillaExpanded.VPsycastsE", "Heat limit, cooling and psyfocus changes multiply on top of its own psycaster stats; psylink grants level its psycaster hediff.");
             r.Compat("Humanoid Alien Races", "erdelf.HumanoidAlienRaces", "Races with their own body get the default of the Alien races page; each race can be set in the race list.")
                 .HealthyWhen(() => LORaceModes.ConfigurableRaces().Any(d => d.race?.body != null && d.race.body != RimWorld.BodyDefOf.Human));
             r.Incompatible("Better Luciferium", "KingsMan.BetterLuciferium", "Replaced: the Better preset uses the same numbers. Disable it.");
@@ -282,6 +308,12 @@ namespace LuciferiumOverhaul
         }
         // 1/150 of the part's health per gradual heal event: the number of 1.x (Better Luciferium), so old settings files match Better.
         internal const float HealMeanDefault = 0.006667f;
+        // signed or unsigned fraction row of the psychic section (new in 2.1: no old field to read)
+        private static KitSetting PsyPct(KitRegistry r, string f, float d, float min, float max, string label, string desc)
+        {
+            PctKeys.Add(Key(f));
+            return Note(f, d, r.Percent(SecPsychic, Key(f), d, min, max, label, desc));
+        }
         private static KitSetting LogF(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.LogFloat(sec, Key(f), d, min, max, label, desc));
         private static KitSetting En<T>(KitRegistry r, string sec, string f, T d, string label, string desc) where T : struct, System.IConvertible =>
             Note(f, System.Convert.ToInt32(d), r.Enum(sec, Key(f), d, label, desc));
@@ -319,7 +351,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 0, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 1, "preferSevereFirst", 0,
             "useRandomVanillaInterval", 1, "healIntervalHours", 528f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 0,
-            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0,
+            "psySensitivityOffset", 0f, "psyHeatLimitFactor", 1f, "psyHeatRecoveryFactor", 1f, "psyHeatGainFactor", 1f, "psyMeditationOffset", 0f, "psyfocusFallFactor", 1f, "psyfocusRegenPerDay", 0f, "psyfocusCostFactor", 1f, "psylinkGrantLevel", 0);
 
         public static readonly Values Better = Make(true,
             "moodEnabled", 1, "moodOffset", 15, "painFactor", 0.7f, "capConsciousness", 0.20f, "capMoving", 0.10f, "capSight", 0.20f, "capHearing", 0.10f,
@@ -327,7 +360,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 0, "preferSevereFirst", 1,
             "useRandomVanillaInterval", 0, "healIntervalHours", 4f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 1,
-            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0,
+            "psySensitivityOffset", 0f, "psyHeatLimitFactor", 1.25f, "psyHeatRecoveryFactor", 1.25f, "psyHeatGainFactor", 0.85f, "psyMeditationOffset", 0.15f, "psyfocusFallFactor", 0.75f, "psyfocusRegenPerDay", 0f, "psyfocusCostFactor", 1f, "psylinkGrantLevel", 0);
 
         public static readonly Values Crazy = Make(true,
             "moodEnabled", 1, "moodOffset", 30, "painFactor", 0.5f, "capConsciousness", 0.40f, "capMoving", 0.20f, "capSight", 0.40f, "capHearing", 0.30f,
@@ -335,7 +369,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 30f, "withdrawalBerserkMtbDays", 1.0f, "withdrawalPainOffset", 0.2f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 1, "cureAddictions", 1, "instantCure", 0, "preferSevereFirst", 1,
             "useRandomVanillaInterval", 0, "healIntervalHours", 1f, "healMeanPercent", 0.02f, "freezeChronicProgress", 1,
-            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.10f, "reduceAge", 1, "increaseAge", 0, "optimalAge", 25, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.10f, "reduceAge", 1, "increaseAge", 0, "optimalAge", 25, "debugFastHealing", 0,
+            "psySensitivityOffset", 0.25f, "psyHeatLimitFactor", 1.75f, "psyHeatRecoveryFactor", 2f, "psyHeatGainFactor", 0.5f, "psyMeditationOffset", 0.5f, "psyfocusFallFactor", 0.4f, "psyfocusRegenPerDay", 0.1f, "psyfocusCostFactor", 0.7f, "psylinkGrantLevel", 1);
 
         public static readonly Values Cheat = Make(true,
             "moodEnabled", 1, "moodOffset", 50, "painFactor", 0f, "capConsciousness", 1.00f, "capMoving", 0.50f, "capSight", 1.00f, "capHearing", 1.00f,
@@ -343,7 +378,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 0, "withdrawalDeathMtbDays", 120f, "withdrawalBerserkMtbDays", 0f, "withdrawalPainOffset", 0f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 1, "cureAddictions", 1, "instantCure", 1, "preferSevereFirst", 1,
             "useRandomVanillaInterval", 0, "healIntervalHours", 0.1f, "healMeanPercent", 1.0f, "freezeChronicProgress", 1,
-            "regrowFoodFloorPercent", 0f, "regrowPercentPerDay", 3.0f, "reduceAge", 1, "increaseAge", 1, "optimalAge", 25, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0f, "regrowPercentPerDay", 3.0f, "reduceAge", 1, "increaseAge", 1, "optimalAge", 25, "debugFastHealing", 0,
+            "psySensitivityOffset", 1f, "psyHeatLimitFactor", 4f, "psyHeatRecoveryFactor", 10f, "psyHeatGainFactor", 0f, "psyMeditationOffset", 2f, "psyfocusFallFactor", 0f, "psyfocusRegenPerDay", 1f, "psyfocusCostFactor", 0f, "psylinkGrantLevel", 6);
 
         private static Values Make(bool regrowth, params object[] kv)
         {
@@ -358,6 +394,7 @@ namespace LuciferiumOverhaul
             p.SetSection(LOMod.SecMood, true);
             p.SetSection(LOMod.SecHealing, true);
             p.SetSection(LOMod.SecRegrowth, v.regrowth);
+            p.SetSection(LOMod.SecPsychic, true);
         }
 
         // The derived-numbers line of the Performance page (translated).

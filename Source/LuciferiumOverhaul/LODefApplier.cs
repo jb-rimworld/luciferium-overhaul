@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using UnityEngine;
 using JBFramework;
 using RimWorld;
 using Verse;
@@ -92,6 +93,7 @@ namespace LuciferiumOverhaul
                 LORaceModes.ClearCache();
                 k.Run(LOMod.SecGenes, "ApplyGeneDefs", () => LOGenes.ApplyDefs(s));
                 k.Run(LOMod.SecIdeology, "ApplyIdeologyDefs", () => LOIdeology.ApplyDefs(s));
+                k.Run(LOMod.SecPsychic, "ApplyPsychicDefs", () => ApplyPsychic(s));
                 RefreshLivePawns();
             });
         }
@@ -115,6 +117,38 @@ namespace LuciferiumOverhaul
             foreach (var (capName, get) in CapMap) SetCapMod(caps, capName, get(s));
             ed.Set(luciHigh, "stages.0.painFactor", s.painFactor, GroupBody);
             ed.Set(luciHigh, "stages.0.capMods", caps, GroupBody);
+        }
+
+        // ------------------------------------------------------------------ psychic powers (section psychic, Royalty: off = vanilla)
+        // Stat offsets and factors on the stage of the high (a modified COPY of the original lists, restored when the area is off) and,
+        // scaled by the host strength, on both stages of our own host mechanites.
+        private static void ApplyPsychic(LOCfg s)
+        {
+            var ed = KitDefEdits.For(LOMod.K);
+            ed.Restore(LOPsy.GroupPsychic);
+            bool on = ModsConfig.RoyaltyActive && LOAreas.IsOn(LOArea.Psychic);
+            var host = LOGenes.HostHediff;
+            if (host?.stages != null)
+                foreach (var st in host.stages) { st.statOffsets = null; st.statFactors = null; }
+            if (!on) return;
+            var live = LOPsy.Live(s);
+            var stage = FirstStage(luciHigh);
+            if (stage != null)
+            {
+                var offs = LOPsy.Offsets(stage.statOffsets, live);
+                var facs = LOPsy.Factors(stage.statFactors, live);
+                if (offs != null) ed.Set(luciHigh, "stages.0.statOffsets", offs, LOPsy.GroupPsychic);
+                if (facs != null) ed.Set(luciHigh, "stages.0.statFactors", facs, LOPsy.GroupPsychic);
+            }
+            if (host?.stages != null)
+            {
+                var scaled = LOPsy.Scaled(live, Mathf.Clamp01(s.hostGenePowerPercent / 100f));
+                foreach (var st in host.stages)
+                {
+                    st.statOffsets = LOPsy.Offsets(null, scaled);
+                    st.statFactors = LOPsy.Factors(null, scaled);
+                }
+            }
         }
 
         // ------------------------------------------------------------------ dose (always applied: the drug itself)
@@ -214,7 +248,10 @@ namespace LuciferiumOverhaul
                     var hs = p?.health?.hediffSet;
                     if (hs == null) continue;
                     if (hs.HasHediff(luciHigh) || (host != null && hs.HasHediff(host)))
+                    {
                         p.health.capacities?.Notify_CapacityLevelsDirty();
+                        hs.DirtyCache();
+                    }
                 }
             }
         }

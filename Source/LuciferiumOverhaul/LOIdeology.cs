@@ -36,6 +36,7 @@ namespace LuciferiumOverhaul
                 var high = LOHealEngine.LuciHigh;
                 var h = high == null ? null : ingester.health?.hediffSet?.GetFirstHediffOfDef(high);
                 h?.TryGetComp<HediffComp_LOWearOff>()?.Notify_Dosed();
+                LOPsylink.EnsureLevel(ingester);
 
                 if (!LOAreas.IsOn(LOArea.Ideology)) return;
                 if (ingested == null) ingested = DefDatabase<HistoryEventDef>.GetNamedSilentFail("LO_IngestedLuciferium");

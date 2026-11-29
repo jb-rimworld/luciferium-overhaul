@@ -12,6 +12,8 @@
   <LO.Section.genes.Desc>Fünf Mechaniten-Gene und der Xenotyp Luciferianer. Aus: Keins davon erscheint bei NPCs oder in Genpaketen; wer sie schon trägt, behält ihre Wirkung.</LO.Section.genes.Desc>
   <LO.Section.ideology>Gebote</LO.Section.ideology>
   <LO.Section.ideology.Desc>Das Thema Luciferium mit den Geboten verabscheut, geduldet und Kommunion. Aus: Die Einnahme erzeugt keine Gebots-Erinnerungen mehr.</LO.Section.ideology.Desc>
+  <LO.Section.psychic>Psi-Kräfte</LO.Section.psychic>
+  <LO.Section.psychic.Desc>Luciferium-Mechaniten schärfen Psycaster: mehr Spielraum bei der neuralen Hitze, schnelleres Abkühlen, billigerer Psyfokus, wahlweise ein geschenkter Psylink. Aus: Alles Psychische ist wieder Vanilla. Ein geschenkter Psylink bleibt, er ist ein ganz normaler Vanilla-Zustand.</LO.Section.psychic.Desc>
   <LO.Section.races>Fremde Rassen</LO.Section.races>
   <LO.Section.races.Desc>Heilmodus je Rasse (voll, Vanilla-Heilung, aus) für Rassen-Mods. Aus: Jede Rasse heilt wie ein Mensch.</LO.Section.races.Desc>
   <LO.SettingCat.Mood>Stimmung</LO.SettingCat.Mood>
@@ -139,6 +141,27 @@
   <LO.Setting.lo.ideoCommunionNonUserPenalty.Desc>Aus: Das Gebot Kommunion belohnt nur und bestraft nie.</LO.Setting.lo.ideoCommunionNonUserPenalty.Desc>
   <LO.Setting.lo.preceptsOnNPCs>Gebote in erzeugten Ideoligionen</LO.Setting.lo.preceptsOnNPCs>
   <LO.Setting.lo.preceptsOnNPCs.Desc>Aus: Die Luciferium-Gebote erscheinen nur, wenn du sie im Ideoligion-Editor wählst, damit Spielstände sauber bleiben, falls du die Mod später entfernst; an: neue NPC- und Zufalls-Ideoligionen können sie tragen.</LO.Setting.lo.preceptsOnNPCs.Desc>
+  <LO.SettingCat.Neuralheat>Neurale Hitze</LO.SettingCat.Neuralheat>
+  <LO.Setting.lo.psySensitivityOffset>Bonus psychische Empfindlichkeit</LO.Setting.lo.psySensitivityOffset>
+  <LO.Setting.lo.psySensitivityOffset.Desc>Wird im Rausch zur psychischen Empfindlichkeit addiert. Sie skaliert auch das Hitzelimit und die Dauer von Psycasts, verstärkt aber ebenso Psycher-Dröhnen und Unterdrückung; ein negativer Wert schützt davor.</LO.Setting.lo.psySensitivityOffset.Desc>
+  <LO.Setting.lo.psyHeatLimitFactor>Limit der neuralen Hitze</LO.Setting.lo.psyHeatLimitFactor>
+  <LO.Setting.lo.psyHeatLimitFactor.Desc>Multipliziert die neurale Hitze, die ein Psycaster im Rausch halten kann (stapelt sich mit den eigenen Boni von Vanilla Psycasts Expanded).</LO.Setting.lo.psyHeatLimitFactor.Desc>
+  <LO.Setting.lo.psyHeatRecoveryFactor>Abkühlen der neuralen Hitze</LO.Setting.lo.psyHeatRecoveryFactor>
+  <LO.Setting.lo.psyHeatRecoveryFactor.Desc>Multipliziert, wie schnell die neurale Hitze im Rausch abfließt.</LO.Setting.lo.psyHeatRecoveryFactor.Desc>
+  <LO.Setting.lo.psyHeatGainFactor>Neurale Hitze durch Psycasts</LO.Setting.lo.psyHeatGainFactor>
+  <LO.Setting.lo.psyHeatGainFactor.Desc>Multipliziert die Hitze, die jeder Psycast im Rausch erzeugt; 0 heißt, Psycasts erhitzen das Gehirn nie.</LO.Setting.lo.psyHeatGainFactor.Desc>
+  <LO.SettingCat.Psyfocus>Psyfokus</LO.SettingCat.Psyfocus>
+  <LO.Setting.lo.psyMeditationOffset>Meditations-Bonus auf Psyfokus</LO.Setting.lo.psyMeditationOffset>
+  <LO.Setting.lo.psyMeditationOffset.Desc>Zusätzlicher Psyfokus pro Tag Meditation im Rausch (Meditation allein gibt in Vanilla 0,5 pro Tag).</LO.Setting.lo.psyMeditationOffset.Desc>
+  <LO.Setting.lo.psyfocusFallFactor>Psyfokus-Verlust</LO.Setting.lo.psyfocusFallFactor>
+  <LO.Setting.lo.psyfocusFallFactor.Desc>Multipliziert, wie schnell der Psyfokus im Rausch schwindet; 0 heißt, er schwindet nie.</LO.Setting.lo.psyfocusFallFactor.Desc>
+  <LO.Setting.lo.psyfocusRegenPerDay>Passiver Psyfokus pro Tag</LO.Setting.lo.psyfocusRegenPerDay>
+  <LO.Setting.lo.psyfocusRegenPerDay.Desc>Psyfokus, der sich im Rausch von selbst auffüllt, solange nicht meditiert wird (100 % = eine ganze Leiste pro Tag).</LO.Setting.lo.psyfocusRegenPerDay.Desc>
+  <LO.Setting.lo.psyfocusCostFactor>Psyfokus-Kosten von Psycasts</LO.Setting.lo.psyfocusCostFactor>
+  <LO.Setting.lo.psyfocusCostFactor.Desc>Multipliziert den Psyfokus, den ein Psycast im Rausch kostet. Billiger zu bezahlen, aber der Knopf verlangt zum Start weiter die angegebene Menge.</LO.Setting.lo.psyfocusCostFactor.Desc>
+  <LO.SettingCat.Psylink>Psylink</LO.SettingCat.Psylink>
+  <LO.Setting.lo.psylinkGrantLevel>Geschenkte Psylink-Stufe</LO.Setting.lo.psylinkGrantLevel>
+  <LO.Setting.lo.psylinkGrantLevel.Desc>Wer als Kolonist oder Sklave Luciferium schluckt, bekommt einmalig mindestens diese Psylink-Stufe (0 = aus). Dauerhaft: Der Psylink bleibt, wenn die Mod entfernt wird, und Adelstitel-Regeln werden umgangen.</LO.Setting.lo.psylinkGrantLevel.Desc>
   <LO.SettingCat.Races>Rassen</LO.SettingCat.Races>
   <LO.Setting.lo.alienHumanlikeMode>Vorgabe für Rassen mit eigenem Körper</LO.Setting.lo.alienHumanlikeMode>
   <LO.Setting.lo.alienHumanlikeMode.Desc>Heilung menschenähnlicher Rassen, deren Körper nicht der menschliche ist: voll (wie in 1.x), Vanilla-Heilung (eine Heilung alle 15 bis 30 Tage) oder aus. Einzelne Rassen lassen sich in der Rassenliste einstellen.</LO.Setting.lo.alienHumanlikeMode.Desc>
@@ -163,11 +186,11 @@
   <LO.Preset.vanilla>Vanilla</LO.Preset.vanilla>
   <LO.Preset.vanilla.Desc>Wie im Grundspiel: keine Stimmung, alle 15 bis 30 Tage eine volle Heilung, kein Nachwachsen, normale Boni und tödlicher Entzug.</LO.Preset.vanilla.Desc>
   <LO.Preset.better>Better Luciferium</LO.Preset.better>
-  <LO.Preset.better.Desc>Leichter Stimmungsbonus, stärkere Boni, Dosen halten länger, schrittweise Heilung alle 4 Stunden (Schlimmstes zuerst), chronische Leiden werden nicht schlimmer, langsames Nachwachsen.</LO.Preset.better.Desc>
+  <LO.Preset.better.Desc>Leichter Stimmungsbonus, stärkere Boni, Dosen halten länger, schrittweise Heilung alle 4 Stunden (Schlimmstes zuerst), chronische Leiden werden nicht schlimmer, langsames Nachwachsen, etwas mehr Spielraum bei der neuralen Hitze.</LO.Preset.better.Desc>
   <LO.Preset.crazy>Crazy Luciferium</LO.Preset.crazy>
-  <LO.Preset.crazy.Desc>Stark, aber nicht spielbrechend: große Boni, Heilung jede Stunde, Gliedmaßen in etwa 8 Tagen zurück, heilt andere Süchte, milderer Entzug.</LO.Preset.crazy.Desc>
+  <LO.Preset.crazy.Desc>Stark, aber nicht spielbrechend: große Boni, Heilung jede Stunde, Gliedmaßen in etwa 10 Tagen zurück, heilt andere Süchte, milderer Entzug, Psycaster kühlen schnell ab und laden schnell nach.</LO.Preset.crazy.Desc>
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
-  <LO.Preset.cheat.Desc>Gottmodus: nie wieder eine Dosis nötig, Entzug tötet nicht, Wunden in Sekunden geheilt, Gliedmaßen in Stunden zurück, maximale Boni.</LO.Preset.cheat.Desc>
+  <LO.Preset.cheat.Desc>Gottmodus: nie wieder eine Dosis nötig, Entzug tötet nicht, Wunden in Sekunden geheilt, Gliedmaßen in Stunden zurück, maximale Boni, keine neurale Hitze, der Psyfokus leert sich nie, Psylink-Stufe 6.</LO.Preset.cheat.Desc>
   <LO.Page.races>Rassenliste</LO.Page.races>
   <LO.Page.mods>Luciferium-Mods</LO.Page.mods>
   <LO.Page.perf>Leistung</LO.Page.perf>
@@ -175,6 +198,7 @@
   <LO.Compat.Ideology.What>Bringt die Luciferium-Gebote; Nachwachsen respektiert Blendungsrituale und Skarifizierung.</LO.Compat.Ideology.What>
   <LO.Compat.Anomaly.What>Ghule verlieren die Mechaniten und nachwachsende Gliedmaßen, wie bei Vanilla-Luciferium.</LO.Compat.Anomaly.What>
   <LO.Compat.HospitalBedsGen2.What>Die Betten sehen, dass Luciferium oder die Mechaniten-Gene den Pawn schon heilen, und heilen dieselbe Narbe nicht doppelt.</LO.Compat.HospitalBedsGen2.What>
+  <LO.Compat.VanillaPsycastsExpanded.What>Hitzelimit, Abkühlen und Psyfokus werden auf seine eigenen Psycaster-Werte multipliziert; geschenkte Psylinks stufen seinen Psycaster-Zustand hoch.</LO.Compat.VanillaPsycastsExpanded.What>
   <LO.Compat.HumanoidAlienRaces.What>Rassen mit eigenem Körper bekommen die Vorgabe der Seite Fremde Rassen; jede Rasse lässt sich in der Rassenliste einstellen.</LO.Compat.HumanoidAlienRaces.What>
   <LO.Compat.BetterLuciferium.Why>Ersetzt: Das Preset Better nutzt dieselben Zahlen. Deaktiviere sie.</LO.Compat.BetterLuciferium.Why>
   <LO.Compat.LuciHealsMore.Why>Ersetzt: Ihre Heilung wird beim Start entfernt, ihre nachwachsenden Gliedmaßen bleiben. Deaktiviere sie.</LO.Compat.LuciHealsMore.Why>

@@ -95,6 +95,17 @@ namespace LuciferiumOverhaul
         public bool ideoCommunionNonUserPenalty => B("ideoCommunionNonUserPenalty");
         public bool preceptsOnNPCs => B("preceptsOnNPCs");
 
+        // ---- psychic powers (Royalty): fractions, 1 = 100 %
+        public float psySensitivityOffset => F("psySensitivityOffset");
+        public float psyHeatLimitFactor => F("psyHeatLimitFactor");
+        public float psyHeatRecoveryFactor => F("psyHeatRecoveryFactor");
+        public float psyHeatGainFactor => F("psyHeatGainFactor");
+        public float psyMeditationOffset => F("psyMeditationOffset");
+        public float psyfocusFallFactor => F("psyfocusFallFactor");
+        public float psyfocusRegenPerDay => F("psyfocusRegenPerDay");
+        public float psyfocusCostFactor => F("psyfocusCostFactor");
+        public int psylinkGrantLevel => N("psylinkGrantLevel");
+
         // ---- races, general
         public LORaceMode alienHumanlikeMode => (LORaceMode)Mathf.Clamp(N("alienHumanlikeMode"), 0, 2);
         public bool alienRacesVanillaHealing => B("alienRacesVanillaHealing");

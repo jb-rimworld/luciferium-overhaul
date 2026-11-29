@@ -17,6 +17,7 @@ namespace LuciferiumOverhaul
         CompatWarnings,  // warning about replaced Luciferium mods          (general switch)
         Watchdog,        // performance watchdog                            (general switch)
         Races,           // per-race healing modes                          (section races)
+        Psychic,         // psycaster buffs, neural heat, psyfocus, psylink  (section psychic, needs Royalty)
     }
 
     public static class LOAreas
@@ -31,6 +32,7 @@ namespace LuciferiumOverhaul
                 case LOArea.Genes: case LOArea.ScarlessParity: return LOMod.SecGenes;
                 case LOArea.Ideology: return LOMod.SecIdeology;
                 case LOArea.Races: return LOMod.SecRaces;
+                case LOArea.Psychic: return LOMod.SecPsychic;
                 default: return JBFramework.KitMod.Core;
             }
         }
@@ -54,6 +56,7 @@ namespace LuciferiumOverhaul
                 case LOArea.CompatWarnings: return s.compatWarnings;
                 case LOArea.Watchdog: return s.slowProcWatchdog;
                 case LOArea.Races: return k.On(LOMod.SecRaces);
+                case LOArea.Psychic: return k.On(LOMod.SecPsychic) && ModsConfig.RoyaltyActive;
                 default: return false;
             }
         }
@@ -77,6 +80,7 @@ namespace LuciferiumOverhaul
         {
             if (sec == LOMod.SecGenes) return ModsConfig.BiotechActive;
             if (sec == LOMod.SecIdeology) return ModsConfig.IdeologyActive;
+            if (sec == LOMod.SecPsychic) return ModsConfig.RoyaltyActive;
             return true;
         }
     }

@@ -12,6 +12,8 @@
   <LO.Section.genes.Desc>Five mechanite genes and the Luciferian xenotype. Off: none of them appear on NPCs or in genepacks; pawns who already carry them keep them working.</LO.Section.genes.Desc>
   <LO.Section.ideology>Precepts</LO.Section.ideology>
   <LO.Section.ideology.Desc>The issue Luciferium with the precepts abhorrent, tolerated and communion. Off: taking luciferium no longer creates precept memories.</LO.Section.ideology.Desc>
+  <LO.Section.psychic>Psychic powers</LO.Section.psychic>
+  <LO.Section.psychic.Desc>Luciferium mechanites sharpen psycasters: more neural heat room, faster cooling, cheaper psyfocus, optionally a free psylink. Off: everything psychic is vanilla again. A psylink that was granted stays, it is a plain vanilla hediff.</LO.Section.psychic.Desc>
   <LO.Section.races>Alien races</LO.Section.races>
   <LO.Section.races.Desc>Healing mode per race (full, vanilla healing, off) for race mods. Off: every race heals like a human.</LO.Section.races.Desc>
   <LO.SettingCat.Mood>Mood</LO.SettingCat.Mood>
@@ -139,6 +141,27 @@
   <LO.Setting.lo.ideoCommunionNonUserPenalty.Desc>Off: the communion precept only rewards, it never punishes.</LO.Setting.lo.ideoCommunionNonUserPenalty.Desc>
   <LO.Setting.lo.preceptsOnNPCs>Precepts in generated ideoligions</LO.Setting.lo.preceptsOnNPCs>
   <LO.Setting.lo.preceptsOnNPCs.Desc>Off: the luciferium precepts appear only when you pick them in the ideoligion editor, so removing the mod later leaves saves clean; on: new NPC and random ideoligions may carry them.</LO.Setting.lo.preceptsOnNPCs.Desc>
+  <LO.SettingCat.Neuralheat>Neural heat</LO.SettingCat.Neuralheat>
+  <LO.Setting.lo.psySensitivityOffset>Psychic sensitivity bonus</LO.Setting.lo.psySensitivityOffset>
+  <LO.Setting.lo.psySensitivityOffset.Desc>Added to psychic sensitivity while on luciferium. Sensitivity also scales the neural heat limit and psycast durations, but it raises the effect of psychic droners and suppression too; a negative value protects against them.</LO.Setting.lo.psySensitivityOffset.Desc>
+  <LO.Setting.lo.psyHeatLimitFactor>Neural heat limit</LO.Setting.lo.psyHeatLimitFactor>
+  <LO.Setting.lo.psyHeatLimitFactor.Desc>Multiplies the neural heat a psycaster can hold while on luciferium (stacks with Vanilla Psycasts Expanded's own bonuses).</LO.Setting.lo.psyHeatLimitFactor.Desc>
+  <LO.Setting.lo.psyHeatRecoveryFactor>Neural heat cooling</LO.Setting.lo.psyHeatRecoveryFactor>
+  <LO.Setting.lo.psyHeatRecoveryFactor.Desc>Multiplies how fast neural heat drains while on luciferium.</LO.Setting.lo.psyHeatRecoveryFactor.Desc>
+  <LO.Setting.lo.psyHeatGainFactor>Neural heat from psycasts</LO.Setting.lo.psyHeatGainFactor>
+  <LO.Setting.lo.psyHeatGainFactor.Desc>Multiplies the heat every psycast adds while on luciferium; 0 means psycasts never heat the brain.</LO.Setting.lo.psyHeatGainFactor.Desc>
+  <LO.SettingCat.Psyfocus>Psyfocus</LO.SettingCat.Psyfocus>
+  <LO.Setting.lo.psyMeditationOffset>Meditation psyfocus bonus</LO.Setting.lo.psyMeditationOffset>
+  <LO.Setting.lo.psyMeditationOffset.Desc>Extra psyfocus per day of meditation while on luciferium (vanilla meditation gives 0.5 per day on its own).</LO.Setting.lo.psyMeditationOffset.Desc>
+  <LO.Setting.lo.psyfocusFallFactor>Psyfocus loss</LO.Setting.lo.psyfocusFallFactor>
+  <LO.Setting.lo.psyfocusFallFactor.Desc>Multiplies how fast psyfocus drains while on luciferium; 0 means it never drains.</LO.Setting.lo.psyfocusFallFactor.Desc>
+  <LO.Setting.lo.psyfocusRegenPerDay>Passive psyfocus per day</LO.Setting.lo.psyfocusRegenPerDay>
+  <LO.Setting.lo.psyfocusRegenPerDay.Desc>Psyfocus that refills by itself each day while on luciferium and not meditating (100 % = a whole bar per day).</LO.Setting.lo.psyfocusRegenPerDay.Desc>
+  <LO.Setting.lo.psyfocusCostFactor>Psyfocus cost of psycasts</LO.Setting.lo.psyfocusCostFactor>
+  <LO.Setting.lo.psyfocusCostFactor.Desc>Multiplies the psyfocus a psycast takes while on luciferium. Cheaper to pay, but the cast button still wants the listed amount to start.</LO.Setting.lo.psyfocusCostFactor.Desc>
+  <LO.SettingCat.Psylink>Psylink</LO.SettingCat.Psylink>
+  <LO.Setting.lo.psylinkGrantLevel>Free psylink level</LO.Setting.lo.psylinkGrantLevel>
+  <LO.Setting.lo.psylinkGrantLevel.Desc>A colonist or slave who swallows luciferium gets at least this psylink level once (0 = off). Permanent: the psylink stays when the mod is removed, and royal title rules are bypassed.</LO.Setting.lo.psylinkGrantLevel.Desc>
   <LO.SettingCat.Races>Races</LO.SettingCat.Races>
   <LO.Setting.lo.alienHumanlikeMode>Default for races with their own body</LO.Setting.lo.alienHumanlikeMode>
   <LO.Setting.lo.alienHumanlikeMode.Desc>Healing of humanlike races whose body is not the human one: full (as in 1.x), vanilla healing (one cure every 15 to 30 days) or off. Single races can be set in the race list.</LO.Setting.lo.alienHumanlikeMode.Desc>
@@ -163,11 +186,11 @@
   <LO.Preset.vanilla>Vanilla</LO.Preset.vanilla>
   <LO.Preset.vanilla.Desc>Stock behaviour: no mood, one full cure every 15 to 30 days, no limb regrowth, standard buffs and lethal withdrawal.</LO.Preset.vanilla.Desc>
   <LO.Preset.better>Better Luciferium</LO.Preset.better>
-  <LO.Preset.better.Desc>Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth.</LO.Preset.better.Desc>
+  <LO.Preset.better.Desc>Light mood boost, stronger buffs, doses last longer, gradual healing every 4 hours (worst first), chronic illness stops getting worse, slow limb regrowth, slightly more neural heat room.</LO.Preset.better.Desc>
   <LO.Preset.crazy>Crazy Luciferium</LO.Preset.crazy>
-  <LO.Preset.crazy.Desc>Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal.</LO.Preset.crazy.Desc>
+  <LO.Preset.crazy.Desc>Strong but not game-breaking: big buffs, healing every hour, limbs back in about 8 days, cures other addictions, milder withdrawal, psycasters cool down and refill fast.</LO.Preset.crazy.Desc>
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
-  <LO.Preset.cheat.Desc>God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs.</LO.Preset.cheat.Desc>
+  <LO.Preset.cheat.Desc>God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs, no neural heat, psyfocus never empties, psylink level 6.</LO.Preset.cheat.Desc>
   <LO.Page.races>Race list</LO.Page.races>
   <LO.Page.mods>Luciferium mods</LO.Page.mods>
   <LO.Page.perf>Performance</LO.Page.perf>
@@ -175,6 +198,7 @@
   <LO.Compat.Ideology.What>Adds the Luciferium precepts; regrowth respects blinding rituals and scarification.</LO.Compat.Ideology.What>
   <LO.Compat.Anomaly.What>Ghouls lose the mechanite hediffs and regrowing limbs, like vanilla luciferium.</LO.Compat.Anomaly.What>
   <LO.Compat.HospitalBedsGen2.What>The beds see that luciferium or the mechanite genes already heal the pawn and do not cure the same scar twice.</LO.Compat.HospitalBedsGen2.What>
+  <LO.Compat.VanillaPsycastsExpanded.What>Heat limit, cooling and psyfocus changes multiply on top of its own psycaster stats; psylink grants level its psycaster hediff.</LO.Compat.VanillaPsycastsExpanded.What>
   <LO.Compat.HumanoidAlienRaces.What>Races with their own body get the default of the Alien races page; each race can be set in the race list.</LO.Compat.HumanoidAlienRaces.What>
   <LO.Compat.BetterLuciferium.Why>Replaced: the Better preset uses the same numbers. Disable it.</LO.Compat.BetterLuciferium.Why>
   <LO.Compat.LuciHealsMore.Why>Replaced: its heal comp is removed at startup and its regrowing limbs are respected. Disable it.</LO.Compat.LuciHealsMore.Why>

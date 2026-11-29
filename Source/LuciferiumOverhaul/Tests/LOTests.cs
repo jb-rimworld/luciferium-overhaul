@@ -23,7 +23,7 @@ namespace LuciferiumOverhaul.Tests
         private Dictionary<string, bool> savedSections;
         private readonly List<Pawn> pawns = new List<Pawn>();
 
-        protected static readonly string[] AllSections = { LOMod.SecMood, LOMod.SecHealing, LOMod.SecRegrowth, LOMod.SecGenes, LOMod.SecIdeology, LOMod.SecRaces };
+        protected static readonly string[] AllSections = { LOMod.SecMood, LOMod.SecHealing, LOMod.SecRegrowth, LOMod.SecGenes, LOMod.SecIdeology, LOMod.SecRaces, LOMod.SecPsychic };
 
         protected void Save()
         {
