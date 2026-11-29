@@ -3,6 +3,7 @@
   <LO_Hours>{0} Stunden</LO_Hours>
   <LO_Days>{0} Tage</LO_Days>
   <LO_MsgAddictionCured>{CAUSE} hat {HEDIFF} aus {PAWN_labelShort} entfernt.</LO_MsgAddictionCured>
+  <LO_MsgCuredMany>{CAUSE} hat bei {PAWN_labelShort} geheilt: {LIST}. Die Mechaniten machen keine halben Sachen.</LO_MsgCuredMany>
   <LO_MsgRegrown>{PART} von {PAWN_labelShort} ist nachgewachsen.</LO_MsgRegrown>
   <LO_MsgAgeChanged>Luciferium hat das biologische Alter von {PAWN_labelShort} auf {AGE} verschoben.</LO_MsgAgeChanged>
   <LO_MsgWoreOff>Die Luciferium-Mechaniten in {PAWN_labelShort} haben sich aufgelöst. Zusammengehalten hat sie nur die nächste Dosis, und die kam nicht.</LO_MsgWoreOff>
@@ -11,6 +12,7 @@
   <LO_TipRaceVanilla>Die Rasse {RACE} nutzt die Vanilla-Heilung von Luciferium (Mod-Einstellungen).</LO_TipRaceVanilla>
   <LO_TipNextHeal>Nächste Heilung in {TIME}.</LO_TipNextHeal>
   <LO_TipNextTarget>Nächstes Ziel: {HEDIFF}.</LO_TipNextTarget>
+  <LO_TipAlsoCured>Zusätzlich beim nächsten Heilereignis geheilt: {COUNT}.</LO_TipAlsoCured>
   <LO_TipNothingToHeal>Nichts mehr zu heilen.</LO_TipNothingToHeal>
   <LO_TipChronicFrozen>Chronische Leiden verschlimmern sich nicht.</LO_TipChronicFrozen>
   <LO_TipSuperseded>Eine stärkere Mechaniten-Quelle an diesem Pawn übernimmt die Heilung.</LO_TipSuperseded>

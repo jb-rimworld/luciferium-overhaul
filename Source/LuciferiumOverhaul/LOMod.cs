@@ -97,7 +97,8 @@ namespace LuciferiumOverhaul
             const string gMood = "Mood", gBody = "Body while high", gDose = "Dose and withdrawal", gWear = "Wear-off",
                 gWhat = "What is healed", gHow = "How it heals", gWhen = "When it heals", gAge = "Age reversal",
                 gRegrow = "Regrowth", gGenes = "Genes", gScar = "Scarless gene", gIdeo = "Precepts", gRace = "Races",
-                gGeneral = "General", gIdeoSafe = "Ideology-safe healing", gPerf = "Performance", gDebug = "Testing";
+                gGeneral = "General", gIdeoSafe = "Ideology-safe healing", gPerf = "Performance", gDebug = "Testing",
+                gCure = "Diseases and parasites";
 
             // ---- mood and body
             Bool(r, SecMood, "moodEnabled", true, "Mood bonus while high",
@@ -139,6 +140,17 @@ namespace LuciferiumOverhaul
             Bool(r, SecHealing, "healChronic", true, "Chronic diseases", "Bad back, cataracts, carcinoma, dementia and the like are healed.").InGroup(gWhat);
             Bool(r, SecHealing, "healToxic", true, "Toxic damage", "Cirrhosis and chemical damage from drugs are healed.").InGroup(gWhat);
             Bool(r, SecHealing, "healTraumaSavant", false, "Trauma savant", "Trauma savant is healed too (off by default: some players keep it on purpose).").InGroup(gWhat);
+            // second heal lane (2.1): short-lived conditions all at once per heal event, scars and chronic ones keep their own lane
+            NewBool(r, SecHealing, "cureDiseases", true, "Diseases and emergencies",
+                "Every heal event also cures flu, malaria, plague, wound infections, heart attacks, blood loss and the like, all at once. Scars and chronic conditions keep their own pace. Anesthesia, drug highs and addictions are never touched; the mechanites have standards.").InGroup(gCure);
+            NewBool(r, SecHealing, "cureParasites", true, "Parasites",
+                "Gut worms, muscle parasites and their modded cousins are cured. Vanilla only ends them after three good tends; the mechanites do not wait for a doctor.").InGroup(gCure);
+            NewBool(r, SecHealing, "cureChronic", false, "Conditions that need surgery",
+                "Fractures, strokes, paralysis, brain damage and other conditions that otherwise need an operation (More Injuries has plenty) are cured too, all at once. Plain chronic diseases follow the rules above, one per event.").InGroup(gCure);
+            NewBool(r, SecHealing, "cureModded", true, "Conditions from other mods",
+                "Bad conditions that other mods add, and that fit no known shape, are cured too. They are guessed from what they do, so switch this off if a mod's condition is meant to stay.").InGroup(gCure);
+            NewBool(r, SecHealing, "cureSubstances", false, "Overdose and food poisoning",
+                "Overdoses, food poisoning, hangovers and drug side effects are cured too. Addictions and tolerances are only touched by the other-addictions setting.").InGroup(gCure);
             Bool(r, SecHealing, "cureAddictions", false, "Other drug addictions and tolerances",
                 "Each heal event also removes one addiction or tolerance of another drug, found through the game's list of chemicals.").InGroup(gWhat);
             Bool(r, SecHealing, "instantCure", false, "Cure a condition at once",
@@ -270,6 +282,8 @@ namespace LuciferiumOverhaul
             return s;
         }
         private static KitSetting Bool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc).Legacy(f));
+        // a key new in 2.1: no old settings field to migrate
+        private static KitSetting NewBool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc));
         private static KitSetting Int(KitRegistry r, string sec, string f, int d, int min, int max, string label, string desc) => Note(f, d, r.Int(sec, Key(f), d, min, max, label, desc).Legacy(f));
         private static KitSetting Flt(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Float(sec, Key(f), d, min, max, label, desc).Legacy(f));
         // Percent rows: the framework never writes a value by drawing it (0.67 % stays 0.67 % until the player drags), and a drag
@@ -319,7 +333,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 0, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 1, "preferSevereFirst", 0,
             "useRandomVanillaInterval", 1, "healIntervalHours", 528f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 0,
-            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0,
+            "cureDiseases", 0, "cureParasites", 0, "cureChronic", 0, "cureModded", 0, "cureSubstances", 0);
 
         public static readonly Values Better = Make(true,
             "moodEnabled", 1, "moodOffset", 15, "painFactor", 0.7f, "capConsciousness", 0.20f, "capMoving", 0.10f, "capSight", 0.20f, "capHearing", 0.10f,
@@ -327,7 +342,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 10f, "withdrawalBerserkMtbDays", 0.4f, "withdrawalPainOffset", 0.4f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 0, "cureAddictions", 0, "instantCure", 0, "preferSevereFirst", 1,
             "useRandomVanillaInterval", 0, "healIntervalHours", 4f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 1,
-            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0,
+            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 0, "cureModded", 1, "cureSubstances", 0);
 
         public static readonly Values Crazy = Make(true,
             "moodEnabled", 1, "moodOffset", 30, "painFactor", 0.5f, "capConsciousness", 0.40f, "capMoving", 0.20f, "capSight", 0.40f, "capHearing", 0.30f,
@@ -335,7 +351,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 1, "withdrawalDeathMtbDays", 30f, "withdrawalBerserkMtbDays", 1.0f, "withdrawalPainOffset", 0.2f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 1, "cureAddictions", 1, "instantCure", 0, "preferSevereFirst", 1,
             "useRandomVanillaInterval", 0, "healIntervalHours", 1f, "healMeanPercent", 0.02f, "freezeChronicProgress", 1,
-            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.10f, "reduceAge", 1, "increaseAge", 0, "optimalAge", 25, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.10f, "reduceAge", 1, "increaseAge", 0, "optimalAge", 25, "debugFastHealing", 0,
+            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 1, "cureModded", 1, "cureSubstances", 0);
 
         public static readonly Values Cheat = Make(true,
             "moodEnabled", 1, "moodOffset", 50, "painFactor", 0f, "capConsciousness", 1.00f, "capMoving", 0.50f, "capSight", 1.00f, "capHearing", 1.00f,
@@ -343,7 +360,8 @@ namespace LuciferiumOverhaul
             "withdrawalKills", 0, "withdrawalDeathMtbDays", 120f, "withdrawalBerserkMtbDays", 0f, "withdrawalPainOffset", 0f,
             "healPermanent", 1, "healChronic", 1, "healToxic", 1, "healTraumaSavant", 1, "cureAddictions", 1, "instantCure", 1, "preferSevereFirst", 1,
             "useRandomVanillaInterval", 0, "healIntervalHours", 0.1f, "healMeanPercent", 1.0f, "freezeChronicProgress", 1,
-            "regrowFoodFloorPercent", 0f, "regrowPercentPerDay", 3.0f, "reduceAge", 1, "increaseAge", 1, "optimalAge", 25, "debugFastHealing", 0);
+            "regrowFoodFloorPercent", 0f, "regrowPercentPerDay", 3.0f, "reduceAge", 1, "increaseAge", 1, "optimalAge", 25, "debugFastHealing", 0,
+            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 1, "cureModded", 1, "cureSubstances", 1);
 
         private static Values Make(bool regrowth, params object[] kv)
         {

@@ -65,6 +65,17 @@
   <LO.Setting.lo.healToxic.Desc>Leberzirrhose und chemische Schäden durch Drogen werden geheilt.</LO.Setting.lo.healToxic.Desc>
   <LO.Setting.lo.healTraumaSavant>Trauma-Savant</LO.Setting.lo.healTraumaSavant>
   <LO.Setting.lo.healTraumaSavant.Desc>Auch Trauma-Savant wird geheilt (standardmäßig aus: manche behalten es absichtlich).</LO.Setting.lo.healTraumaSavant.Desc>
+  <LO.SettingCat.Diseasesandparasites>Krankheiten und Parasiten</LO.SettingCat.Diseasesandparasites>
+  <LO.Setting.lo.cureDiseases>Krankheiten und Notfälle</LO.Setting.lo.cureDiseases>
+  <LO.Setting.lo.cureDiseases.Desc>Jedes Heilereignis heilt zusätzlich Grippe, Malaria, Pest, Wundinfektionen, Herzinfarkte, Blutverlust und Ähnliches, alles auf einmal. Narben und chronische Leiden behalten ihr eigenes Tempo. Betäubung, Drogenrausch und Süchte bleiben unangetastet; die Mechaniten haben Manieren.</LO.Setting.lo.cureDiseases.Desc>
+  <LO.Setting.lo.cureParasites>Parasiten</LO.Setting.lo.cureParasites>
+  <LO.Setting.lo.cureParasites.Desc>Darmwürmer, Muskelparasiten und ihre Verwandten aus anderen Mods werden geheilt. Vanilla wird sie erst nach drei guten Behandlungen los; die Mechaniten warten nicht auf einen Arzt.</LO.Setting.lo.cureParasites.Desc>
+  <LO.Setting.lo.cureChronic>Leiden, die eine Operation brauchen</LO.Setting.lo.cureChronic>
+  <LO.Setting.lo.cureChronic.Desc>Knochenbrüche, Schlaganfälle, Lähmungen, Hirnschäden und andere Leiden, die sonst unters Messer müssen (More Injuries hat reichlich davon), werden ebenfalls geheilt, alle auf einmal. Gewöhnliche chronische Krankheiten folgen den Regeln oben, eine pro Ereignis.</LO.Setting.lo.cureChronic.Desc>
+  <LO.Setting.lo.cureModded>Leiden aus anderen Mods</LO.Setting.lo.cureModded>
+  <LO.Setting.lo.cureModded.Desc>Schlechte Zustände, die andere Mods hinzufügen und die in kein bekanntes Muster passen, werden ebenfalls geheilt. Sie werden an ihrer Wirkung erraten; schalte es aus, wenn ein Zustand eines Mods bleiben soll.</LO.Setting.lo.cureModded.Desc>
+  <LO.Setting.lo.cureSubstances>Überdosis und Lebensmittelvergiftung</LO.Setting.lo.cureSubstances>
+  <LO.Setting.lo.cureSubstances.Desc>Überdosen, Lebensmittelvergiftung, Kater und Drogennebenwirkungen werden ebenfalls geheilt. Süchte und Toleranzen fasst nur die Einstellung für andere Süchte an.</LO.Setting.lo.cureSubstances.Desc>
   <LO.Setting.lo.cureAddictions>Andere Drogensüchte und Toleranzen</LO.Setting.lo.cureAddictions>
   <LO.Setting.lo.cureAddictions.Desc>Jedes Heilereignis entfernt auch eine Sucht oder Toleranz einer anderen Droge, gefunden über die Chemikalienliste des Spiels.</LO.Setting.lo.cureAddictions.Desc>
   <LO.SettingCat.Howitheals>Wie geheilt wird</LO.SettingCat.Howitheals>

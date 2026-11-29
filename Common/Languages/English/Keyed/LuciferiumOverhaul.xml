@@ -3,6 +3,7 @@
   <LO_Hours>{0} hours</LO_Hours>
   <LO_Days>{0} days</LO_Days>
   <LO_MsgAddictionCured>{CAUSE} has cleaned {HEDIFF} out of {PAWN_labelShort}.</LO_MsgAddictionCured>
+  <LO_MsgCuredMany>{CAUSE} has cured {LIST} in {PAWN_labelShort}. The mechanites do not do half measures.</LO_MsgCuredMany>
   <LO_MsgRegrown>{PAWN_labelShort}'s {PART} has regrown.</LO_MsgRegrown>
   <LO_MsgAgeChanged>Luciferium has moved {PAWN_labelShort}'s biological age to {AGE}.</LO_MsgAgeChanged>
   <LO_MsgWoreOff>The luciferium mechanites in {PAWN_labelShort} have dispersed. Nothing held them together but the next dose, and it did not come.</LO_MsgWoreOff>
@@ -11,6 +12,7 @@
   <LO_TipRaceVanilla>The race {RACE} uses vanilla luciferium healing (mod settings).</LO_TipRaceVanilla>
   <LO_TipNextHeal>Next heal event in {TIME}.</LO_TipNextHeal>
   <LO_TipNextTarget>Next target: {HEDIFF}.</LO_TipNextTarget>
+  <LO_TipAlsoCured>Also cured at the next heal event: {COUNT}.</LO_TipAlsoCured>
   <LO_TipNothingToHeal>Nothing left to heal.</LO_TipNothingToHeal>
   <LO_TipChronicFrozen>Chronic conditions do not get worse.</LO_TipChronicFrozen>
   <LO_TipSuperseded>A stronger mechanite source on this pawn does the healing.</LO_TipSuperseded>
