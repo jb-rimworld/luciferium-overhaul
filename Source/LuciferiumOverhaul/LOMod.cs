@@ -42,7 +42,7 @@ namespace LuciferiumOverhaul
             Name = "Luciferium Overhaul",
             ShortId = "LO",
             KeyPrefix = "LO",
-            Version = "2.0.0",
+            Version = "2.1.0",
             PerSave = true,
             WorkshopId = "3819558420",
             Url = "https://github.com/jb-rimworld/luciferium-overhaul",

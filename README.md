@@ -1,16 +1,17 @@
 # Luciferium Overhaul
 
 A RimWorld mod that puts every number of Luciferium into one settings window: mood, pain and body buffs, how long a dose lasts,
-withdrawal, healing of scars and chronic illness, limb regrowth and age reversal, with the presets Vanilla, Better Luciferium (default),
+withdrawal, healing of scars and chronic illness (since 2.1 also diseases, parasites and emergencies), limb regrowth, age reversal and
+(with Royalty) psychic powers: neural heat, psyfocus and an optional free psylink, with the presets Vanilla, Better Luciferium (default),
 Crazy and Cheat. With Biotech it adds five mechanite genes and the Luciferian xenotype, with Ideology the issue Luciferium with three
 precepts. It replaces Better Luciferium, Luci Heals More and Luciferium Mood Boost.
 
-Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (same 2.0 source, compiled against the 1.6 reference
+Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested (same 2.x source, compiled against the 1.6 reference
 assemblies, never run in a 1.6 game).
 
 - Steam Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=3819558420
 - Source: https://github.com/jb-rimworld/luciferium-overhaul
-- Needs (1.7 and 1.6): Harmony and JB Framework (`juliusberger.jbframework`). When JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off.
+- Needs (1.7 and 1.6): Harmony and JB Framework 1.2 or later (`juliusberger.jbframework`, API level 3: `KitHealth`). When JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off.
 - Licence: MIT (see `LICENSE`).
 
 ## Layout

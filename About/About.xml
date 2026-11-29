@@ -3,7 +3,7 @@
   <name>Luciferium Overhaul</name>
   <author>juliusberger00</author>
   <packageId>juliusberger00.luciferiumoverhaul</packageId>
-  <modVersion>2.0.0</modVersion>
+  <modVersion>2.1.0</modVersion>
   <url>https://github.com/jb-rimworld/luciferium-overhaul</url>
   <supportedVersions>
     <li>1.6</li>
@@ -49,17 +49,18 @@ Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 - Presets Vanilla, Better Luciferium (default), Crazy and Cheat. Changes apply at once.
 - Mood, pain and body buffs while high; how long a dose lasts; whether withdrawal kills.
 - Healing of scars, old wounds, chronic and toxic conditions, worst first; dementia and the like stop getting worse.
-- Lost limbs and organs grow back and cost food. Surgically removed parts and ritual scars stay.
-- Biotech: five mechanite genes and the Luciferian xenotype; the genes turn up in genepacks now and then, never on NPCs unless you allow it.
+- 2.1: also flu, plague, infections, heart attacks and parasites (gut worms, muscle parasites), each switchable; Royalty: neural heat, psyfocus, sensitivity and an optional free psylink.
+- Lost limbs and organs grow back and cost food; surgically removed parts and ritual scars stay.
+- Biotech: five mechanite genes and the Luciferian xenotype.
 - Ideology: the issue Luciferium with the precepts abhorrent, tolerated and communion.
-- Alien races heal fully by default, as in 1.x; each race can be set to full, vanilla or off.
+- Alien races: full, vanilla or no healing, per race.
 - Every area can be switched off. Settings are per save.
 
 == COMPATIBILITY ==
-- Needs Harmony and JB Framework. When JB Framework is missing, the game offers to install it.
-- Hospital Beds Gen 2 does not cure the same scar twice.
+- Needs Harmony and JB Framework 1.2+. If it is missing, the game offers to install it.
+- Hospital Beds Gen 2 does not cure the same scar twice. Vanilla Psycasts Expanded works with the psychic section.
 - Safe to add to a running save.
-- Removing it: press "Prepare for removal" on the settings pages Limb regrowth, Mechanite genes and Precepts, save, then remove the mod; the save then loads without a single red error. Without that step the first load shows red errors for the mechanite genes, regrowing limbs and luciferium precepts in the save; the game drops them, limbs still regrowing are whole at once, and the colony plays on.
+- Removing it: press "Prepare for removal" on the settings pages Limb regrowth, Mechanite genes and Precepts, save, then remove the mod; the save then loads without a single red error. Without it the first load shows red errors for the genes, regrowing limbs and precepts; the game drops them and the colony plays on.
 - Multiplayer: not supported, untested.
 
 == CREDITS ==

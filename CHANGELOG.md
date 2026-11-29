@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 (2026-11-29)
+- Needs JB Framework 1.2 or later (Steam updates it with this mod). It supplies the shared rules for what passive healing may cure.
+- New Healing settings group "Diseases and parasites": a second heal lane next to the one for scars and chronic conditions. Every heal event also goes after flu, malaria, plague, wound infections, heart attacks, blood loss and similar emergencies, all of them in the same event instead of one by one (on in Better, Crazy and Cheat). Healing is quick but not guaranteed per event, unless "Cure a condition at once" is on.
+- Gut worms, muscle parasites and their modded cousins are cured too (on in Better, Crazy and Cheat). Vanilla only ends them with repeated tending.
+- Further switches: conditions that otherwise need surgery (fractures, strokes, paralysis, brain damage; off in Better, on in Crazy and Cheat), conditions from other mods that fit no known shape (on except in Vanilla), and overdose, food poisoning and drug side effects (only in Cheat).
+- Never cured by any of this: anesthesia, drug highs, addictions and tolerances, implants and bionics, pregnancy, psylinks and neural heat, hunger and weather (malnutrition, heatstroke, hypothermia), life support and regrowing limbs. A message and the tooltip name what else was cured.
+- New section "Psychic powers" (needs Royalty): while on luciferium, or with the mechanite host gene at its strength, psycasters get a psychic sensitivity bonus (negative values protect against droners), more neural heat room, faster cooling, less heat per psycast, a meditation psyfocus bonus, slower psyfocus loss, passive psyfocus per day and cheaper psycasts. Works with Vanilla Psycasts Expanded.
+- Optional free psylink level (0 to 6) for a colonist who takes the pill, once, off by default. Crazy sets level 1, Cheat level 6; the gift is permanent and never taken over from an old profile.
+- Better is gentle (heat limit and cooling 125 %, heat per cast 85 %, psyfocus loss 75 %, meditation +0.15); Crazy and Cheat go much further, Vanilla changes nothing.
+- Profiles and saves made with 2.0 are migrated once: the new numbers follow the preset the old numbers match best, so a Vanilla colony stays vanilla and does not start curing the flu.
+- Pausing or switching off the psychic section gives psychic stats, neural heat and psyfocus back to vanilla.
+
 ## 2.0.0 (2026-11-25)
 - Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested: 1.6 now gets the same version 2.0 (compiled against the 1.6 reference assemblies, never run in a 1.6 game).
 - Needs Harmony and JB Framework (on 1.6 too). When JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off.
