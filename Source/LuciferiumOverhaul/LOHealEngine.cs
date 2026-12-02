@@ -215,7 +215,12 @@ namespace LuciferiumOverhaul
             }
             if (src == LOHealSource.Drug && s.healingEnabled && s.cureAddictions) TryCureOneAddiction(pawn, cause, st.lastInterval);
             long t1 = Stopwatch.GetTimestamp();
-            if (!st.regrowBlocked && RegrowSourceFor(pawn) == src && FoodOk(pawn, s)) TryRegrow(pawn, st, s);
+            if (!st.regrowBlocked && RegrowSourceFor(pawn) == src && FoodOk(pawn, s))
+            {
+                TryRegrow(pawn, st, s);
+                // 2.2: a worse prosthetic comes off (one per event, only when nothing else regrows); the limb starts growing at once
+                if (LOShed.TryShed(pawn, st, s, cause)) TryRegrow(pawn, st, s);
+            }
             long t2 = Stopwatch.GetTimestamp();
             if (src == LOHealSource.Drug && LOAreas.IsOn(LOArea.Aging)) LOAging.AffectAge(pawn, s, st.lastInterval);
             healMs = (t1 - t0) * 1000.0 / Stopwatch.Frequency;

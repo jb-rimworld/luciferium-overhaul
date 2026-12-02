@@ -64,6 +64,40 @@ namespace LuciferiumOverhaul
             return IdeoValuesScarification(p);
         }
 
+        // Ideoligion approves of (or asks for) body modification: the issue BodyModification with any precept but the two that dislike it,
+        // or the Transhumanist meme. Such pawns keep their prosthetics.
+        public static bool IdeoApprovesBodyMod(Pawn p)
+        {
+            if (!ModsConfig.IdeologyActive) return false;
+            var ideo = p?.Ideo;
+            if (ideo == null) return false;
+            if (ideo.memes != null)
+                for (int i = 0; i < ideo.memes.Count; i++) if (ideo.memes[i]?.defName == "Transhumanist") return true;
+            return IdeoHas(p, x => x.def.issue != null && x.def.issue.defName == "BodyModification"
+                                   && x.def.defName != "BodyMod_Disapproved" && x.def.defName != "BodyMod_Abhorrent");
+        }
+
+        public static bool IsTranshumanist(Pawn p)
+        {
+            var t = DefDatabase<TraitDef>.GetNamedSilentFail("Transhumanist");
+            return t != null && p?.story?.traits != null && p.story.traits.HasTrait(t);
+        }
+
+        // 2.2: is this installed artificial part WORSE than the natural part it replaces, with nothing else to it? True only when every
+        // rule of LOProsthetics holds for the def (efficiency below 1, no bonus of any kind, an item to drop), the part is a limb or a
+        // sense (never a vital organ) and the swap would wipe nothing else. Anything unknown or unusual is "not inferior" (why says
+        // which rule). No side effects.
+        public static bool IsInferiorProsthetic(Hediff h, out string why)
+        {
+            why = null;
+            if (h?.def == null) { why = "no hediff"; return false; }
+            if (h.GetType() != typeof(Hediff_AddedPart)) { why = "not a plain added part (" + h.GetType().Name + ")"; return false; }
+            if (h.Part == null) { why = "no body part"; return false; }
+            if (!LOProsthetics.IsInferiorDef(h.def, out why)) return false;
+            if (!LOProsthetics.PartTagsOk(h.Part, out why)) return false;
+            return LOProsthetics.NothingElseLost(h, out why);
+        }
+
         // Why a missing part must stay missing (null = may regrow).
         public static string RegrowBlockReason(Pawn pawn, Hediff_MissingPart mp, LOCfg s)
         {

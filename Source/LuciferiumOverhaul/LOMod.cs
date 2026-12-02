@@ -42,7 +42,7 @@ namespace LuciferiumOverhaul
             Name = "Luciferium Overhaul",
             ShortId = "LO",
             KeyPrefix = "LO",
-            Version = "2.1.0",
+            Version = "2.2.0",
             PerSave = true,
             WorkshopId = "3819558420",
             Url = "https://github.com/jb-rimworld/luciferium-overhaul",
@@ -196,6 +196,8 @@ namespace LuciferiumOverhaul
                 "A regrowing part pauses while the pawn has neither luciferium nor the regeneration gene; off: it finishes anyway.").InGroup(gRegrow);
             Bool(r, SecRegrowth, "regrowSkipSurgical", true, "Keep surgically removed parts removed",
                 "Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) never grow back.").InGroup(gRegrow);
+            NewBool(r, SecRegrowth, "regrowShedInferior", true, "Inferior prosthetics come off and the limb regrows",
+                "Artificial parts that are worse than the natural part (lower efficiency, no other bonus: peg legs, wooden hands and feet, simple prosthetic arms and legs, cochlear implants) come off while the pawn rests in bed and drop as items you can use again; the limb then regrows. Bionics, archotech parts and anything with a bonus stay, and so do the prosthetics of transhumanists and of pawns whose ideoligion approves of body modification.").InGroup(gRegrow);
             Bool(r, KitMod.Core, "respectIdeology", true, "Respect the pawn's ideoligion",
                 "No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.").InGroup(gIdeoSafe)
                 .OnlyWith(KitDetect.IdeologyId);
@@ -296,6 +298,8 @@ namespace LuciferiumOverhaul
             // ---- custom pages
             // the race list is global (raceModeOverrides live in the settings file) and part of the Alien races page
             r.Page("races", "Race list", LOPages.DrawRaces).InSection(SecRaces).EmbedInSection(LOPages.RaceListHeight).AsGlobal();
+            // read-only list of the prosthetic types of the loaded mods that would come off, below the regrowth settings
+            r.Page("shed", "Parts that would come off", LOPages.DrawShedList).InSection(SecRegrowth).EmbedInSection(LOPages.ShedListHeight);
             r.Page("mods", "Luciferium mods", LOPages.DrawKnownMods).WithOrder(65);
             r.Page("perf", "Performance", LOPages.DrawPerf).WithOrder(70);
         }
@@ -308,7 +312,7 @@ namespace LuciferiumOverhaul
             return s;
         }
         private static KitSetting Bool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc).Legacy(f));
-        // a key new in 2.1: no old settings field to migrate
+        // a key new in 2.1 or later: no old settings field to migrate
         private static KitSetting NewBool(KitRegistry r, string sec, string f, bool d, string label, string desc) => Note(f, d ? 1f : 0f, r.Bool(sec, Key(f), d, label, desc));
         private static KitSetting Int(KitRegistry r, string sec, string f, int d, int min, int max, string label, string desc) => Note(f, d, r.Int(sec, Key(f), d, min, max, label, desc).Legacy(f));
         private static KitSetting Flt(KitRegistry r, string sec, string f, float d, float min, float max, string label, string desc) => Note(f, d, r.Float(sec, Key(f), d, min, max, label, desc).Legacy(f));
@@ -335,7 +339,8 @@ namespace LuciferiumOverhaul
         // ------------------------------------------------------------------------------------------------ hooks
         protected override void OnDefsLoaded()
         {
-            K.Run(KitMod.Core, "Migrate21.Template", () => LOMigration.Run(K.Template));
+            LOProsthetics.ClearCache();
+            K.Run(KitMod.Core, "Migrate.Template", () => LOMigration.RunAll(K.Template));
             LOStartup.Run();
         }
 
@@ -348,8 +353,8 @@ namespace LuciferiumOverhaul
 
         protected override void OnGameLoaded(bool joinedExistingSave)
         {
-            // a save of 2.0 carries none of the 2.1 keys; the save's own profile gets them from the preset it matches
-            LOMigration.Run(K.Current);
+            // a save of 2.0 carries none of the 2.1 keys, one of 2.1 not the 2.2 key; the save's own profile gets them from the preset it matches
+            LOMigration.RunAll(K.Current);
         }
 
         protected override void OnTick(int ticksGame)
@@ -375,7 +380,7 @@ namespace LuciferiumOverhaul
             "useRandomVanillaInterval", 1, "healIntervalHours", 528f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 0,
             "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0,
             "psySensitivityOffset", 0f, "psyHeatLimitFactor", 1f, "psyHeatRecoveryFactor", 1f, "psyHeatGainFactor", 1f, "psyMeditationOffset", 0f, "psyfocusFallFactor", 1f, "psyfocusRegenPerDay", 0f, "psyfocusCostFactor", 1f, "psylinkGrantLevel", 0,
-            "cureDiseases", 0, "cureParasites", 0, "cureChronic", 0, "cureModded", 0, "cureSubstances", 0);
+            "cureDiseases", 0, "cureParasites", 0, "cureChronic", 0, "cureModded", 0, "cureSubstances", 0, "regrowShedInferior", 0);
 
         public static readonly Values Better = Make(true,
             "moodEnabled", 1, "moodOffset", 15, "painFactor", 0.7f, "capConsciousness", 0.20f, "capMoving", 0.10f, "capSight", 0.20f, "capHearing", 0.10f,
@@ -385,7 +390,7 @@ namespace LuciferiumOverhaul
             "useRandomVanillaInterval", 0, "healIntervalHours", 4f, "healMeanPercent", LOMod.HealMeanDefault, "freezeChronicProgress", 1,
             "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.03f, "reduceAge", 0, "increaseAge", 0, "optimalAge", 21, "debugFastHealing", 0,
             "psySensitivityOffset", 0f, "psyHeatLimitFactor", 1.25f, "psyHeatRecoveryFactor", 1.25f, "psyHeatGainFactor", 0.85f, "psyMeditationOffset", 0.15f, "psyfocusFallFactor", 0.75f, "psyfocusRegenPerDay", 0f, "psyfocusCostFactor", 1f, "psylinkGrantLevel", 0,
-            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 0, "cureModded", 1, "cureSubstances", 0);
+            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 0, "cureModded", 1, "cureSubstances", 0, "regrowShedInferior", 1);
 
         public static readonly Values Crazy = Make(true,
             "moodEnabled", 1, "moodOffset", 30, "painFactor", 0.5f, "capConsciousness", 0.40f, "capMoving", 0.20f, "capSight", 0.40f, "capHearing", 0.30f,
@@ -395,7 +400,7 @@ namespace LuciferiumOverhaul
             "useRandomVanillaInterval", 0, "healIntervalHours", 1f, "healMeanPercent", 0.02f, "freezeChronicProgress", 1,
             "regrowFoodFloorPercent", 0.2f, "regrowPercentPerDay", 0.10f, "reduceAge", 1, "increaseAge", 0, "optimalAge", 25, "debugFastHealing", 0,
             "psySensitivityOffset", 0.25f, "psyHeatLimitFactor", 1.75f, "psyHeatRecoveryFactor", 2f, "psyHeatGainFactor", 0.5f, "psyMeditationOffset", 0.5f, "psyfocusFallFactor", 0.4f, "psyfocusRegenPerDay", 0.1f, "psyfocusCostFactor", 0.7f, "psylinkGrantLevel", 1,
-            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 1, "cureModded", 1, "cureSubstances", 0);
+            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 1, "cureModded", 1, "cureSubstances", 0, "regrowShedInferior", 1);
 
         public static readonly Values Cheat = Make(true,
             "moodEnabled", 1, "moodOffset", 50, "painFactor", 0f, "capConsciousness", 1.00f, "capMoving", 0.50f, "capSight", 1.00f, "capHearing", 1.00f,
@@ -405,7 +410,7 @@ namespace LuciferiumOverhaul
             "useRandomVanillaInterval", 0, "healIntervalHours", 0.1f, "healMeanPercent", 1.0f, "freezeChronicProgress", 1,
             "regrowFoodFloorPercent", 0f, "regrowPercentPerDay", 3.0f, "reduceAge", 1, "increaseAge", 1, "optimalAge", 25, "debugFastHealing", 0,
             "psySensitivityOffset", 1f, "psyHeatLimitFactor", 4f, "psyHeatRecoveryFactor", 10f, "psyHeatGainFactor", 0f, "psyMeditationOffset", 2f, "psyfocusFallFactor", 0f, "psyfocusRegenPerDay", 1f, "psyfocusCostFactor", 0f, "psylinkGrantLevel", 6,
-            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 1, "cureModded", 1, "cureSubstances", 1);
+            "cureDiseases", 1, "cureParasites", 1, "cureChronic", 1, "cureModded", 1, "cureSubstances", 1, "regrowShedInferior", 1);
 
         private static Values Make(bool regrowth, params object[] kv)
         {

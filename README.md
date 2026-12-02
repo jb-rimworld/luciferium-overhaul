@@ -14,6 +14,29 @@ assemblies, never run in a 1.6 game).
 - Needs (1.7 and 1.6): Harmony and JB Framework 1.2 or later (`juliusberger.jbframework`, API level 3: `KitHealth`). When JB Framework is missing, the game offers to install it and restarts once; until then this mod stays switched off.
 - Licence: MIT (see `LICENSE`).
 
+## Limb regrowth and artificial parts
+Question from Steam: does regrowth rebuild bionic or archotech limbs that were blown off, or does it grow a plain limb? A plain limb.
+Vanilla destroys a bionic that is shot off and leaves an ordinary missing part, and that part regrows as flesh. A bionic or archotech limb
+that is still attached is never touched.
+
+Since 2.2 the setting "Inferior prosthetics come off and the limb regrows" (Limb regrowth, on in Better, Crazy and Cheat, off in Vanilla)
+also takes off artificial parts that are WORSE than the natural one. A part qualifies only if all of this holds, and anything unknown or
+unusual counts as "keep":
+- plain added part with efficiency below 100 % (a natural part is 100 %), not marked better than natural, not a good weapon, and an item
+  to drop (so a denture, which has none, stays); no ability, no stat or capacity bonus in any stage, no other effect; the only comp allowed
+  is the prosthetic arm's fist, which is no better than a natural one;
+- it sits on a limb or a sense organ, never on a vital organ (a simple prosthetic heart stays: a missing heart kills);
+- nothing else on that part would be wiped, and the pawn would neither die nor be downed without it.
+
+In vanilla and DLC that is the peg leg, wooden hand, wooden foot, simple prosthetic leg and arm and the cochlear implant. Bionics, archotech,
+power claw and the other Royalty weapons parts, Biotech detoxifiers, Anomaly and Odyssey ghoul parts and mutations all stay. Parts from other
+mods are judged by the same numbers; the list of what would come off with your mods loaded is on the Limb regrowth settings page.
+
+It happens only while the pawn lies in a bed (not drafted, not downed), has a regrowth source (luciferium or the regeneration gene), is not
+hungry, has no limb regrowing and no other missing part that may regrow first, is no transhumanist, and (with "Respect the pawn's
+ideoligion" on) belongs to an ideoligion that does not approve of body modification. One part per heal event. The part drops as an
+ordinary item next to the bed and can be installed again; the limb grows back through the normal regrowth.
+
 ## Layout
 - `Common/` content for 1.6 and 1.7 (Defs, Patches, Languages, Textures); `Common/Biotech` and `Common/Ideology` load only with that DLC
   (`LoadFolders.xml`), so their German DefInjected never errors without the DLC.

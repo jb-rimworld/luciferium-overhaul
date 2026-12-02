@@ -121,6 +121,8 @@
   <LO.Setting.lo.regrowNeedsSource.Desc>A regrowing part pauses while the pawn has neither luciferium nor the regeneration gene; off: it finishes anyway.</LO.Setting.lo.regrowNeedsSource.Desc>
   <LO.Setting.lo.regrowSkipSurgical>Keep surgically removed parts removed</LO.Setting.lo.regrowSkipSurgical>
   <LO.Setting.lo.regrowSkipSurgical.Desc>Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) never grow back.</LO.Setting.lo.regrowSkipSurgical.Desc>
+  <LO.Setting.lo.regrowShedInferior>Inferior prosthetics come off and the limb regrows</LO.Setting.lo.regrowShedInferior>
+  <LO.Setting.lo.regrowShedInferior.Desc>Artificial parts that are worse than the natural part (lower efficiency, no other bonus: peg legs, wooden hands and feet, simple prosthetic arms and legs, cochlear implants) come off while the pawn rests in bed and drop as items you can use again; the limb then regrows. Bionics, archotech parts and anything with a bonus stay, and so do the prosthetics of transhumanists and of pawns whose ideoligion approves of body modification.</LO.Setting.lo.regrowShedInferior.Desc>
   <LO.SettingCat.Ideologysafehealing>Ideology-safe healing</LO.SettingCat.Ideologysafehealing>
   <LO.Setting.lo.respectIdeology>Respect the pawn's ideoligion</LO.Setting.lo.respectIdeology>
   <LO.Setting.lo.respectIdeology.Desc>No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.</LO.Setting.lo.respectIdeology.Desc>
@@ -203,6 +205,7 @@
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
   <LO.Preset.cheat.Desc>God mode: never needs a dose, withdrawal does not kill, wounds cured in seconds, limbs back in hours, maxed buffs, no neural heat, psyfocus never empties, psylink level 6.</LO.Preset.cheat.Desc>
   <LO.Page.races>Race list</LO.Page.races>
+  <LO.Page.shed>Parts that would come off</LO.Page.shed>
   <LO.Page.mods>Luciferium mods</LO.Page.mods>
   <LO.Page.perf>Performance</LO.Page.perf>
   <LO.Compat.Biotech.What>Adds the five mechanite genes and the Luciferian xenotype.</LO.Compat.Biotech.What>

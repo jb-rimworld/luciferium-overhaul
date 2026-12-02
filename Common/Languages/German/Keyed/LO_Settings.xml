@@ -121,6 +121,8 @@
   <LO.Setting.lo.regrowNeedsSource.Desc>Ein nachwachsendes Teil pausiert, solange der Pawn weder Luciferium noch das Regenerations-Gen hat; aus: Es wächst trotzdem fertig.</LO.Setting.lo.regrowNeedsSource.Desc>
   <LO.Setting.lo.regrowSkipSurgical>Operativ entfernte Teile bleiben weg</LO.Setting.lo.regrowSkipSurgical>
   <LO.Setting.lo.regrowSkipSurgical.Desc>Absichtlich entnommene Organe oder amputierte Gliedmaßen (und bei einem Blendungsritual genommene Augen) wachsen nie nach.</LO.Setting.lo.regrowSkipSurgical.Desc>
+  <LO.Setting.lo.regrowShedInferior>Schlechtere Prothesen fallen ab, das Glied wächst nach</LO.Setting.lo.regrowShedInferior>
+  <LO.Setting.lo.regrowShedInferior.Desc>Künstliche Teile, die schlechter sind als das natürliche (geringere Leistung, sonst kein Bonus: Holzbein, Holzhand und -fuß, einfache Prothesen für Arm und Bein, Cochlea-Implantate), fallen ab, während der Pawn im Bett liegt, und landen als Gegenstände, die du wieder verwenden kannst; danach wächst das Glied nach. Bionik, Archotech-Teile und alles mit einem Bonus bleiben dran, ebenso die Prothesen von Transhumanisten und von Pawns, deren Ideoligion Körpermodifikation gutheißt.</LO.Setting.lo.regrowShedInferior.Desc>
   <LO.SettingCat.Ideologysafehealing>Heilung mit Rücksicht auf Ideologie</LO.SettingCat.Ideologysafehealing>
   <LO.Setting.lo.respectIdeology>Ideoligion des Pawns respektieren</LO.Setting.lo.respectIdeology>
   <LO.Setting.lo.respectIdeology.Desc>Keine nachwachsenden Augen bei Pawns, deren Ideoligion Blindheit gutheißt, und rituelle Narben werden nie geheilt.</LO.Setting.lo.respectIdeology.Desc>
@@ -203,6 +205,7 @@
   <LO.Preset.cheat>Cheat Luciferium</LO.Preset.cheat>
   <LO.Preset.cheat.Desc>Gottmodus: nie wieder eine Dosis nötig, Entzug tötet nicht, Wunden in Sekunden geheilt, Gliedmaßen in Stunden zurück, maximale Boni, keine neurale Hitze, der Psyfokus leert sich nie, Psylink-Stufe 6.</LO.Preset.cheat.Desc>
   <LO.Page.races>Rassenliste</LO.Page.races>
+  <LO.Page.shed>Teile, die abfallen würden</LO.Page.shed>
   <LO.Page.mods>Luciferium-Mods</LO.Page.mods>
   <LO.Page.perf>Leistung</LO.Page.perf>
   <LO.Compat.Biotech.What>Bringt die fünf Mechaniten-Gene und den Xenotyp Luciferianer.</LO.Compat.Biotech.What>

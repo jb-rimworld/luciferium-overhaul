@@ -46,10 +46,10 @@ namespace LuciferiumOverhaul.Tests
         protected void Set(string field, float v) => K.Set("lo." + field, v);
         protected void Set(string field, bool v) => K.Set("lo." + field, v);
 
-        protected Pawn NewPawn()
+        protected Pawn NewPawn(bool noIdeo = false)
         {
             var req = new PawnGenerationRequest(PawnKindDefOf.Colonist, Faction.OfPlayer, forceGenerateNewPawn: true, canGeneratePawnRelations: false,
-                allowDowned: true, mustBeCapableOfViolence: false, fixedBiologicalAge: 40f, fixedChronologicalAge: 40f, forceNoIdeo: false);
+                allowDowned: true, mustBeCapableOfViolence: false, fixedBiologicalAge: 40f, fixedChronologicalAge: 40f, forceNoIdeo: noIdeo);
             var p = PawnGenerator.GeneratePawn(req);
             p.health.RemoveAllHediffs();
             pawns.Add(p);

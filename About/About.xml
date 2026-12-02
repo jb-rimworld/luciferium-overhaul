@@ -3,7 +3,7 @@
   <name>Luciferium Overhaul</name>
   <author>juliusberger00</author>
   <packageId>juliusberger00.luciferiumoverhaul</packageId>
-  <modVersion>2.1.0</modVersion>
+  <modVersion>2.2.0</modVersion>
   <url>https://github.com/jb-rimworld/luciferium-overhaul</url>
   <supportedVersions>
     <li>1.6</li>
@@ -51,6 +51,7 @@ Built and tested on RimWorld 1.7. The 1.6 build is best effort and untested.
 - Healing of scars, old wounds, chronic and toxic conditions, worst first; dementia and the like stop getting worse.
 - 2.1: also flu, plague, infections, heart attacks and parasites (gut worms, muscle parasites), each switchable; Royalty: neural heat, psyfocus, sensitivity and an optional free psylink.
 - Lost limbs and organs grow back and cost food; surgically removed parts and ritual scars stay.
+- 2.2: worse prosthetics (peg legs, wooden hands, simple prosthetic arms and legs) come off while the pawn rests in bed and the limb regrows; bionics, archotech and anything with a bonus stay. Switchable.
 - Biotech: five mechanite genes and the Luciferian xenotype.
 - Ideology: the issue Luciferium with the precepts abhorrent, tolerated and communion.
 - Alien races: full, vanilla or no healing, per race.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 (2026-12-02)
+- New setting "Inferior prosthetics come off and the limb regrows" (Limb regrowth; on in Better, Crazy and Cheat, off in Vanilla). Artificial parts that are worse than the natural one come off while the pawn rests in bed, drop as items you can use again, and the limb regrows. Before, a pawn with a peg leg kept it forever. Thanks to Bill Nye, The Medic Guy, for the question.
+- What counts as worse: efficiency below a natural part, no other bonus of any kind, an item to drop, and a limb or sense organ (never a vital organ). That is the peg leg, wooden hand and foot, simple prosthetic leg and arm and the cochlear implant. Bionics, archotech, power claw, other Royalty, Biotech, Anomaly and Odyssey parts and parts of other mods with a bonus or anything unusual stay.
+- Only for your colonists and slaves, only in bed, not drafted or downed, with a regrowth source, fed, nothing else regrowing, no surgery queued or running on that limb; one part per heal event; transhumanists and ideoligions that approve of body modification keep theirs (with "Respect the pawn's ideoligion"). A pawn that would be downed without the part keeps it.
+- The Limb regrowth page lists the part types of your loaded mods that would come off.
+- Profiles and saves from 2.1 get the preset default of the preset they match, so a Vanilla colony stays vanilla.
+
 ## 2.1.0 (2026-11-29)
 - Needs JB Framework 1.2 or later (Steam updates it with this mod). It supplies the shared rules for what passive healing may cure.
 - New Healing settings group "Diseases and parasites": a second heal lane next to the one for scars and chronic conditions. Every heal event also goes after flu, malaria, plague, wound infections, heart attacks, blood loss and similar emergencies, all of them in the same event instead of one by one (on in Better, Crazy and Cheat). Healing is quick but not guaranteed per event, unless "Cure a condition at once" is on.

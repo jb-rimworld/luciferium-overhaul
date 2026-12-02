@@ -67,6 +67,7 @@ namespace LuciferiumOverhaul
             var s = LOMod.Cfg;
             yield return "Derived: " + LOPresets.Summary(s);
             yield return "Heal interval " + s.healIntervalTicks + " ticks (vanilla cadence " + s.useRandomVanillaInterval + "), watchdog " + s.slowProcWatchdog + " (" + s.watchdogThresholdMs + " ms)";
+            yield return "Inferior prosthetics come off: " + s.regrowShedInferior + " (types that would: " + string.Join(", ", LOProsthetics.ShedLines()) + ")";
             yield return "Disease lane: diseases " + s.cureDiseases + ", parasites " + s.cureParasites + ", surgery-only " + s.cureChronic + ", modded " + s.cureModded + ", substances " + s.cureSubstances;
             var sb = new StringBuilder("Areas: ");
             foreach (LOArea a in System.Enum.GetValues(typeof(LOArea)))

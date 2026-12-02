@@ -6,6 +6,7 @@
   <LO_MsgCuredMany>{CAUSE} hat bei {PAWN_labelShort} geheilt: {LIST}. Die Mechaniten machen keine halben Sachen.</LO_MsgCuredMany>
   <LO_MsgRegrown>{PART} von {PAWN_labelShort} ist nachgewachsen.</LO_MsgRegrown>
   <LO_MsgAgeChanged>Luciferium hat das biologische Alter von {PAWN_labelShort} auf {AGE} verschoben.</LO_MsgAgeChanged>
+  <LO_MsgShed>{HEDIFF} von {PAWN_labelShort} ist abgefallen: {CAUSE} lässt {PART} nachwachsen. Neben dem Bett liegt jetzt: {ITEM}.</LO_MsgShed>
   <LO_MsgWoreOff>Die Luciferium-Mechaniten in {PAWN_labelShort} haben sich aufgelöst. Zusammengehalten hat sie nur die nächste Dosis, und die kam nicht.</LO_MsgWoreOff>
   <LO_TipSourceOff>Heilung durch diese Quelle ist in den Mod-Einstellungen ausgeschaltet.</LO_TipSourceOff>
   <LO_TipRaceOff>Keine Luciferium-Heilung für die Rasse {RACE} (Mod-Einstellungen).</LO_TipRaceOff>
@@ -37,6 +38,8 @@
   <LO_TipRegrowPausedArea>Pausiert: Nachwachsen ist ausgeschaltet, und ausgeschaltete Bereiche hören ganz auf (Mod-Einstellungen).</LO_TipRegrowPausedArea>
   <LO_On>an</LO_On>
   <LO_Off>aus</LO_Off>
+  <LO_Page_ShedIntro>Künstliche Teile der geladenen Mods, die abfallen, während der Pawn im Bett liegt, mit ihrer Leistung (ein natürliches Teil hat 100 %): {COUNT}. Bionik, Archotech-Teile, lebenswichtige Organe und alles mit einem Bonus stehen nicht auf dieser Liste.</LO_Page_ShedIntro>
+  <LO_Page_ShedNone>Keine: Alle künstlichen Teile der geladenen Mods bleiben dran.</LO_Page_ShedNone>
   <LO_Page_Search>Suche</LO_Page_Search>
   <LO_Page_RacesIntro>Heilung je menschenähnlicher Rasse. Voll: die Heilung dieser Mod. Vanilla-Heilung: alle 15 bis 30 Tage eine zufällige Heilung, sonst nichts. Aus: keine Luciferium-Heilung (Boni, Stimmung und Entzug bleiben). Rassen ohne eigenen Eintrag nutzen die Vorgabe darüber.</LO_Page_RacesIntro>
   <LO_Page_RaceCol>Rasse (Mod)</LO_Page_RaceCol>

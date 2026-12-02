@@ -13,6 +13,10 @@ namespace LuciferiumOverhaul
     public static class LOMigration
     {
         public const string Marker = "lo.migrated21";
+        // 2.2 added one key (inferior prosthetics come off). A profile that never stored it would read the Better default (on), so an old
+        // Vanilla profile would start shedding prosthetics; it follows the matching preset the same way.
+        public const string Marker22 = "lo.migrated22";
+        public const string ShedKey = "lo.regrowShedInferior";
 
         // The keys new in 2.1 (the presets' "psy*", "cure*" and psylinkGrantLevel).
         public static readonly string[] NewKeys =
@@ -36,10 +40,28 @@ namespace LuciferiumOverhaul
             {
                 int n = 0;
                 foreach (var kv in v)
-                    if (!NewKeys.Contains(kv.Key) && Math.Abs(p.Get(kv.Key) - kv.Value) < 1e-3f) n++;
+                    if (!NewKeys.Contains(kv.Key) && kv.Key != ShedKey && Math.Abs(p.Get(kv.Key) - kv.Value) < 1e-3f) n++;
                 if (n > matches) { matches = n; bestId = id; values = v; }
             }
             return bestId;
+        }
+
+        // Both migrations, 2.1 first (its keys are not part of the matching, so the order does not change the result).
+        public static void RunAll(KitProfile p)
+        {
+            Run(p);
+            Run22(p);
+        }
+
+        // 2.2: the shed key follows the preset the old numbers match; null when already done.
+        public static string Run22(KitProfile p)
+        {
+            if (p == null || p.GetText(Marker22) != null) return null;
+            string id = Nearest(p, out var v, out int matches);
+            p.Set(ShedKey, v[ShedKey]);
+            p.SetText(Marker22, "1");
+            LOMod.K?.Log.Info("Core", "Profile from before 2.2: inferior prosthetics " + (v[ShedKey] >= 0.5f ? "come off" : "stay on") + " like in the " + id + " preset (" + matches + " old numbers match).");
+            return id;
         }
 
         // Migrates one profile (once). Returns the preset id whose new numbers were written, or null when nothing was to do.

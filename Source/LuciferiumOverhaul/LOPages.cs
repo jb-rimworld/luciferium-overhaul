@@ -16,6 +16,33 @@ namespace LuciferiumOverhaul
         // height of the race list inside the Alien races page: intro, search, header and about nine rows (the list scrolls)
         public const float RaceListHeight = 460f;
 
+        // height of the shed list inside the Limb regrowth page (intro line plus a few wrapped lines)
+        public const float ShedListHeight = 110f;
+        private static Vector2 shedScroll;
+        private static List<string> shedSrc;   // the cached list the texts below were built from (a new list = defs reloaded)
+        private static string shedText, shedIntro;
+
+        // ------------------------------------------------------------------------------------------------ Shed list (read-only)
+        // The artificial part types of the loaded mods that would come off, with their efficiency; everything else stays.
+        public static void DrawShedList(Rect area)
+        {
+            var lines = LOProsthetics.ShedLines();
+            if (!ReferenceEquals(lines, shedSrc))
+            {
+                shedSrc = lines;
+                shedText = lines.Count == 0 ? "LO_Page_ShedNone".Translate().ToString() : string.Join(", ", lines);
+                shedIntro = "LO_Page_ShedIntro".Translate(lines.Count.Named("COUNT")).ToString();
+            }
+            string text = shedText, intro = shedIntro;
+            float introH = KitStyle.Paragraph(area.x, area.y, area.width, intro, KitStyle.Grey) + 4f;
+            var outR = new Rect(area.x, area.y + introH, area.width, Mathf.Max(20f, area.height - introH));
+            float h = Text.CalcHeight(text, outR.width - 18f);
+            var view = new Rect(0f, 0f, outR.width - 18f, Mathf.Max(h, 20f));
+            Widgets.BeginScrollView(outR, ref shedScroll, view);
+            Widgets.Label(new Rect(0f, 0f, view.width, h), text);
+            Widgets.EndScrollView();
+        }
+
         // ------------------------------------------------------------------------------------------------ Races
         public static void DrawRaces(Rect area)
         {
