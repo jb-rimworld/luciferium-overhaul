@@ -17,6 +17,9 @@ namespace LuciferiumOverhaul
         // Vanilla profile would start shedding prosthetics; it follows the matching preset the same way.
         public const string Marker22 = "lo.migrated22";
         public const string ShedKey = "lo.regrowShedInferior";
+        // 2.3 added "regrow several limbs at once" (off everywhere but Cheat). An old profile reads the default (off), which is what
+        // every preset but Cheat says; it is left out of the matching and needs no migration.
+        public const string SeveralKey = "lo.regrowSeveral";
 
         // The keys new in 2.1 (the presets' "psy*", "cure*" and psylinkGrantLevel).
         public static readonly string[] NewKeys =
@@ -40,7 +43,7 @@ namespace LuciferiumOverhaul
             {
                 int n = 0;
                 foreach (var kv in v)
-                    if (!NewKeys.Contains(kv.Key) && kv.Key != ShedKey && Math.Abs(p.Get(kv.Key) - kv.Value) < 1e-3f) n++;
+                    if (!NewKeys.Contains(kv.Key) && kv.Key != ShedKey && kv.Key != SeveralKey && Math.Abs(p.Get(kv.Key) - kv.Value) < 1e-3f) n++;
                 if (n > matches) { matches = n; bestId = id; values = v; }
             }
             return bestId;

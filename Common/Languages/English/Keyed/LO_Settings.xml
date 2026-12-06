@@ -123,6 +123,8 @@
   <LO.Setting.lo.regrowSkipSurgical.Desc>Organs harvested or limbs amputated on purpose (and eyes taken in a blinding ritual) never grow back.</LO.Setting.lo.regrowSkipSurgical.Desc>
   <LO.Setting.lo.regrowShedInferior>Inferior prosthetics come off and the limb regrows</LO.Setting.lo.regrowShedInferior>
   <LO.Setting.lo.regrowShedInferior.Desc>Artificial parts that are worse than the natural part (lower efficiency, no other bonus: peg legs, wooden hands and feet, simple prosthetic arms and legs, cochlear implants) come off while the pawn rests in bed and drop as items you can use again; the limb then regrows. Bionics, archotech parts and anything with a bonus stay, and so do the prosthetics of transhumanists and of pawns whose ideoligion approves of body modification.</LO.Setting.lo.regrowShedInferior.Desc>
+  <LO.Setting.lo.regrowSeveral>Regrow several limbs at once</LO.Setting.lo.regrowSeveral>
+  <LO.Setting.lo.regrowSeveral.Desc>Off (default): one limb grows back at a time, the next one starts when it is whole. On: every missing limb regrows at the same time, each paying its own food. The Cheat preset switches it on.</LO.Setting.lo.regrowSeveral.Desc>
   <LO.SettingCat.Ideologysafehealing>Ideology-safe healing</LO.SettingCat.Ideologysafehealing>
   <LO.Setting.lo.respectIdeology>Respect the pawn's ideoligion</LO.Setting.lo.respectIdeology>
   <LO.Setting.lo.respectIdeology.Desc>No eye regrowth for pawns whose ideoligion approves of blindness, and ritual scarifications are never healed.</LO.Setting.lo.respectIdeology.Desc>

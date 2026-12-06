@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 (2026-12-06)
+- Limb regrowth is now really one limb at a time, as the settings page always said. Before, a pawn who had lost two limbs started the second one at the next heal event and both grew in parallel, each paying food. Now the next limb starts when the one that is growing is whole.
+- New setting "Regrow several limbs at once" (Limb regrowth; off by default, on only in the Cheat preset). On: every missing limb regrows at the same time, each with its own food cost.
+- Existing saves keep working: nothing is stored per pawn, and the setting reads off until you switch it on.
+
 ## 2.2.0 (2026-12-02)
 - New setting "Inferior prosthetics come off and the limb regrows" (Limb regrowth; on in Better, Crazy and Cheat, off in Vanilla). Artificial parts that are worse than the natural one come off while the pawn rests in bed, drop as items you can use again, and the limb regrows. Before, a pawn with a peg leg kept it forever. Thanks to Bill Nye, The Medic Guy, for the question.
 - What counts as worse: efficiency below a natural part, no other bonus of any kind, an item to drop, and a limb or sense organ (never a vital organ). That is the peg leg, wooden hand and foot, simple prosthetic leg and arm and the cochlear implant. Bionics, archotech, power claw, other Royalty, Biotech, Anomaly and Odyssey parts and parts of other mods with a bonus or anything unusual stay.

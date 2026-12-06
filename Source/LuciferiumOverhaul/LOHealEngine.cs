@@ -399,11 +399,22 @@ namespace LuciferiumOverhaul
             return food.CurLevelPercentage * 100f >= s.regrowFoodFloorPercent;
         }
 
+        private static bool IsRegrowingAnything(Pawn pawn)
+        {
+            var list = pawn.health?.hediffSet?.hediffs;
+            if (list == null) return false;
+            for (int i = 0; i < list.Count; i++) if (LOApi.IsRegrowing(list[i])) return true;
+            return false;
+        }
+
         private static void TryRegrow(Pawn pawn, LOHealState st, LOCfg s)
         {
             // Don't start regrowing on a pawn who is downed or badly wounded: the regrow injury could tip the lethal threshold.
             if (pawn.Downed) return;
             if (pawn.health?.summaryHealth != null && pawn.health.summaryHealth.SummaryHealthPercent < 0.5f) return;
+            // One limb at a time, as the settings page says (the mirror of LOShed): the next one starts when this one is whole.
+            // "Regrow several limbs at once" (2.3, off; on in the Cheat preset) lifts it.
+            if (!s.regrowSeveral && IsRegrowingAnything(pawn)) return;
 
             BodyPartRecord part = LOApi.FindRegrowablePart(pawn, s);
             if (part == null) return;

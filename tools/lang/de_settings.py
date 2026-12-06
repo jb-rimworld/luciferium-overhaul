@@ -129,6 +129,8 @@ DE = {
 "LO.SettingCat.Ideologysafehealing": "Heilung mit Rücksicht auf Ideologie",
 "LO.Setting.lo.regrowShedInferior": "Schlechtere Prothesen fallen ab, das Glied wächst nach",
 "LO.Setting.lo.regrowShedInferior.Desc": "Künstliche Teile, die schlechter sind als das natürliche (geringere Leistung, sonst kein Bonus: Holzbein, Holzhand und -fuß, einfache Prothesen für Arm und Bein, Cochlea-Implantate), fallen ab, während der Pawn im Bett liegt, und landen als Gegenstände, die du wieder verwenden kannst; danach wächst das Glied nach. Bionik, Archotech-Teile und alles mit einem Bonus bleiben dran, ebenso die Prothesen von Transhumanisten und von Pawns, deren Ideoligion Körpermodifikation gutheißt.",
+"LO.Setting.lo.regrowSeveral": "Mehrere Glieder gleichzeitig nachwachsen lassen",
+"LO.Setting.lo.regrowSeveral.Desc": "Aus (Standard): ein Glied wächst nach dem anderen nach, das nächste beginnt, wenn das aktuelle ganz ist. An: jedes fehlende Glied wächst gleichzeitig nach, jedes mit eigenem Nahrungsverbrauch. Das Cheat-Preset schaltet es ein.",
 "LO.Setting.lo.respectIdeology": "Ideoligion des Pawns respektieren",
 "LO.Setting.lo.respectIdeology.Desc": "Keine nachwachsenden Augen bei Pawns, deren Ideoligion Blindheit gutheißt, und rituelle Narben werden nie geheilt.",
 "LO.SettingCat.Genes": "Gene",

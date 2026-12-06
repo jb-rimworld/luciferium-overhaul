@@ -192,5 +192,85 @@ namespace LuciferiumOverhaul.Tests
             finally { Restore(); }
         }
     }
+    // lo.regrowone (2.3): limb regrowth is one limb at a time, as the settings page says. A pawn who lost two limbs gets exactly one
+    // Hediff_LORegrowing after two heal events; "Regrow several limbs at once" (off by default, on in the Cheat preset) gives two.
+    internal sealed class RegrowOneAtATimeSuite : LOSuite
+    {
+        public override string Name => "lo.regrowone";
+        public override int MaxTicks => 3000;
+
+        private static List<Hediff_LORegrowing> Growing(Pawn p) => p.health.hediffSet.hediffs.OfType<Hediff_LORegrowing>().ToList();
+
+        public override IEnumerable<int> Run(TestContext t)
+        {
+            Save();
+            try
+            {
+                Better();
+                Set("healPermanent", false); Set("healChronic", false); Set("healToxic", false);
+                K.Current.SetSection(LOMod.SecHealing, true);
+                K.Current.SetSection(LOMod.SecRegrowth, true);
+                yield return 1;
+                t.Check(!S.regrowSeveral, "Better: 'Regrow several limbs at once' is off");
+                foreach (var id in new[] { "vanilla", "better", "crazy" })
+                {
+                    LOPresets.Apply(K.Current, id == "vanilla" ? LOPresets.Vanilla : id == "better" ? LOPresets.Better : LOPresets.Crazy);
+                    t.Check(!S.regrowSeveral, id + " preset: off");
+                }
+                LOPresets.Apply(K.Current, LOPresets.Cheat);
+                t.Check(S.regrowSeveral, "Cheat preset: on");
+                Better();
+                K.Current.SetSection(LOMod.SecHealing, true);
+                K.Current.SetSection(LOMod.SecRegrowth, true);
+                Set("healPermanent", false); Set("healChronic", false); Set("healToxic", false);
+                Set("regrowShedInferior", false);
+                yield return 1;
+
+                // ---- default: two lost arms, two heal events: exactly one regrowth
+                var p = NewPawn();
+                // arms: a pawn without both legs would be downed, and regrowth never starts on a downed pawn
+                var legs = p.RaceProps.body.AllParts.Where(x => x.def.defName == "Arm").ToList();
+                t.Check(legs.Count >= 2, "the body has two arms (" + legs.Count + ")");
+                if (legs.Count < 2) yield break;
+                Missing(p, legs[0], HediffDefOf.Cut);
+                Missing(p, legs[1], HediffDefOf.Cut);
+                var c = HealComp(GiveHigh(p));
+                p.needs.food.CurLevelPercentage = 0.9f;
+                Proc(p, c);
+                t.Check(Growing(p).Count == 1, "heal event 1: one limb starts to regrow (" + Growing(p).Count + ")");
+                t.Check(p.health.summaryHealth.SummaryHealthPercent >= 0.5f && !p.Downed, "the pawn is still above the health gate (" + p.health.summaryHealth.SummaryHealthPercent.ToString("0.00") + "), so it is the guard that holds the second limb back");
+                Proc(p, c);
+                t.Check(Growing(p).Count == 1, "heal event 2: still exactly one regrowth (" + Growing(p).Count + ")");
+                var growing = Growing(p)[0].Part;
+                var other = growing == legs[0] ? legs[1] : legs[0];
+                t.Check(p.health.hediffSet.PartIsMissing(other) && !p.health.hediffSet.PartIsMissing(growing), "the other arm is still missing, waiting its turn");
+                Proc(p, c); Proc(p, c);
+                t.Check(Growing(p).Count == 1, "more heal events change nothing while the first one grows");
+
+                // the first one finishes: the next one starts
+                var first = Growing(p)[0];
+                p.health.RemoveHediff(first);
+                Proc(p, c);
+                t.Check(Growing(p).Count == 1 && Growing(p)[0] != first && !p.health.hediffSet.PartIsMissing(other),
+                    "when the first limb is whole, the next heal event starts the second");
+
+                // ---- on: both at once
+                var q = NewPawn();
+                var qlegs = q.RaceProps.body.AllParts.Where(x => x.def.defName == legs[0].def.defName && x.parent != null && x.parent.def == legs[0].parent.def).ToList();
+                Set("regrowSeveral", true);
+                yield return 1;
+                t.Check(S.regrowSeveral, "the setting reads on");
+                Missing(q, qlegs[0], HediffDefOf.Cut);
+                Missing(q, qlegs[1], HediffDefOf.Cut);
+                var qc = HealComp(GiveHigh(q));
+                q.needs.food.CurLevelPercentage = 0.9f;
+                Proc(q, qc);
+                Proc(q, qc);
+                t.Check(Growing(q).Count == 2, "'Regrow several limbs at once' on: two heal events, two regrowths (" + Growing(q).Count + ")");
+                Set("regrowSeveral", false);
+            }
+            finally { Restore(); }
+        }
+    }
 }
 #endif

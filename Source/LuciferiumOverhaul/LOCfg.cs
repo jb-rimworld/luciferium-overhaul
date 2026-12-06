@@ -83,6 +83,7 @@ namespace LuciferiumOverhaul
         public bool regrowNeedsSource => B("regrowNeedsSource");
         public bool regrowSkipSurgical => B("regrowSkipSurgical");
         public bool regrowShedInferior => B("regrowShedInferior");
+        public bool regrowSeveral => B("regrowSeveral");
         public bool respectIdeology => B("respectIdeology");
 
         // ---- genes
